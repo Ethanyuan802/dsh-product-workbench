@@ -1,0 +1,99 @@
+{
+  "name": "dsh-product-workbench",
+  "version": "0.1.0-alpha.21",
+  "description": "Product management workflows and editable Office outputs for DeepSeek Harness Web",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./task": "./presets/task.js",
+    "./material": "./presets/material.js",
+    "./channels": "./channels/lib/index.js",
+    "./typert": "./typert.js",
+    "./client": "./ui/client.js",
+    "./knowledge": "./knowledge/lib/host.js",
+    "./office": "./office/lib/index.js",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "presets",
+    "channels/lib/index.js",
+    "channels/lib/typert.host.js",
+    "typert.js",
+    "ui/client.js",
+    "knowledge/lib/host.js",
+    "knowledge/lib/typert.host.js",
+    "office/lib",
+    "office/assets",
+    "office/runtime",
+    "office/runtime-lock.json",
+    "office/README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE-DeepSeek-MIT",
+    "ui/assets/product-workbench.png",
+    "locale"
+  ],
+  "engines": {
+    "dsh": "0.2.2-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-store",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-remote-access",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  },
+  "dependencies": {
+    "dingtalk-stream": "2.1.4",
+    "qrcode": "1.5.4",
+    "zod": "4.4.3",
+    "fast-xml-parser": "5.11.1",
+    "pdfjs-dist": "6.3.289",
+    "yauzl": "3.4.0",
+    "xlsx-populate": "1.21.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-brand": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-home-paths": "0.2.2-rc.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "scripts": {
+    "build:client": "node ui/build-client.mjs",
+    "build:knowledge": "node knowledge/build.mjs",
+    "build:office": "node office/build.mjs",
+    "build:channels": "node channels/build.mjs"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "product-management",
+    "office"
+  ],
+  "icon": "./ui/assets/product-workbench.png"
+}

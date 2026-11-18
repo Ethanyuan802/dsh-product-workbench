@@ -1,0 +1,101 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 24px clamp(12px, 3vw, 32px);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: min(100%, 960px);
+  margin-inline: auto;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.secondary {
+  color: var(--dsw-alias-label-secondary);
+  margin: 0;
+}
+
+.row, .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls {
+  justify-content: space-between;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.select {
+  max-width: 100%;
+  min-height: 28px;
+  padding-inline: 8px;
+  color: inherit;
+  background: var(--dsw-alias-interactive-bg-hover);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm);
+  font: inherit;
+}
+
+.list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+}
+
+.item {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.item + .item {
+  border-block-start: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+.name {
+  font-weight: 500;
+}
+
+.snippet, .source {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  max-height: 55dvh;
+  overflow: auto;
+  padding-inline-start: 3em;
+}
+
+.source li {
+  padding-inline-start: 4px;
+}
+
+.source li::marker {
+  color: var(--dsw-alias-label-secondary);
+}

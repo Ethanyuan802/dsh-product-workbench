@@ -1,0 +1,2922 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "product-delivery-plan",
+      "name": "产品打造落地实施方案",
+      "description": "面向已明确打造方向的产品，汇报现状痛点、体验优化、技术研发、营销推广及团队配置。",
+      "aliases": [
+        "产品打造",
+        "落地实施方案",
+        "打造落地",
+        "产品体验优化",
+        "产研一体化团队"
+      ],
+      "asset": "product-delivery-plan.pptx",
+      "slides": [
+        {
+          "title": "封面",
+          "fields": [
+            {
+              "key": "title",
+              "label": "项目或产品名称",
+              "maxLength": 34,
+              "required": true
+            },
+            {
+              "key": "presenter",
+              "label": "汇报部门和汇报人",
+              "maxLength": 60
+            },
+            {
+              "key": "date",
+              "label": "汇报日期",
+              "maxLength": 24
+            }
+          ]
+        },
+        {
+          "title": "产品现状及需求痛点",
+          "fields": [
+            {
+              "key": "situation_definition",
+              "label": "产品定义、客户与应用场景",
+              "maxLength": 175
+            },
+            {
+              "key": "situation_current",
+              "label": "能力现状与主要差距",
+              "maxLength": 180
+            },
+            {
+              "key": "situation_needs",
+              "label": "需求痛点及优先级",
+              "maxLength": 180
+            }
+          ]
+        },
+        {
+          "title": "产品体验测试结果及优化计划",
+          "fields": [
+            {
+              "key": "experience_overview",
+              "label": "测试范围、样本及主要结论",
+              "maxLength": 120
+            },
+            {
+              "key": "experience_main_r1c1",
+              "label": "第1行 · 体验指标",
+              "maxLength": 26
+            },
+            {
+              "key": "experience_main_r1c2",
+              "label": "第1行 · 具体问题描述",
+              "maxLength": 43
+            },
+            {
+              "key": "experience_main_r1c3",
+              "label": "第1行 · 发生时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r1c4",
+              "label": "第1行 · 发现方式",
+              "maxLength": 23
+            },
+            {
+              "key": "experience_main_r1c5",
+              "label": "第1行 · 迭代计划",
+              "maxLength": 42
+            },
+            {
+              "key": "experience_main_r1c6",
+              "label": "第1行 · 完成时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r1c7",
+              "label": "第1行 · 验收标准",
+              "maxLength": 31
+            },
+            {
+              "key": "experience_main_r2c1",
+              "label": "第2行 · 体验指标",
+              "maxLength": 26
+            },
+            {
+              "key": "experience_main_r2c2",
+              "label": "第2行 · 具体问题描述",
+              "maxLength": 43
+            },
+            {
+              "key": "experience_main_r2c3",
+              "label": "第2行 · 发生时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r2c4",
+              "label": "第2行 · 发现方式",
+              "maxLength": 23
+            },
+            {
+              "key": "experience_main_r2c5",
+              "label": "第2行 · 迭代计划",
+              "maxLength": 42
+            },
+            {
+              "key": "experience_main_r2c6",
+              "label": "第2行 · 完成时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r2c7",
+              "label": "第2行 · 验收标准",
+              "maxLength": 31
+            },
+            {
+              "key": "experience_main_r3c1",
+              "label": "第3行 · 体验指标",
+              "maxLength": 26
+            },
+            {
+              "key": "experience_main_r3c2",
+              "label": "第3行 · 具体问题描述",
+              "maxLength": 43
+            },
+            {
+              "key": "experience_main_r3c3",
+              "label": "第3行 · 发生时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r3c4",
+              "label": "第3行 · 发现方式",
+              "maxLength": 23
+            },
+            {
+              "key": "experience_main_r3c5",
+              "label": "第3行 · 迭代计划",
+              "maxLength": 42
+            },
+            {
+              "key": "experience_main_r3c6",
+              "label": "第3行 · 完成时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r3c7",
+              "label": "第3行 · 验收标准",
+              "maxLength": 31
+            },
+            {
+              "key": "experience_main_r4c1",
+              "label": "第4行 · 体验指标",
+              "maxLength": 26
+            },
+            {
+              "key": "experience_main_r4c2",
+              "label": "第4行 · 具体问题描述",
+              "maxLength": 43
+            },
+            {
+              "key": "experience_main_r4c3",
+              "label": "第4行 · 发生时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r4c4",
+              "label": "第4行 · 发现方式",
+              "maxLength": 23
+            },
+            {
+              "key": "experience_main_r4c5",
+              "label": "第4行 · 迭代计划",
+              "maxLength": 42
+            },
+            {
+              "key": "experience_main_r4c6",
+              "label": "第4行 · 完成时间",
+              "maxLength": 21
+            },
+            {
+              "key": "experience_main_r4c7",
+              "label": "第4行 · 验收标准",
+              "maxLength": 31
+            },
+            {
+              "key": "experience_notes",
+              "label": "问题优先级和验收说明",
+              "maxLength": 90
+            }
+          ]
+        },
+        {
+          "title": "产品研发计划及技术方案",
+          "fields": [
+            {
+              "key": "research_milestones",
+              "label": "核心研发内容与里程碑",
+              "maxLength": 185
+            },
+            {
+              "key": "research_approach",
+              "label": "技术架构、路线与关键选型",
+              "maxLength": 230
+            },
+            {
+              "key": "research_risks",
+              "label": "技术风险及应对措施",
+              "maxLength": 175
+            }
+          ]
+        },
+        {
+          "title": "产品营销推广方案",
+          "fields": [
+            {
+              "key": "marketing_strategy",
+              "label": "目标、推广路径与协同安排",
+              "maxLength": 195
+            },
+            {
+              "key": "marketing_main_r1c1",
+              "label": "第1行 · 目标地区",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r1c2",
+              "label": "第1行 · 推广指标",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r1c3",
+              "label": "第1行 · 重点场景",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r2c1",
+              "label": "第2行 · 目标地区",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r2c2",
+              "label": "第2行 · 推广指标",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r2c3",
+              "label": "第2行 · 重点场景",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r3c1",
+              "label": "第3行 · 目标地区",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r3c2",
+              "label": "第3行 · 推广指标",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r3c3",
+              "label": "第3行 · 重点场景",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r4c1",
+              "label": "第4行 · 目标地区",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r4c2",
+              "label": "第4行 · 推广指标",
+              "maxLength": 32
+            },
+            {
+              "key": "marketing_main_r4c3",
+              "label": "第4行 · 重点场景",
+              "maxLength": 32
+            }
+          ]
+        },
+        {
+          "title": "自有产品团队情况",
+          "fields": [
+            {
+              "key": "staffing_summary",
+              "label": "自有团队、人员缺口和委托投入",
+              "maxLength": 120
+            },
+            {
+              "key": "staffing_staff_r1c1",
+              "label": "人员清单第1行 · 角色",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r1c2",
+              "label": "人员清单第1行 · 团队或人员",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r1c3",
+              "label": "人员清单第1行 · 职责",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r1c4",
+              "label": "人员清单第1行 · 投入",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r1c5",
+              "label": "人员清单第1行 · 缺口或补充计划",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r2c1",
+              "label": "人员清单第2行 · 角色",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r2c2",
+              "label": "人员清单第2行 · 团队或人员",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r2c3",
+              "label": "人员清单第2行 · 职责",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r2c4",
+              "label": "人员清单第2行 · 投入",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r2c5",
+              "label": "人员清单第2行 · 缺口或补充计划",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r3c1",
+              "label": "人员清单第3行 · 角色",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r3c2",
+              "label": "人员清单第3行 · 团队或人员",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r3c3",
+              "label": "人员清单第3行 · 职责",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r3c4",
+              "label": "人员清单第3行 · 投入",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r3c5",
+              "label": "人员清单第3行 · 缺口或补充计划",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r4c1",
+              "label": "人员清单第4行 · 角色",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r4c2",
+              "label": "人员清单第4行 · 团队或人员",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r4c3",
+              "label": "人员清单第4行 · 职责",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r4c4",
+              "label": "人员清单第4行 · 投入",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_staff_r4c5",
+              "label": "人员清单第4行 · 缺口或补充计划",
+              "maxLength": 41
+            },
+            {
+              "key": "staffing_team_r1c1",
+              "label": "团队配置第1行 · 团队总人数",
+              "maxLength": 52
+            },
+            {
+              "key": "staffing_team_r1c2",
+              "label": "团队配置第1行 · 产品",
+              "maxLength": 52
+            },
+            {
+              "key": "staffing_team_r1c3",
+              "label": "团队配置第1行 · 研发",
+              "maxLength": 52
+            },
+            {
+              "key": "staffing_team_r1c4",
+              "label": "团队配置第1行 · 测试",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "汇报完毕",
+          "fields": []
+        },
+        {
+          "title": "附录",
+          "fields": [
+            {
+              "key": "appendix_evidence",
+              "label": "补充说明与附件清单",
+              "maxLength": 380
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rd-acceptance",
+      "name": "技术架构委研发项目验收汇报",
+      "description": "面向研发项目正式验收，涵盖前置审议、预算需求、交付交维、任务指标、成果证据与待决策事项。",
+      "aliases": [
+        "研发项目验收",
+        "技术架构委",
+        "技术委验收",
+        "结项验收",
+        "项目成果验收",
+        "CAPEX验收"
+      ],
+      "asset": "rd-acceptance.pptx",
+      "slides": [
+        {
+          "title": "封面",
+          "fields": [
+            {
+              "key": "title",
+              "label": "项目或产品名称",
+              "maxLength": 34,
+              "required": true
+            },
+            {
+              "key": "presenter",
+              "label": "汇报部门和汇报人",
+              "maxLength": 60
+            },
+            {
+              "key": "date",
+              "label": "汇报日期",
+              "maxLength": 24
+            }
+          ]
+        },
+        {
+          "title": "前置决议",
+          "fields": [
+            {
+              "key": "prereview_summary",
+              "label": "质量委员会检查结论及会议日期",
+              "maxLength": 120
+            },
+            {
+              "key": "prereview_minutes",
+              "label": "质量委检查报告或会议纪要",
+              "maxLength": 170
+            },
+            {
+              "key": "prereview_quality_r1c1",
+              "label": "质量检查第1行 · 产品线",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r1c2",
+              "label": "质量检查第1行 · 产品",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r1c3",
+              "label": "质量检查第1行 · 能力清单",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r1c4",
+              "label": "质量检查第1行 · 测试报告",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r1c5",
+              "label": "质量检查第1行 · 手册与部署物料",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r1c6",
+              "label": "质量检查第1行 · 检查结论",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r2c1",
+              "label": "质量检查第2行 · 产品线",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r2c2",
+              "label": "质量检查第2行 · 产品",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r2c3",
+              "label": "质量检查第2行 · 能力清单",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r2c4",
+              "label": "质量检查第2行 · 测试报告",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r2c5",
+              "label": "质量检查第2行 · 手册与部署物料",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r2c6",
+              "label": "质量检查第2行 · 检查结论",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r3c1",
+              "label": "质量检查第3行 · 产品线",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r3c2",
+              "label": "质量检查第3行 · 产品",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r3c3",
+              "label": "质量检查第3行 · 能力清单",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r3c4",
+              "label": "质量检查第3行 · 测试报告",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r3c5",
+              "label": "质量检查第3行 · 手册与部署物料",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r3c6",
+              "label": "质量检查第3行 · 检查结论",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r4c1",
+              "label": "质量检查第4行 · 产品线",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r4c2",
+              "label": "质量检查第4行 · 产品",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r4c3",
+              "label": "质量检查第4行 · 能力清单",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r4c4",
+              "label": "质量检查第4行 · 测试报告",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r4c5",
+              "label": "质量检查第4行 · 手册与部署物料",
+              "maxLength": 22
+            },
+            {
+              "key": "prereview_quality_r4c6",
+              "label": "质量检查第4行 · 检查结论",
+              "maxLength": 22
+            }
+          ]
+        },
+        {
+          "title": "项目总体概述",
+          "fields": [
+            {
+              "key": "overview_facts",
+              "label": "基本信息与总体目标",
+              "maxLength": 290
+            },
+            {
+              "key": "overview_budget_r1c1",
+              "label": "预算执行第1行 · 科目明细",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r1c2",
+              "label": "预算执行第1行 · 预算金额（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r1c3",
+              "label": "预算执行第1行 · 实际执行（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r2c1",
+              "label": "预算执行第2行 · 科目明细",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r2c2",
+              "label": "预算执行第2行 · 预算金额（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r2c3",
+              "label": "预算执行第2行 · 实际执行（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r3c1",
+              "label": "预算执行第3行 · 科目明细",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r3c2",
+              "label": "预算执行第3行 · 预算金额（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r3c3",
+              "label": "预算执行第3行 · 实际执行（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r4c1",
+              "label": "预算执行第4行 · 科目明细",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r4c2",
+              "label": "预算执行第4行 · 预算金额（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r4c3",
+              "label": "预算执行第4行 · 实际执行（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r5c1",
+              "label": "预算执行第5行 · 科目明细",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r5c2",
+              "label": "预算执行第5行 · 预算金额（万元）",
+              "maxLength": 37
+            },
+            {
+              "key": "overview_budget_r5c3",
+              "label": "预算执行第5行 · 实际执行（万元）",
+              "maxLength": 37
+            }
+          ]
+        },
+        {
+          "title": "整体需求完成情况",
+          "fields": [
+            {
+              "key": "requirements_summary",
+              "label": "项目规划内需求与产品承载需求总体完成情况",
+              "maxLength": 120
+            },
+            {
+              "key": "requirements_main_r1c1",
+              "label": "第1行 · 提出部门",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r1c2",
+              "label": "第1行 · 产品团队",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r1c3",
+              "label": "第1行 · 承载需求总数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r1c4",
+              "label": "第1行 · 产品需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r1c5",
+              "label": "第1行 · 规划内需求数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r1c6",
+              "label": "第1行 · 项目需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r2c1",
+              "label": "第2行 · 提出部门",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r2c2",
+              "label": "第2行 · 产品团队",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r2c3",
+              "label": "第2行 · 承载需求总数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r2c4",
+              "label": "第2行 · 产品需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r2c5",
+              "label": "第2行 · 规划内需求数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r2c6",
+              "label": "第2行 · 项目需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r3c1",
+              "label": "第3行 · 提出部门",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r3c2",
+              "label": "第3行 · 产品团队",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r3c3",
+              "label": "第3行 · 承载需求总数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r3c4",
+              "label": "第3行 · 产品需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r3c5",
+              "label": "第3行 · 规划内需求数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r3c6",
+              "label": "第3行 · 项目需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r4c1",
+              "label": "第4行 · 提出部门",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r4c2",
+              "label": "第4行 · 产品团队",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r4c3",
+              "label": "第4行 · 承载需求总数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r4c4",
+              "label": "第4行 · 产品需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r4c5",
+              "label": "第4行 · 规划内需求数",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_main_r4c6",
+              "label": "第4行 · 项目需求完成率",
+              "maxLength": 34
+            },
+            {
+              "key": "requirements_evidence",
+              "label": "需求跟踪报告及差异说明",
+              "maxLength": 120
+            }
+          ]
+        },
+        {
+          "title": "产品提升情况",
+          "fields": [
+            {
+              "key": "uplift_summary",
+              "label": "新增或提升的产品能力与技术成果",
+              "maxLength": 120
+            },
+            {
+              "key": "uplift_products_r1c1",
+              "label": "产品提升第1行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r1c2",
+              "label": "产品提升第1行 · 主产品 / 子产品",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r1c3",
+              "label": "产品提升第1行 · 规划类型",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r1c4",
+              "label": "产品提升第1行 · 能力提升",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r1c5",
+              "label": "产品提升第1行 · SLA 达成",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r1c6",
+              "label": "产品提升第1行 · 收入达成",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r2c1",
+              "label": "产品提升第2行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r2c2",
+              "label": "产品提升第2行 · 主产品 / 子产品",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r2c3",
+              "label": "产品提升第2行 · 规划类型",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r2c4",
+              "label": "产品提升第2行 · 能力提升",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r2c5",
+              "label": "产品提升第2行 · SLA 达成",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r2c6",
+              "label": "产品提升第2行 · 收入达成",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r3c1",
+              "label": "产品提升第3行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r3c2",
+              "label": "产品提升第3行 · 主产品 / 子产品",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r3c3",
+              "label": "产品提升第3行 · 规划类型",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r3c4",
+              "label": "产品提升第3行 · 能力提升",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r3c5",
+              "label": "产品提升第3行 · SLA 达成",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_products_r3c6",
+              "label": "产品提升第3行 · 收入达成",
+              "maxLength": 34
+            },
+            {
+              "key": "uplift_tech_r1c1",
+              "label": "技术突破第1行 · 技术领域",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r1c2",
+              "label": "技术突破第1行 · 技术突破",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r1c3",
+              "label": "技术突破第1行 · 对标水平",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r1c4",
+              "label": "技术突破第1行 · 价值",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r2c1",
+              "label": "技术突破第2行 · 技术领域",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r2c2",
+              "label": "技术突破第2行 · 技术突破",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r2c3",
+              "label": "技术突破第2行 · 对标水平",
+              "maxLength": 52
+            },
+            {
+              "key": "uplift_tech_r2c4",
+              "label": "技术突破第2行 · 价值",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "产品交付 / 交维情况",
+          "fields": [
+            {
+              "key": "handover_summary",
+              "label": "交付交维总体状态和未交接事项",
+              "maxLength": 120
+            },
+            {
+              "key": "handover_handoff_r1c1",
+              "label": "交付交维第1行 · 产品线",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r1c2",
+              "label": "交付交维第1行 · 主产品",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r1c3",
+              "label": "交付交维第1行 · 交付状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r1c4",
+              "label": "交付交维第1行 · 交付确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r1c5",
+              "label": "交付交维第1行 · 交维状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r1c6",
+              "label": "交付交维第1行 · 交维确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r1c7",
+              "label": "交付交维第1行 · 未交接原因及预计时间",
+              "maxLength": 52
+            },
+            {
+              "key": "handover_handoff_r2c1",
+              "label": "交付交维第2行 · 产品线",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r2c2",
+              "label": "交付交维第2行 · 主产品",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r2c3",
+              "label": "交付交维第2行 · 交付状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r2c4",
+              "label": "交付交维第2行 · 交付确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r2c5",
+              "label": "交付交维第2行 · 交维状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r2c6",
+              "label": "交付交维第2行 · 交维确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r2c7",
+              "label": "交付交维第2行 · 未交接原因及预计时间",
+              "maxLength": 52
+            },
+            {
+              "key": "handover_handoff_r3c1",
+              "label": "交付交维第3行 · 产品线",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r3c2",
+              "label": "交付交维第3行 · 主产品",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r3c3",
+              "label": "交付交维第3行 · 交付状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r3c4",
+              "label": "交付交维第3行 · 交付确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r3c5",
+              "label": "交付交维第3行 · 交维状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r3c6",
+              "label": "交付交维第3行 · 交维确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r3c7",
+              "label": "交付交维第3行 · 未交接原因及预计时间",
+              "maxLength": 52
+            },
+            {
+              "key": "handover_handoff_r4c1",
+              "label": "交付交维第4行 · 产品线",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r4c2",
+              "label": "交付交维第4行 · 主产品",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r4c3",
+              "label": "交付交维第4行 · 交付状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r4c4",
+              "label": "交付交维第4行 · 交付确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r4c5",
+              "label": "交付交维第4行 · 交维状态",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r4c6",
+              "label": "交付交维第4行 · 交维确认",
+              "maxLength": 26
+            },
+            {
+              "key": "handover_handoff_r4c7",
+              "label": "交付交维第4行 · 未交接原因及预计时间",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "项目任务完成情况",
+          "fields": [
+            {
+              "key": "completion_summary",
+              "label": "立项任务及考核指标完成概述",
+              "maxLength": 120
+            },
+            {
+              "key": "completion_tasks_r1c1",
+              "label": "研发任务第1行 · 研发任务",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r1c2",
+              "label": "研发任务第1行 · 研发内容",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r1c3",
+              "label": "研发任务第1行 · 验收标准",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r1c4",
+              "label": "研发任务第1行 · 输出物",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r1c5",
+              "label": "研发任务第1行 · 完成状态",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r2c1",
+              "label": "研发任务第2行 · 研发任务",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r2c2",
+              "label": "研发任务第2行 · 研发内容",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r2c3",
+              "label": "研发任务第2行 · 验收标准",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r2c4",
+              "label": "研发任务第2行 · 输出物",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r2c5",
+              "label": "研发任务第2行 · 完成状态",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r3c1",
+              "label": "研发任务第3行 · 研发任务",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r3c2",
+              "label": "研发任务第3行 · 研发内容",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r3c3",
+              "label": "研发任务第3行 · 验收标准",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r3c4",
+              "label": "研发任务第3行 · 输出物",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_tasks_r3c5",
+              "label": "研发任务第3行 · 完成状态",
+              "maxLength": 41
+            },
+            {
+              "key": "completion_metrics_r1c1",
+              "label": "考核指标第1行 · 考核指标",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r1c2",
+              "label": "考核指标第1行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r1c3",
+              "label": "考核指标第1行 · 证据或输出物",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r1c4",
+              "label": "考核指标第1行 · 完成状态",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r2c1",
+              "label": "考核指标第2行 · 考核指标",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r2c2",
+              "label": "考核指标第2行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r2c3",
+              "label": "考核指标第2行 · 证据或输出物",
+              "maxLength": 52
+            },
+            {
+              "key": "completion_metrics_r2c4",
+              "label": "考核指标第2行 · 完成状态",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "委托开发完成情况",
+          "fields": [
+            {
+              "key": "outsourced_summary",
+              "label": "委托概况、受托单位及成果物，有委托时填写",
+              "maxLength": 120
+            },
+            {
+              "key": "outsourced_outsourcing_r1c1",
+              "label": "委托任务第1行 · 产品 / 模块",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r1c2",
+              "label": "委托任务第1行 · 能力点",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r1c3",
+              "label": "委托任务第1行 · 受托单位",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r1c4",
+              "label": "委托任务第1行 · 工时（人月）",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r1c5",
+              "label": "委托任务第1行 · 二次转包",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r1c6",
+              "label": "委托任务第1行 · 成果物",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r1c7",
+              "label": "委托任务第1行 · 完成状态",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c1",
+              "label": "委托任务第2行 · 产品 / 模块",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c2",
+              "label": "委托任务第2行 · 能力点",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c3",
+              "label": "委托任务第2行 · 受托单位",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c4",
+              "label": "委托任务第2行 · 工时（人月）",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c5",
+              "label": "委托任务第2行 · 二次转包",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c6",
+              "label": "委托任务第2行 · 成果物",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r2c7",
+              "label": "委托任务第2行 · 完成状态",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c1",
+              "label": "委托任务第3行 · 产品 / 模块",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c2",
+              "label": "委托任务第3行 · 能力点",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c3",
+              "label": "委托任务第3行 · 受托单位",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c4",
+              "label": "委托任务第3行 · 工时（人月）",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c5",
+              "label": "委托任务第3行 · 二次转包",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c6",
+              "label": "委托任务第3行 · 成果物",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_outsourcing_r3c7",
+              "label": "委托任务第3行 · 完成状态",
+              "maxLength": 29
+            },
+            {
+              "key": "outsourced_budget_r1c1",
+              "label": "预算执行第1行 · 受托单位",
+              "maxLength": 65
+            },
+            {
+              "key": "outsourced_budget_r1c2",
+              "label": "预算执行第1行 · 预算（万元，不含税）",
+              "maxLength": 65
+            },
+            {
+              "key": "outsourced_budget_r1c3",
+              "label": "预算执行第1行 · 实际执行（万元，不含税）",
+              "maxLength": 65
+            },
+            {
+              "key": "outsourced_budget_r2c1",
+              "label": "预算执行第2行 · 受托单位",
+              "maxLength": 65
+            },
+            {
+              "key": "outsourced_budget_r2c2",
+              "label": "预算执行第2行 · 预算（万元，不含税）",
+              "maxLength": 65
+            },
+            {
+              "key": "outsourced_budget_r2c3",
+              "label": "预算执行第2行 · 实际执行（万元，不含税）",
+              "maxLength": 65
+            }
+          ]
+        },
+        {
+          "title": "项目成果达成情况",
+          "fields": [
+            {
+              "key": "outcomes_summary",
+              "label": "预期成果完成情况、差异化价值与自主可控提升",
+              "maxLength": 120
+            },
+            {
+              "key": "outcomes_results_r1c1",
+              "label": "成果第1行 · 成果分类",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r1c2",
+              "label": "成果第1行 · 预期成果",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r1c3",
+              "label": "成果第1行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r1c4",
+              "label": "成果第1行 · 证据与备注",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r2c1",
+              "label": "成果第2行 · 成果分类",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r2c2",
+              "label": "成果第2行 · 预期成果",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r2c3",
+              "label": "成果第2行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r2c4",
+              "label": "成果第2行 · 证据与备注",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r3c1",
+              "label": "成果第3行 · 成果分类",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r3c2",
+              "label": "成果第3行 · 预期成果",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r3c3",
+              "label": "成果第3行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r3c4",
+              "label": "成果第3行 · 证据与备注",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r4c1",
+              "label": "成果第4行 · 成果分类",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r4c2",
+              "label": "成果第4行 · 预期成果",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r4c3",
+              "label": "成果第4行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r4c4",
+              "label": "成果第4行 · 证据与备注",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r5c1",
+              "label": "成果第5行 · 成果分类",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r5c2",
+              "label": "成果第5行 · 预期成果",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r5c3",
+              "label": "成果第5行 · 完成情况",
+              "maxLength": 52
+            },
+            {
+              "key": "outcomes_results_r5c4",
+              "label": "成果第5行 · 证据与备注",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "待决策事项",
+          "fields": [
+            {
+              "key": "decision_request",
+              "label": "申请审议事项",
+              "maxLength": 200
+            },
+            {
+              "key": "decision_followup",
+              "label": "风险、限制与整改计划",
+              "maxLength": 180
+            }
+          ]
+        },
+        {
+          "title": "汇报完毕",
+          "fields": []
+        },
+        {
+          "title": "附录｜专家预审意见表",
+          "fields": [
+            {
+              "key": "review_review_r1c1",
+              "label": "专家预审第1行 · 评审点",
+              "maxLength": 50
+            },
+            {
+              "key": "review_review_r1c2",
+              "label": "专家预审第1行 · 部门",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r1c3",
+              "label": "专家预审第1行 · 专家",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r1c4",
+              "label": "专家预审第1行 · 评审意见及说明",
+              "maxLength": 55
+            },
+            {
+              "key": "review_review_r1c5",
+              "label": "专家预审第1行 · 风险问题及建议",
+              "maxLength": 52
+            },
+            {
+              "key": "review_review_r2c1",
+              "label": "专家预审第2行 · 评审点",
+              "maxLength": 50
+            },
+            {
+              "key": "review_review_r2c2",
+              "label": "专家预审第2行 · 部门",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r2c3",
+              "label": "专家预审第2行 · 专家",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r2c4",
+              "label": "专家预审第2行 · 评审意见及说明",
+              "maxLength": 55
+            },
+            {
+              "key": "review_review_r2c5",
+              "label": "专家预审第2行 · 风险问题及建议",
+              "maxLength": 52
+            },
+            {
+              "key": "review_review_r3c1",
+              "label": "专家预审第3行 · 评审点",
+              "maxLength": 50
+            },
+            {
+              "key": "review_review_r3c2",
+              "label": "专家预审第3行 · 部门",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r3c3",
+              "label": "专家预审第3行 · 专家",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r3c4",
+              "label": "专家预审第3行 · 评审意见及说明",
+              "maxLength": 55
+            },
+            {
+              "key": "review_review_r3c5",
+              "label": "专家预审第3行 · 风险问题及建议",
+              "maxLength": 52
+            },
+            {
+              "key": "review_review_r4c1",
+              "label": "专家预审第4行 · 评审点",
+              "maxLength": 50
+            },
+            {
+              "key": "review_review_r4c2",
+              "label": "专家预审第4行 · 部门",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r4c3",
+              "label": "专家预审第4行 · 专家",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r4c4",
+              "label": "专家预审第4行 · 评审意见及说明",
+              "maxLength": 55
+            },
+            {
+              "key": "review_review_r4c5",
+              "label": "专家预审第4行 · 风险问题及建议",
+              "maxLength": 52
+            },
+            {
+              "key": "review_review_r5c1",
+              "label": "专家预审第5行 · 评审点",
+              "maxLength": 50
+            },
+            {
+              "key": "review_review_r5c2",
+              "label": "专家预审第5行 · 部门",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r5c3",
+              "label": "专家预审第5行 · 专家",
+              "maxLength": 25
+            },
+            {
+              "key": "review_review_r5c4",
+              "label": "专家预审第5行 · 评审意见及说明",
+              "maxLength": 55
+            },
+            {
+              "key": "review_review_r5c5",
+              "label": "专家预审第5行 · 风险问题及建议",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "附录｜产品能力提升清单",
+          "fields": [
+            {
+              "key": "capabilities_capability_r1c1",
+              "label": "能力提升第1行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r1c2",
+              "label": "能力提升第1行 · 产品",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r1c3",
+              "label": "能力提升第1行 · 能力分类",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r1c4",
+              "label": "能力提升第1行 · 能力名称",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r1c5",
+              "label": "能力提升第1行 · 提升说明",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r1c6",
+              "label": "能力提升第1行 · 对应技术点",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r2c1",
+              "label": "能力提升第2行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r2c2",
+              "label": "能力提升第2行 · 产品",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r2c3",
+              "label": "能力提升第2行 · 能力分类",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r2c4",
+              "label": "能力提升第2行 · 能力名称",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r2c5",
+              "label": "能力提升第2行 · 提升说明",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r2c6",
+              "label": "能力提升第2行 · 对应技术点",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r3c1",
+              "label": "能力提升第3行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r3c2",
+              "label": "能力提升第3行 · 产品",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r3c3",
+              "label": "能力提升第3行 · 能力分类",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r3c4",
+              "label": "能力提升第3行 · 能力名称",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r3c5",
+              "label": "能力提升第3行 · 提升说明",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r3c6",
+              "label": "能力提升第3行 · 对应技术点",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r4c1",
+              "label": "能力提升第4行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r4c2",
+              "label": "能力提升第4行 · 产品",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r4c3",
+              "label": "能力提升第4行 · 能力分类",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r4c4",
+              "label": "能力提升第4行 · 能力名称",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r4c5",
+              "label": "能力提升第4行 · 提升说明",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r4c6",
+              "label": "能力提升第4行 · 对应技术点",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r5c1",
+              "label": "能力提升第5行 · 产品线",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r5c2",
+              "label": "能力提升第5行 · 产品",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r5c3",
+              "label": "能力提升第5行 · 能力分类",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r5c4",
+              "label": "能力提升第5行 · 能力名称",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r5c5",
+              "label": "能力提升第5行 · 提升说明",
+              "maxLength": 34
+            },
+            {
+              "key": "capabilities_capability_r5c6",
+              "label": "能力提升第5行 · 对应技术点",
+              "maxLength": 34
+            }
+          ]
+        },
+        {
+          "title": "附录｜重点研发内容",
+          "fields": [
+            {
+              "key": "research_detail_description",
+              "label": "方案、关键实现与输出物",
+              "maxLength": 410
+            }
+          ]
+        },
+        {
+          "title": "附录｜项目成果证明材料",
+          "fields": [
+            {
+              "key": "proof_evidence_r1c1",
+              "label": "证据清单第1行 · 成果类型",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r1c2",
+              "label": "证据清单第1行 · 证明材料名称",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r1c3",
+              "label": "证据清单第1行 · 编号或来源",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r1c4",
+              "label": "证据清单第1行 · 适用范围",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r2c1",
+              "label": "证据清单第2行 · 成果类型",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r2c2",
+              "label": "证据清单第2行 · 证明材料名称",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r2c3",
+              "label": "证据清单第2行 · 编号或来源",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r2c4",
+              "label": "证据清单第2行 · 适用范围",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r3c1",
+              "label": "证据清单第3行 · 成果类型",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r3c2",
+              "label": "证据清单第3行 · 证明材料名称",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r3c3",
+              "label": "证据清单第3行 · 编号或来源",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r3c4",
+              "label": "证据清单第3行 · 适用范围",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r4c1",
+              "label": "证据清单第4行 · 成果类型",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r4c2",
+              "label": "证据清单第4行 · 证明材料名称",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r4c3",
+              "label": "证据清单第4行 · 编号或来源",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r4c4",
+              "label": "证据清单第4行 · 适用范围",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r5c1",
+              "label": "证据清单第5行 · 成果类型",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r5c2",
+              "label": "证据清单第5行 · 证明材料名称",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r5c3",
+              "label": "证据清单第5行 · 编号或来源",
+              "maxLength": 52
+            },
+            {
+              "key": "proof_evidence_r5c4",
+              "label": "证据清单第5行 · 适用范围",
+              "maxLength": 52
+            }
+          ]
+        },
+        {
+          "title": "附录｜项目测试报告",
+          "fields": [
+            {
+              "key": "tests_description",
+              "label": "测试范围、结论、报告编号与第三方报告",
+              "maxLength": 410
+            }
+          ]
+        },
+        {
+          "title": "附录｜资本化条件论证",
+          "fields": [
+            {
+              "key": "capex_conditions",
+              "label": "资本化条件及对应依据，仅适用于 CAPEX 项目",
+              "maxLength": 410
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-progress-roadmap",
+      "name": "联通云产品进展与规划",
+      "description": "面向产品线年度进展和后续规划，覆盖能力现状、打造背景、产品架构与季度里程碑、场景价值及研发落地。",
+      "aliases": [
+        "产品进展与规划",
+        "产品现状与规划",
+        "年度产品规划",
+        "产品路线图",
+        "产品路线规划",
+        "五看",
+        "产品规划汇报"
+      ],
+      "asset": "product-progress-roadmap.pptx",
+      "slides": [
+        {
+          "title": "封面",
+          "fields": [
+            {
+              "key": "title",
+              "label": "项目或产品名称",
+              "maxLength": 34,
+              "required": true
+            },
+            {
+              "key": "presenter",
+              "label": "汇报部门和汇报人",
+              "maxLength": 60
+            },
+            {
+              "key": "date",
+              "label": "汇报日期",
+              "maxLength": 24
+            }
+          ]
+        },
+        {
+          "title": "目录",
+          "fields": []
+        },
+        {
+          "title": "产品能力现状",
+          "fields": [
+            {
+              "key": "current_definition",
+              "label": "产品定义与定位",
+              "maxLength": 120
+            },
+            {
+              "key": "current_scenes",
+              "label": "典型场景和客户痛点",
+              "maxLength": 200
+            },
+            {
+              "key": "current_capability",
+              "label": "产品核心能力",
+              "maxLength": 200
+            },
+            {
+              "key": "current_availability",
+              "label": "关键指标与售卖范围",
+              "maxLength": 200
+            }
+          ]
+        },
+        {
+          "title": "目录",
+          "fields": []
+        },
+        {
+          "title": "产品规划 1/4｜打造背景与分析结论",
+          "fields": [
+            {
+              "key": "background_conclusion",
+              "label": "打造背景与分析结论",
+              "maxLength": 120
+            },
+            {
+              "key": "background_competitors",
+              "label": "友商竞品",
+              "maxLength": 200
+            },
+            {
+              "key": "background_needs",
+              "label": "客户需求",
+              "maxLength": 200
+            },
+            {
+              "key": "background_trend",
+              "label": "政策与技术",
+              "maxLength": 200
+            }
+          ]
+        },
+        {
+          "title": "产品规划 2/4｜定位、架构及里程碑",
+          "fields": [
+            {
+              "key": "roadmap_position",
+              "label": "产品线整体规划与定位",
+              "maxLength": 120
+            },
+            {
+              "key": "roadmap_architecture",
+              "label": "产品架构、新产品及能力关系",
+              "maxLength": 250
+            },
+            {
+              "key": "roadmap_roadmap_r1c1",
+              "label": "实施举措第1行 · 季度",
+              "maxLength": 20
+            },
+            {
+              "key": "roadmap_roadmap_r1c2",
+              "label": "实施举措第1行 · 能力目标与量化指标",
+              "maxLength": 65
+            },
+            {
+              "key": "roadmap_roadmap_r2c1",
+              "label": "实施举措第2行 · 季度",
+              "maxLength": 20
+            },
+            {
+              "key": "roadmap_roadmap_r2c2",
+              "label": "实施举措第2行 · 能力目标与量化指标",
+              "maxLength": 65
+            },
+            {
+              "key": "roadmap_roadmap_r3c1",
+              "label": "实施举措第3行 · 季度",
+              "maxLength": 20
+            },
+            {
+              "key": "roadmap_roadmap_r3c2",
+              "label": "实施举措第3行 · 能力目标与量化指标",
+              "maxLength": 65
+            },
+            {
+              "key": "roadmap_roadmap_r4c1",
+              "label": "实施举措第4行 · 季度",
+              "maxLength": 20
+            },
+            {
+              "key": "roadmap_roadmap_r4c2",
+              "label": "实施举措第4行 · 能力目标与量化指标",
+              "maxLength": 65
+            }
+          ]
+        },
+        {
+          "title": "产品规划 3/4｜应用场景与产品价值",
+          "fields": [
+            {
+              "key": "value_conclusion",
+              "label": "核心产品价值及竞品对标结论",
+              "maxLength": 120
+            },
+            {
+              "key": "value_scenario_a",
+              "label": "场景一 · 痛点与卖点",
+              "maxLength": 200
+            },
+            {
+              "key": "value_scenario_b",
+              "label": "场景二 · 痛点与卖点",
+              "maxLength": 200
+            },
+            {
+              "key": "value_scenario_c",
+              "label": "场景三 · 痛点与卖点",
+              "maxLength": 200
+            }
+          ]
+        },
+        {
+          "title": "产品规划 4/4｜研发与落地计划",
+          "fields": [
+            {
+              "key": "delivery_summary",
+              "label": "研发计划概述及关键依赖",
+              "maxLength": 120
+            },
+            {
+              "key": "delivery_roadmap_r1c1",
+              "label": "实施举措第1行 · 落地举措",
+              "maxLength": 65
+            },
+            {
+              "key": "delivery_roadmap_r1c2",
+              "label": "实施举措第1行 · 打造方式",
+              "maxLength": 34
+            },
+            {
+              "key": "delivery_roadmap_r1c3",
+              "label": "实施举措第1行 · 责任团队",
+              "maxLength": 46
+            },
+            {
+              "key": "delivery_roadmap_r1c4",
+              "label": "实施举措第1行 · 交付里程碑",
+              "maxLength": 56
+            },
+            {
+              "key": "delivery_roadmap_r2c1",
+              "label": "实施举措第2行 · 落地举措",
+              "maxLength": 65
+            },
+            {
+              "key": "delivery_roadmap_r2c2",
+              "label": "实施举措第2行 · 打造方式",
+              "maxLength": 34
+            },
+            {
+              "key": "delivery_roadmap_r2c3",
+              "label": "实施举措第2行 · 责任团队",
+              "maxLength": 46
+            },
+            {
+              "key": "delivery_roadmap_r2c4",
+              "label": "实施举措第2行 · 交付里程碑",
+              "maxLength": 56
+            },
+            {
+              "key": "delivery_roadmap_r3c1",
+              "label": "实施举措第3行 · 落地举措",
+              "maxLength": 65
+            },
+            {
+              "key": "delivery_roadmap_r3c2",
+              "label": "实施举措第3行 · 打造方式",
+              "maxLength": 34
+            },
+            {
+              "key": "delivery_roadmap_r3c3",
+              "label": "实施举措第3行 · 责任团队",
+              "maxLength": 46
+            },
+            {
+              "key": "delivery_roadmap_r3c4",
+              "label": "实施举措第3行 · 交付里程碑",
+              "maxLength": 56
+            },
+            {
+              "key": "delivery_roadmap_r4c1",
+              "label": "实施举措第4行 · 落地举措",
+              "maxLength": 65
+            },
+            {
+              "key": "delivery_roadmap_r4c2",
+              "label": "实施举措第4行 · 打造方式",
+              "maxLength": 34
+            },
+            {
+              "key": "delivery_roadmap_r4c3",
+              "label": "实施举措第4行 · 责任团队",
+              "maxLength": 46
+            },
+            {
+              "key": "delivery_roadmap_r4c4",
+              "label": "实施举措第4行 · 交付里程碑",
+              "maxLength": 56
+            },
+            {
+              "key": "delivery_roadmap_r5c1",
+              "label": "实施举措第5行 · 落地举措",
+              "maxLength": 65
+            },
+            {
+              "key": "delivery_roadmap_r5c2",
+              "label": "实施举措第5行 · 打造方式",
+              "maxLength": 34
+            },
+            {
+              "key": "delivery_roadmap_r5c3",
+              "label": "实施举措第5行 · 责任团队",
+              "maxLength": 46
+            },
+            {
+              "key": "delivery_roadmap_r5c4",
+              "label": "实施举措第5行 · 交付里程碑",
+              "maxLength": 56
+            }
+          ]
+        },
+        {
+          "title": "深入践行“产品为王”理念",
+          "fields": []
+        }
+      ]
+    },
+    {
+      "id": "product-launch-plan",
+      "name": "产品发布方案",
+      "description": "面向产品发布评审，汇报前期审议、功能实现与上线计划、部署、定价、物料与决策。",
+      "aliases": [
+        "产品发布方案",
+        "发布评审",
+        "产品上线发布",
+        "上市发布",
+        "发布物料",
+        "产品定价方案"
+      ],
+      "asset": "product-launch-plan.pptx",
+      "slides": [
+        {
+          "title": "封面",
+          "fields": [
+            {
+              "key": "title",
+              "label": "项目或产品名称",
+              "maxLength": 34,
+              "required": true
+            },
+            {
+              "key": "presenter",
+              "label": "汇报部门和汇报人",
+              "maxLength": 60
+            },
+            {
+              "key": "date",
+              "label": "汇报日期",
+              "maxLength": 24
+            }
+          ]
+        },
+        {
+          "title": "1. 产品研发规划前期审议情况",
+          "fields": [
+            {
+              "key": "review_summary",
+              "label": "前期规划审议情况概述",
+              "maxLength": 120
+            },
+            {
+              "key": "review_minutes",
+              "label": "产委会会议纪要与审议结论",
+              "maxLength": 230
+            },
+            {
+              "key": "review_portfolio",
+              "label": "产品线布局及产品定位",
+              "maxLength": 230
+            }
+          ]
+        },
+        {
+          "title": "2. 产品功能实现情况",
+          "fields": [
+            {
+              "key": "function_definition",
+              "label": "产品定义",
+              "maxLength": 90
+            },
+            {
+              "key": "function_scenes",
+              "label": "使用场景",
+              "maxLength": 90
+            },
+            {
+              "key": "function_rollout",
+              "label": "发布时间及上线范围",
+              "maxLength": 90
+            },
+            {
+              "key": "function_capabilities",
+              "label": "核心能力实现及测试结论",
+              "maxLength": 280
+            },
+            {
+              "key": "function_iterations",
+              "label": "迭代计划",
+              "maxLength": 95
+            }
+          ]
+        },
+        {
+          "title": "3. 产品部署方案",
+          "fields": [
+            {
+              "key": "deployment_mode",
+              "label": "部署模式与资源占用",
+              "maxLength": 225
+            },
+            {
+              "key": "deployment_architecture",
+              "label": "部署拓扑及关键依赖",
+              "maxLength": 280
+            }
+          ]
+        },
+        {
+          "title": "4. 产品定价方案",
+          "fields": [
+            {
+              "key": "pricing_summary",
+              "label": "成本与友商报价复核、与前期审议方案的差异",
+              "maxLength": 120
+            },
+            {
+              "key": "pricing_price_r1c1",
+              "label": "产品定价第1行 · 交付模式",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r1c2",
+              "label": "产品定价第1行 · 产品类型",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r1c3",
+              "label": "产品定价第1行 · 产品规格",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r1c4",
+              "label": "产品定价第1行 · 单位成本（不含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r1c5",
+              "label": "产品定价第1行 · 最低限价（含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r1c6",
+              "label": "产品定价第1行 · 建议销售价（不含税）",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r1c7",
+              "label": "产品定价第1行 · 建议销售价（含税）",
+              "maxLength": 32
+            },
+            {
+              "key": "pricing_price_r2c1",
+              "label": "产品定价第2行 · 交付模式",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r2c2",
+              "label": "产品定价第2行 · 产品类型",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r2c3",
+              "label": "产品定价第2行 · 产品规格",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r2c4",
+              "label": "产品定价第2行 · 单位成本（不含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r2c5",
+              "label": "产品定价第2行 · 最低限价（含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r2c6",
+              "label": "产品定价第2行 · 建议销售价（不含税）",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r2c7",
+              "label": "产品定价第2行 · 建议销售价（含税）",
+              "maxLength": 32
+            },
+            {
+              "key": "pricing_price_r3c1",
+              "label": "产品定价第3行 · 交付模式",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r3c2",
+              "label": "产品定价第3行 · 产品类型",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r3c3",
+              "label": "产品定价第3行 · 产品规格",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r3c4",
+              "label": "产品定价第3行 · 单位成本（不含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r3c5",
+              "label": "产品定价第3行 · 最低限价（含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r3c6",
+              "label": "产品定价第3行 · 建议销售价（不含税）",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r3c7",
+              "label": "产品定价第3行 · 建议销售价（含税）",
+              "maxLength": 32
+            },
+            {
+              "key": "pricing_price_r4c1",
+              "label": "产品定价第4行 · 交付模式",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r4c2",
+              "label": "产品定价第4行 · 产品类型",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r4c3",
+              "label": "产品定价第4行 · 产品规格",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r4c4",
+              "label": "产品定价第4行 · 单位成本（不含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r4c5",
+              "label": "产品定价第4行 · 最低限价（含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r4c6",
+              "label": "产品定价第4行 · 建议销售价（不含税）",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r4c7",
+              "label": "产品定价第4行 · 建议销售价（含税）",
+              "maxLength": 32
+            },
+            {
+              "key": "pricing_price_r5c1",
+              "label": "产品定价第5行 · 交付模式",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r5c2",
+              "label": "产品定价第5行 · 产品类型",
+              "maxLength": 25
+            },
+            {
+              "key": "pricing_price_r5c3",
+              "label": "产品定价第5行 · 产品规格",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r5c4",
+              "label": "产品定价第5行 · 单位成本（不含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r5c5",
+              "label": "产品定价第5行 · 最低限价（含税）",
+              "maxLength": 28
+            },
+            {
+              "key": "pricing_price_r5c6",
+              "label": "产品定价第5行 · 建议销售价（不含税）",
+              "maxLength": 34
+            },
+            {
+              "key": "pricing_price_r5c7",
+              "label": "产品定价第5行 · 建议销售价（含税）",
+              "maxLength": 32
+            }
+          ]
+        },
+        {
+          "title": "5. 产品发布物料准备情况",
+          "fields": [
+            {
+              "key": "readiness_summary",
+              "label": "物料审核进展、未通过项及整改安排",
+              "maxLength": 120
+            },
+            {
+              "key": "readiness_assets_r1c1",
+              "label": "发布物料第1行 · 检查大项",
+              "maxLength": 21
+            },
+            {
+              "key": "readiness_assets_r1c2",
+              "label": "发布物料第1行 · 检查细项",
+              "maxLength": 32
+            },
+            {
+              "key": "readiness_assets_r1c3",
+              "label": "发布物料第1行 · 审核部门 / 审核人",
+              "maxLength": 43
+            },
+            {
+              "key": "readiness_assets_r1c4",
+              "label": "发布物料第1行 · 审核意见",
+              "maxLength": 29
+            },
+            {
+              "key": "readiness_assets_r1c5",
+              "label": "发布物料第1行 · 对应报告",
+              "maxLength": 35
+            },
+            {
+              "key": "readiness_assets_r1c6",
+              "label": "发布物料第1行 · 报告链接或编号",
+              "maxLength": 46
+            },
+            {
+              "key": "readiness_assets_r2c1",
+              "label": "发布物料第2行 · 检查大项",
+              "maxLength": 21
+            },
+            {
+              "key": "readiness_assets_r2c2",
+              "label": "发布物料第2行 · 检查细项",
+              "maxLength": 32
+            },
+            {
+              "key": "readiness_assets_r2c3",
+              "label": "发布物料第2行 · 审核部门 / 审核人",
+              "maxLength": 43
+            },
+            {
+              "key": "readiness_assets_r2c4",
+              "label": "发布物料第2行 · 审核意见",
+              "maxLength": 29
+            },
+            {
+              "key": "readiness_assets_r2c5",
+              "label": "发布物料第2行 · 对应报告",
+              "maxLength": 35
+            },
+            {
+              "key": "readiness_assets_r2c6",
+              "label": "发布物料第2行 · 报告链接或编号",
+              "maxLength": 46
+            },
+            {
+              "key": "readiness_assets_r3c1",
+              "label": "发布物料第3行 · 检查大项",
+              "maxLength": 21
+            },
+            {
+              "key": "readiness_assets_r3c2",
+              "label": "发布物料第3行 · 检查细项",
+              "maxLength": 32
+            },
+            {
+              "key": "readiness_assets_r3c3",
+              "label": "发布物料第3行 · 审核部门 / 审核人",
+              "maxLength": 43
+            },
+            {
+              "key": "readiness_assets_r3c4",
+              "label": "发布物料第3行 · 审核意见",
+              "maxLength": 29
+            },
+            {
+              "key": "readiness_assets_r3c5",
+              "label": "发布物料第3行 · 对应报告",
+              "maxLength": 35
+            },
+            {
+              "key": "readiness_assets_r3c6",
+              "label": "发布物料第3行 · 报告链接或编号",
+              "maxLength": 46
+            },
+            {
+              "key": "readiness_assets_r4c1",
+              "label": "发布物料第4行 · 检查大项",
+              "maxLength": 21
+            },
+            {
+              "key": "readiness_assets_r4c2",
+              "label": "发布物料第4行 · 检查细项",
+              "maxLength": 32
+            },
+            {
+              "key": "readiness_assets_r4c3",
+              "label": "发布物料第4行 · 审核部门 / 审核人",
+              "maxLength": 43
+            },
+            {
+              "key": "readiness_assets_r4c4",
+              "label": "发布物料第4行 · 审核意见",
+              "maxLength": 29
+            },
+            {
+              "key": "readiness_assets_r4c5",
+              "label": "发布物料第4行 · 对应报告",
+              "maxLength": 35
+            },
+            {
+              "key": "readiness_assets_r4c6",
+              "label": "发布物料第4行 · 报告链接或编号",
+              "maxLength": 46
+            },
+            {
+              "key": "readiness_assets_r5c1",
+              "label": "发布物料第5行 · 检查大项",
+              "maxLength": 21
+            },
+            {
+              "key": "readiness_assets_r5c2",
+              "label": "发布物料第5行 · 检查细项",
+              "maxLength": 32
+            },
+            {
+              "key": "readiness_assets_r5c3",
+              "label": "发布物料第5行 · 审核部门 / 审核人",
+              "maxLength": 43
+            },
+            {
+              "key": "readiness_assets_r5c4",
+              "label": "发布物料第5行 · 审核意见",
+              "maxLength": 29
+            },
+            {
+              "key": "readiness_assets_r5c5",
+              "label": "发布物料第5行 · 对应报告",
+              "maxLength": 35
+            },
+            {
+              "key": "readiness_assets_r5c6",
+              "label": "发布物料第5行 · 报告链接或编号",
+              "maxLength": 46
+            }
+          ]
+        },
+        {
+          "title": "6. 申请决策事项",
+          "fields": [
+            {
+              "key": "decision_opinions",
+              "label": "专家预审意见",
+              "maxLength": 360
+            },
+            {
+              "key": "decision_request",
+              "label": "决议事项",
+              "maxLength": 190
+            }
+          ]
+        },
+        {
+          "title": "汇报完毕，请指正",
+          "fields": []
+        },
+        {
+          "title": "附录｜产品内部结算报价单",
+          "fields": [
+            {
+              "key": "cost_cost_r1c1",
+              "label": "成本测算第1行 · 产品领域",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r1c2",
+              "label": "成本测算第1行 · 产品线",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r1c3",
+              "label": "成本测算第1行 · 组件产品名称",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r1c4",
+              "label": "成本测算第1行 · 成本构成",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r1c5",
+              "label": "成本测算第1行 · 单位成本",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r1c6",
+              "label": "成本测算第1行 · 数量",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r1c7",
+              "label": "成本测算第1行 · 结算金额",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c1",
+              "label": "成本测算第2行 · 产品领域",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c2",
+              "label": "成本测算第2行 · 产品线",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c3",
+              "label": "成本测算第2行 · 组件产品名称",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c4",
+              "label": "成本测算第2行 · 成本构成",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c5",
+              "label": "成本测算第2行 · 单位成本",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c6",
+              "label": "成本测算第2行 · 数量",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r2c7",
+              "label": "成本测算第2行 · 结算金额",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c1",
+              "label": "成本测算第3行 · 产品领域",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c2",
+              "label": "成本测算第3行 · 产品线",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c3",
+              "label": "成本测算第3行 · 组件产品名称",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c4",
+              "label": "成本测算第3行 · 成本构成",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c5",
+              "label": "成本测算第3行 · 单位成本",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c6",
+              "label": "成本测算第3行 · 数量",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r3c7",
+              "label": "成本测算第3行 · 结算金额",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c1",
+              "label": "成本测算第4行 · 产品领域",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c2",
+              "label": "成本测算第4行 · 产品线",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c3",
+              "label": "成本测算第4行 · 组件产品名称",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c4",
+              "label": "成本测算第4行 · 成本构成",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c5",
+              "label": "成本测算第4行 · 单位成本",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c6",
+              "label": "成本测算第4行 · 数量",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r4c7",
+              "label": "成本测算第4行 · 结算金额",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c1",
+              "label": "成本测算第5行 · 产品领域",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c2",
+              "label": "成本测算第5行 · 产品线",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c3",
+              "label": "成本测算第5行 · 组件产品名称",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c4",
+              "label": "成本测算第5行 · 成本构成",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c5",
+              "label": "成本测算第5行 · 单位成本",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c6",
+              "label": "成本测算第5行 · 数量",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r5c7",
+              "label": "成本测算第5行 · 结算金额",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c1",
+              "label": "成本测算第6行 · 产品领域",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c2",
+              "label": "成本测算第6行 · 产品线",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c3",
+              "label": "成本测算第6行 · 组件产品名称",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c4",
+              "label": "成本测算第6行 · 成本构成",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c5",
+              "label": "成本测算第6行 · 单位成本",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c6",
+              "label": "成本测算第6行 · 数量",
+              "maxLength": 29
+            },
+            {
+              "key": "cost_cost_r6c7",
+              "label": "成本测算第6行 · 结算金额",
+              "maxLength": 29
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

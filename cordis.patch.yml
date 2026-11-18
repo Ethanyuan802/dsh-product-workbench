@@ -1,0 +1,23 @@
+- insert:
+    - id: product-pm-workbench
+      name: 'dsh-product-workbench'
+    - id: product-pm-channels
+      name: 'dsh-product-workbench/channels'
+      config:
+        accounts: []
+        workspacePath: !!js dshHomePath('product-pm-workbench', 'channels')
+        agentPreset: standard
+        permissionPreset: read-only
+        timeoutMs: 30000
+        pollIntervalMs: 1000
+        maxMessageBytes: 65536
+        dedupeEntries: 1000
+        replyTtlMs: 600000
+        loginTtlMs: 300000
+        loginRequestTimeoutMs: 35000
+        weixinAllowedOrigins:
+          - https://ilinkai.weixin.qq.com
+    - id: product-pm-knowledge
+      name: 'dsh-product-workbench/knowledge'
+    - id: product-pm-office
+      name: 'dsh-product-workbench/office'
