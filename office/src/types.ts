@@ -59,7 +59,7 @@ export type PptxAddSlideFromLayoutOperation = {
 export type DeckThemeId = 'pm-report-v1'
 
 export type PresentationChartSpec = {
-  kind: 'bar'
+  kind: 'bar' | 'line'
   x: string[]
   series: Array<{ name: string; values: number[] }>
 }
@@ -87,6 +87,7 @@ export type PresentationChartWithInsightsSlide = {
   type: 'chart-with-insights'
   title: string
   chart: PresentationChartSpec
+  body?: string
   insights: string[]
 }
 
@@ -101,12 +102,16 @@ export type PresentationClosingSlide = {
 export type PresentationTableSlide = {
   type: 'table'
   title: string
+  body?: string
+  layout?: 'matrix'|'comparison'|'ledger'|'timeline'|'evidence'
   columns: string[]
   rows: string[][]
   note?: string
 }
 
 export type DeckGenerationSlide =
+  | {type:'flow', title:string, body?:string, steps:{actor:string, action:string}[], exception:string}
+  | {type:'alternatives', title:string, options:{name:string,formula:string,result:string}[], note?:string}
   | PresentationTableSlide
   | PresentationCoverSlide
   | PresentationAgendaSlide

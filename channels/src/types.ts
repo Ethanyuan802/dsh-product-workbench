@@ -70,6 +70,7 @@ export interface ChannelIO {
   receive: (message: ChannelMessage, autoReply: boolean) => void | ChannelAdmission | Promise<void | ChannelAdmission>
   now: () => number
   canAutoReply?: () => boolean
+  connected?: () => void
   replyStatus?: (status: 'reply-sent' | 'reply-failed') => void
 }
 
@@ -90,7 +91,10 @@ export interface AccountView {
   groupPolicy: 'disabled' | 'allowlist' | 'open'
   groupAllowFrom: string[]
   configured: boolean
-  state: 'disabled' | 'connecting' | 'received' | 'session-created' | 'reply-sent' | 'reply-failed' | 'stopped' | 'error'
+  /** Never send message content, credentials or reply capabilities to the settings page. */
+  failedDeliveries: string[]
+  applied: boolean
+  state: 'disabled' | 'connected' | 'admission-failed' | 'connecting' | 'received' | 'session-created' | 'reply-sent' | 'reply-failed' | 'stopped' | 'error'
 }
 
 /** Settings-page DingTalk editor input; a blank secret retains the saved value. */
@@ -127,5 +131,8 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
     'productPmChannels/forbidden': Record<string, never>
     'productPmChannels/failed': Record<string, never>
+    'productPmChannels/not-saved': Record<string, never>
+    'productPmChannels/not-applied': { reason: 'stop' | 'start' }
+    'productPmChannels/cleanup-failed': Record<string, never>
   }
 }

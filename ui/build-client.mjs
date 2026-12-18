@@ -12,6 +12,7 @@ await build({
   entryPoints: ['client-entry.js'],
   outfile: 'client.js',
   bundle: true,
+  preserveSymlinks: true,
   platform: 'browser',
   format: 'cjs',
   external: ['react'],

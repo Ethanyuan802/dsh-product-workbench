@@ -11,7 +11,7 @@ export async function exportOfficePdf(ctx, config, exec, path, filename) {
     if (extension !== 'docx' && extension !== 'xlsx' && extension !== 'pptx') {
         throw new OfficeError('OFFICE_PDF_FORMAT', '仅支持将工作区中的 DOCX、XLSX、PPTX 导出为新 PDF；不支持 PDF 内容编辑。');
     }
-    const provider = ctx.get('officeToPdf');
+    const provider = ctx.get('officeKit');
     if (!provider) throw new OfficeError('OFFICE_PDF_UNAVAILABLE', 'PDF 转换服务未启用，请启用官方 Office 转换能力后重试。');
     const timeout = new AbortController();
     const signal = AbortSignal.any([

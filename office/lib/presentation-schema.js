@@ -1,6 +1,8 @@
 import { BUILT_IN_PRESENTATION_THEME_ID, getSlideManifest } from './presentation-template.js';
 const SUPPORTED_SLIDE_TYPES = new Set([
     'table',
+    'flow',
+    'alternatives',
     'cover',
     'agenda',
     'key-message',
@@ -61,8 +63,8 @@ function readChartSpec(value, label) {
     if (!isRecord(value)) {
         throw new Error(`${label} required`);
     }
-    if (value.kind !== 'bar') {
-        throw new Error(`${label}.kind 仅支持 bar`);
+    if (value.kind !== 'bar' && value.kind !== 'line') {
+        throw new Error(`${label}.kind 仅支持 bar 或 line`);
     }
     const manifest = getSlideManifest('chart-with-insights');
     const x = readStringArray(value.x, `${label}.x`, {
@@ -98,10 +100,26 @@ function readChartSpec(value, label) {
         };
     });
     return {
-        kind: 'bar',
+        kind: value.kind,
         x,
         series
     };
+}
+function checkPointProduct(formula, result, label) {
+    const expression = formula.normalize('NFKC');
+    const claim = result.normalize('NFKC');
+    if (!expression.endsWith('点') && !claim.endsWith('点')) return;
+    const factors = /^(\d+)\s*(?:个?实例)?\s*[×*x]\s*(\d+)\s*(?:天|日)?\s*[×*x]\s*(\d+)(?:\.(\d+))?\s*点?$/iu.exec(expression);
+    const stated = /^(\d+)(?:\.(\d+))?\s*点?$/u.exec(claim);
+    if (!factors || !stated) return;
+    const scale = Math.max(factors[4]?.length ?? 0, stated[2]?.length ?? 0);
+    const units = (whole, fraction = '')=>BigInt(whole + fraction.padEnd(scale, '0'));
+    const product = BigInt(factors[1]) * BigInt(factors[2]) * units(factors[3], factors[4]);
+    if (product !== units(stated[1], stated[2])) {
+        const digits = product.toString().padStart(scale + 1, '0');
+        const expected = scale ? (digits.slice(0, -scale) + '.' + digits.slice(-scale)).replace(/\.?0+$/u, '') : digits;
+        throw new Error(label + '.result 与本方案算式不符，按所填算式应为 ' + expected + ' 点，请核对用量和点率。');
+    }
 }
 function normalizeSlide(raw, index) {
     const label = `slides[${index}]`;
@@ -114,6 +132,58 @@ function normalizeSlide(raw, index) {
     }
     const manifest = getSlideManifest(type);
     switch(type){
+        case 'flow':
+        case 'alternatives':
+            {
+                function line(value, key, limit) {
+                    const text = readRequiredString(value, label + '.' + key);
+                    assertMaxChars(text, label + '.' + key, limit);
+                    if (/[\r\n]/u.test(text)) throw new Error(label + '.' + key + ' 请用单行文本');
+                    return text;
+                }
+                const title = line(raw.title, 'title', 28);
+                if (type === 'flow') {
+                    if (!Array.isArray(raw.steps) || raw.steps.length < 2 || raw.steps.length > 5) throw new Error(label + ' 请提供2至5个步骤');
+                    const context = readOptionalString(raw.body, label + '.body');
+                    const body = context ? line(context, 'body', 90) : undefined;
+                    const steps = raw.steps.map((step, i)=>{
+                        if (!isRecord(step)) throw new Error(label + ' 请填写步骤' + (i + 1));
+                        return {
+                            actor: line(step.actor, 'actor', 8),
+                            action: line(step.action, 'action', body ? 40 : 20)
+                        };
+                    });
+                    return {
+                        type,
+                        title,
+                        steps,
+                        ...body ? {
+                            body
+                        } : {},
+                        exception: line(raw.exception, 'exception', body ? 65 : 42)
+                    };
+                }
+                if (!Array.isArray(raw.options) || raw.options.length !== 2) throw new Error(label + ' 请提供两个互斥方案');
+                const options = raw.options.map((option, i)=>{
+                    if (!isRecord(option)) throw new Error(label + ' 请填写方案' + (i + 1));
+                    const name = line(option.name, 'name', 16), formula = line(option.formula, 'formula', 28), result = line(option.result, 'result', 12);
+                    checkPointProduct(formula, result, label + '.options[' + i + ']');
+                    return {
+                        name,
+                        formula,
+                        result
+                    };
+                });
+                if (options[0].name === options[1].name) throw new Error(label + ' 两个方案须有不同名称');
+                return {
+                    type,
+                    title,
+                    options,
+                    ...raw.note ? {
+                        note: line(raw.note, 'note', 46)
+                    } : {}
+                };
+            }
         case 'table':
             {
                 const title = readRequiredString(raw.title, `${label}.title`);
@@ -139,6 +209,10 @@ function normalizeSlide(raw, index) {
                 });
                 const note = readOptionalString(raw.note, `${label}.note`)?.replace(/\s+/gu, ' ');
                 assertMaxChars(note, `${label}.note`, 100);
+                const body = readOptionalString(raw.body, label + '.body')?.replace(/\s+/gu, ' ');
+                assertMaxChars(body, label + '.body', 90);
+                const layout = readOptionalString(raw.layout, label + '.layout');
+                if (layout !== undefined && layout !== 'matrix' && layout !== 'comparison' && layout !== 'ledger' && layout !== 'timeline' && layout !== 'evidence') throw new Error(label + '.layout 请选择 matrix、comparison、ledger、timeline 或 evidence');
                 return {
                     type,
                     title,
@@ -146,6 +220,12 @@ function normalizeSlide(raw, index) {
                     rows,
                     ...note ? {
                         note
+                    } : {},
+                    ...body ? {
+                        body
+                    } : {},
+                    ...layout ? {
+                        layout
                     } : {}
                 };
             }
@@ -188,6 +268,7 @@ function normalizeSlide(raw, index) {
                     maxChars: manifest.limits.bulletMaxChars
                 });
                 assertMaxChars(title, `${label}.title`, manifest.limits.titleMaxChars);
+                if (!body && !bullets.length) throw new Error(label + " 要点页需要正文或要点。如需章节页请选择 cover。");
                 assertMaxChars(body, `${label}.body`, manifest.limits.bodyMaxChars);
                 return {
                     type,
@@ -210,11 +291,17 @@ function normalizeSlide(raw, index) {
                     maxChars: manifest.limits.insightMaxChars
                 });
                 assertMaxChars(title, `${label}.title`, manifest.limits.titleMaxChars);
+                const body = readOptionalString(raw.body, label + '.body');
+                assertMaxChars(body, label + '.body', manifest.limits.bodyMaxChars);
+                if (body && /[\r\n\u2028\u2029]/u.test(body)) throw new Error(label + '.body 图表说明需保持单行');
                 return {
                     type,
                     title,
                     chart,
-                    insights
+                    insights,
+                    ...body ? {
+                        body
+                    } : {}
                 };
             }
         case 'closing':
@@ -226,6 +313,8 @@ function normalizeSlide(raw, index) {
                     maxChars: manifest.limits.bulletMaxChars
                 });
                 const contact = readOptionalString(raw.contact, `${label}.contact`);
+                assertMaxChars(contact, label + '.contact', 54);
+                if (contact && /[\r\n]/u.test(contact)) throw new Error(label + ' 联系方式须单行显示，请移到正文或缩短。');
                 assertMaxChars(title, `${label}.title`, manifest.limits.titleMaxChars);
                 assertMaxChars(subtitle, `${label}.subtitle`, manifest.limits.subtitleMaxChars);
                 return {

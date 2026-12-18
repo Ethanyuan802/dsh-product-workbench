@@ -143,9 +143,19 @@ export class WeixinLogin {
         default: throw new Error('unsupported Weixin login status')
       }
     } catch (error) {
+      // A transient status request failure must not revoke the QR. Keep its private
+      // identifier on the host and report an interrupt to the owning page.
+      if (login.view.state === 'saving') {
+        login.view.state = 'error'
+        throw error
+      }
       if (login.controller.signal.aborted || signal.aborted) {
         if (login.view.state !== 'expired') login.view.state = 'cancelled'
-      } else if (!(error instanceof Error && error.name === 'TimeoutError')) login.view.state = 'error'
+      } else if (this.io.now() >= login.view.expiresAt) {
+        login.view.state = 'expired'
+      } else {
+        throw error
+      }
     }
     if (!['waiting', 'scanned', 'verification-required'].includes(login.view.state)) { login.view.image = null; login.qr = '' }
     return this.view(login)

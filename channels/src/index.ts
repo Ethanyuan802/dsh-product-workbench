@@ -6,9 +6,9 @@ import { channelCredentialRef } from './credential-ref.ts'
 import type {} from '@deepseek-ai/dsh-settings'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { isAbsolute } from 'node:path'
-import { createHash } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { toDataURL } from 'qrcode'
-import { ChannelAdapter } from './adapter.ts'
+import { ChannelAdapter, DeliveryHistory } from './adapter.ts'
 import { admitChannelSession, validateSessionTarget } from './session.ts'
 import { WeixinLogin, type LoginView } from './login.ts'
 import type { AccountUpdate, AccountView, ChannelAccount, ChannelLimits, DingTalkSettings } from './types.ts'
@@ -35,13 +35,14 @@ interface RunningAccount {
   account: ChannelAccount
   state: AccountView['state']
   adapter: ChannelAdapter
+  finished: boolean
   stop: () => Promise<void>
 }
 
 declare module '@deepseek-ai/cordis' { interface Context { productPmChannels: ProductPmChannels } }
 
 /** Validate owner-editable sender policy before writing profile settings. */
-function policy(input: Pick<AccountUpdate, 'allowFrom' | 'groupPolicy' | 'groupAllowFrom'>): void {
+function policy(input: { allowFrom: readonly string[]; groupPolicy: AccountUpdate['groupPolicy']; groupAllowFrom: readonly string[] }): void {
   if (!['disabled', 'allowlist', 'open'].includes(input.groupPolicy)) throw new Error('invalid group policy')
   for (const list of [input.allowFrom, input.groupAllowFrom]) {
     if (!Array.isArray(list) || list.length > 1000 || list.some(item => typeof item !== 'string' || !item.trim() || item.length > 256))
@@ -75,7 +76,9 @@ export class ProductPmChannels extends TypertRemoteService {
   private readonly config: Config
   private readonly settingsEntryId: string | undefined
   private readonly login: WeixinLogin
-  private reconcileQueue: Promise<void> = Promise.resolve()
+  private readonly unapplied = new Set<string>()
+  private readonly retiredRefs = new Map<string, Set<string>>()
+  private writingSettings = false
   private writeQueue: Promise<void> = Promise.resolve()
   private closed = false
   private closing = false
@@ -94,26 +97,26 @@ export class ProductPmChannels extends TypertRemoteService {
       fetch: globalThis.fetch, now: Date.now, image: content => toDataURL(content, { width: 256, margin: 2, errorCorrectionLevel: 'M' }),
       save: async (result) => {
         const id = `weixin:${result.botId}`
-        const ref = `PRODUCT_PM_CHANNEL_${createHash('sha256').update(id).digest('hex').slice(0, 16).toUpperCase()}`
-        await ctx.credentials.set(channelCredentialRef(ref), result.token)
-        await this.persist({ id, kind: 'weixin', credentialRef: ref, baseUrl: result.baseUrl, enabled: false, allowSending: false,
-          allowFrom: [result.userId], groupPolicy: 'disabled', groupAllowFrom: [] })
+        await this.enqueue(() => this.persist({ id, kind: 'weixin', baseUrl: result.baseUrl, enabled: false, allowSending: false,
+          allowFrom: [result.userId], groupPolicy: 'disabled', groupAllowFrom: [] }, result.token))
       },
     })
-    ctx.on('loader/volatile-update', () => { void this.scheduleReconcile() })
+    ctx.on('loader/volatile-update', () => {
+      // Own writes reconcile inline so a loader callback cannot swallow their failure.
+      if (!this.writingSettings) this.scheduleReconcile()
+    })
     ctx.effect(() => () => {
       this.closing = true
       const stopping = Promise.allSettled([...this.running.values()].map(row => row.stop()))
       return (async () => {
         await this.login.dispose()
         await this.writeQueue
-        await this.reconcileQueue
         await stopping
         this.closed = true
         this.running.clear()
       })()
     }, 'product-pm channels lifecycle')
-    void this.scheduleReconcile()
+    this.scheduleReconcile()
   }
 
   private owner(): void {
@@ -122,40 +125,72 @@ export class ProductPmChannels extends TypertRemoteService {
 
   private async safe<T>(work: () => T | Promise<T>): Promise<T> {
     try { return await work() }
-    catch { throw new RemoteError('productPmChannels/failed', 'Channel operation failed; check settings or retry', {}) }
+    catch (error) {
+      if (error instanceof RemoteError && (error.code === 'productPmChannels/not-applied' ||
+          error.code === 'productPmChannels/not-saved' || error.code === 'productPmChannels/cleanup-failed')) throw error
+      throw new RemoteError('productPmChannels/failed', 'Channel operation failed; check settings or retry', {})
+    }
   }
 
-  private scheduleReconcile(): Promise<void> {
-    const next = this.reconcileQueue.then(() => this.reconcile())
-    this.reconcileQueue = next.catch(() => { this.ctx.logger.warn('product-pm channel configuration could not be applied') })
-    return this.reconcileQueue
+  /** Return each original rejection to its caller while keeping the next operation runnable. */
+  private enqueue(work: () => Promise<void>): Promise<void> {
+    const pending = this.writeQueue.then(async () => {
+      if (this.stopping()) throw new Error('channel service closed')
+      await work()
+    })
+    this.writeQueue = pending.catch(() => {})
+    return pending
+  }
+
+  private scheduleReconcile(): void {
+    void this.enqueue(() => this.reconcile()).catch(() => {
+      if (!this.stopping()) this.ctx.logger.warn('product-pm channel configuration could not be applied')
+    })
   }
 
   private stopping(): boolean { return this.closed || this.closing }
 
-  private async reconcile(): Promise<void> {
-    if (this.stopping()) return
-    const accounts: ChannelAccount[] = this.config.accounts.get().map(account => ({
-      ...account, allowFrom: [...account.allowFrom], groupAllowFrom: [...account.groupAllowFrom],
-    }))
-    const identities = new Set<string>()
+  private async reconcile(only?: string): Promise<void> {
+    const accounts = this.config.accounts.get()
+    const desired = new Map<string, ChannelAccount>()
     for (const account of accounts) {
-      if (!account.id || identities.has(account.id)) throw new Error('duplicate or empty channel identity')
-      identities.add(account.id); policy(account)
+      if (!account.id || desired.has(account.id)) throw new Error('duplicate or empty channel identity')
+      policy(account)
+      desired.set(account.id, { ...account, allowFrom: [...account.allowFrom], groupAllowFrom: [...account.groupAllowFrom] })
     }
-    for (const [id, run] of this.running) {
-      const desired = accounts.find(account => account.id === id)
-      if (!desired?.enabled || JSON.stringify(desired) !== JSON.stringify(run.account)) { await run.stop(); this.running.delete(id) }
+    let failure: 'stop' | 'start' | undefined
+    for (const id of new Set([...this.running.keys(), ...desired.keys()])) {
+      if (only !== undefined && id !== only) continue
+      const account = desired.get(id), run = this.running.get(id)
+      const unchanged = run && JSON.stringify(account) === JSON.stringify(run.account)
+      if (run && (!account?.enabled || !unchanged || run.finished || this.unapplied.has(id))) {
+        try { await run.stop(); this.running.delete(id) }
+        catch {
+          this.unapplied.add(id)
+          failure ??= 'stop'
+          continue
+        }
+      }
+      if (account?.enabled && !this.running.has(id) && !this.stopping()) {
+        try { this.startAccount(account, unchanged ? run.adapter.history : undefined) }
+        catch { this.unapplied.add(id); failure ??= 'start'; continue }
+      }
+      this.unapplied.delete(id)
+      const retired = this.retiredRefs.get(id)
+      if (retired) {
+        for (const ref of retired) { await this.cleanup(ref); retired.delete(ref) }
+        this.retiredRefs.delete(id)
+      }
     }
-    if (this.stopping()) return
-    for (const account of accounts) if (account.enabled && !this.running.has(account.id)) this.startAccount(account)
+    if (failure) throw new RemoteError('productPmChannels/not-applied', 'Saved channel settings could not be applied', { reason: failure })
   }
 
-  private startAccount(account: ChannelAccount): void {
+  private startAccount(account: ChannelAccount, history?: DeliveryHistory): void {
     const ctx = this.ctx, config = this.config, controller = new AbortController()
     const adapter = new ChannelAdapter(account, config, {
       fetch: globalThis.fetch, now: Date.now,
       credential: async ref => (await ctx.credentials.resolve(channelCredentialRef(ref)))?.value,
+      connected: () => { if (run.state === 'connecting') run.state = 'connected' },
       receive: async (message, autoReply) => {
         controller.signal.throwIfAborted()
         run.state = 'received'
@@ -163,43 +198,116 @@ export class ProductPmChannels extends TypertRemoteService {
           const admitted = await admitChannelSession(ctx, config, message, controller.signal, autoReply)
           run.state = 'session-created'
           return admitted
-        } catch (error) { run.state = 'error'; throw error }
+        } catch (error) { run.state = 'admission-failed'; throw error }
       },
       canAutoReply: () => {
         const current = this.config.accounts.get().find(item => item.id === account.id)
         return !this.closing && current !== undefined && JSON.stringify(current) === JSON.stringify(account)
       },
       replyStatus: (status) => { run.state = status },
-    })
-    const run: RunningAccount = { account, adapter, state: 'connecting', stop: async () => {} }
+    }, history)
+    const run: RunningAccount = { account, adapter, finished: false, state: 'connecting', stop: async () => {} }
+    let shutdownFailure = false
     const task = (async () => {
       try { await (account.kind === 'weixin' ? adapter.pollWeixin(controller.signal) : adapter.connectDingTalk(controller.signal)) }
-      catch { if (!controller.signal.aborted) { run.state = 'error'; ctx.logger.warn('product-pm channel stopped; check credentials, dependencies and network') } }
-      finally { adapter.close(); await adapter.waitForReplies() }
+      catch (error) {
+        shutdownFailure = controller.signal.aborted && error !== controller.signal.reason &&
+          !(error instanceof Error && error.name === 'AbortError')
+      } finally {
+        run.finished = true
+        if (!controller.signal.aborted) {
+          run.state = 'error'
+          ctx.logger.warn('product-pm channel stopped; check credentials, dependencies and network')
+        }
+        adapter.close()
+        await adapter.waitForReplies()
+      }
     })()
-    let stopped: Promise<void> | undefined
-    run.stop = () => stopped ??= (async () => {
+    run.stop = async () => {
       controller.abort()
       adapter.close()
       await task
+      if (shutdownFailure) {
+        shutdownFailure = false
+        throw new Error('channel shutdown failed')
+      }
+      await adapter.finishShutdown()
       run.state = 'stopped'
-    })()
+    }
     this.running.set(account.id, run)
   }
 
-  private persist(account: ChannelAccount): Promise<void> {
-    const pending = this.writeQueue.then(async () => {
-      if (this.closed) throw new Error('channel service closed')
-      const accounts: ChannelAccount[] = this.config.accounts.get().filter(item => item.id !== account.id).map(item => ({
-        ...item, allowFrom: [...item.allowFrom], groupAllowFrom: [...item.groupAllowFrom],
-      }))
-      accounts.push(account)
-      if (!this.settingsEntryId) throw new Error('channel settings require a profile entry id')
+  /** Only remove credentials we generated and that no configured account references. */
+  private async cleanup(ref: string): Promise<void> {
+    if (!/^PRODUCT_PM_CHANNEL_V2_[a-f0-9]{32}$/.test(ref) ||
+        this.config.accounts.get().some(account => account.credentialRef === ref)) return
+    try { await this.ctx.credentials.unset(channelCredentialRef(ref)) }
+    catch {
+      this.ctx.logger.warn('product-pm channel credential cleanup failed')
+      throw new RemoteError('productPmChannels/cleanup-failed', 'Channel credential cleanup needs attention', {})
+    }
+  }
+
+  /** Called inside the write queue. A replacement secret never overwrites a live reference. */
+  private async persist(account: Omit<ChannelAccount, 'credentialRef'>, secret?: string): Promise<void> {
+    if (!this.settingsEntryId) throw new Error('channel settings require a profile entry id')
+    const before = this.config.accounts.get().map(row => ({
+      ...row, allowFrom: [...row.allowFrom], groupAllowFrom: [...row.groupAllowFrom],
+    }))
+    const existing = before.find(item => item.id === account.id)
+    const staged = secret ? `PRODUCT_PM_CHANNEL_V2_${randomUUID().replaceAll('-', '')}` : undefined
+    const ref = staged ?? existing?.credentialRef
+    if (!ref) throw new Error('channel credential required')
+    const accounts = before.filter(item => item.id !== account.id)
+    accounts.push({ ...account, credentialRef: ref })
+    try {
+      if (staged && secret) await this.ctx.credentials.set(channelCredentialRef(staged), secret)
+      if ((staged || account.enabled || !('credentialRef' in account)) &&
+          !(await this.ctx.credentials.describe(channelCredentialRef(ref))).configured) throw new Error('channel credential unavailable')
+      this.writingSettings = true
       await this.ctx.settings.update(this.settingsEntryId, { accounts })
-      await this.scheduleReconcile()
-    })
-    this.writeQueue = pending.catch(() => {})
-    return pending
+    } catch {
+      // Some providers update the live value before a failed durable write.
+      if (this.writingSettings && JSON.stringify(this.config.accounts.get()) !== JSON.stringify(before)) {
+        try { await this.ctx.settings.update(this.settingsEntryId, { accounts: before }) }
+        catch {
+          this.unapplied.add(account.id)
+          throw new RemoteError('productPmChannels/cleanup-failed', 'Channel rollback needs attention', {})
+        }
+      }
+      if (staged) await this.cleanup(staged)
+      throw new RemoteError('productPmChannels/not-saved', 'Channel settings retained their previous values', {})
+    } finally { this.writingSettings = false }
+    // This point is committed. Do not roll back a persisted credential on a failed restart.
+    if (staged && existing) {
+      const retired = this.retiredRefs.get(account.id) ?? new Set<string>()
+      retired.add(existing.credentialRef)
+      this.retiredRefs.set(account.id, retired)
+    }
+    await this.reconcile(account.id)
+  }
+
+  /** Retry the saved settings for one account without rewriting them or dropping drafts. */
+  @Remote
+  async retryAccount(id: string): Promise<void> {
+    this.owner()
+    return this.safe(() => this.enqueue(async () => {
+      if (!this.config.accounts.get().some(account => account.id === id)) throw new Error('account does not exist')
+      await this.reconcile(id)
+    }))
+  }
+
+  /** Retry a failed delivery locally under the still-current sender policy. */
+  @Remote
+  async retryDelivery(id: string, deliveryId: string): Promise<void> {
+    this.owner()
+    return this.safe(() => this.enqueue(async () => {
+      const run = this.running.get(id)
+      if (!run || run.finished || this.unapplied.has(id) ||
+          JSON.stringify(this.config.accounts.get().find(account => account.id === id)) !== JSON.stringify(run.account))
+        throw new Error('channel is not active')
+      await run.adapter.retryDelivery(deliveryId)
+    }))
   }
 
   /**
@@ -217,7 +325,9 @@ export class ProductPmChannels extends TypertRemoteService {
         clientId: account.clientId ?? '', allowFrom: [...account.allowFrom], groupPolicy: account.groupPolicy,
         groupAllowFrom: [...account.groupAllowFrom],
         configured: (await this.ctx.credentials.describe(channelCredentialRef(account.credentialRef))).configured,
-        state: this.running.get(account.id)?.state ?? 'disabled',
+        state: this.running.get(account.id)?.state ?? (account.enabled ? 'stopped' : 'disabled'),
+        applied: !this.unapplied.has(account.id),
+        failedDeliveries: [...(this.running.get(account.id)?.adapter.history.failed.keys() ?? [])],
       }))) }))
   }
 
@@ -232,11 +342,8 @@ export class ProductPmChannels extends TypertRemoteService {
       if (!/^[A-Za-z0-9_.:-]{1,100}$/.test(input.id) || !input.clientId.trim() || input.clientId.length > 256) throw new Error('invalid DingTalk application identity')
       policy(input)
       const id = input.id.startsWith('dingtalk:') ? input.id : `dingtalk:${input.id}`
-      const ref = `PRODUCT_PM_CHANNEL_${createHash('sha256').update(id).digest('hex').slice(0, 16).toUpperCase()}`
-      if (input.clientSecret) await this.ctx.credentials.set(channelCredentialRef(ref), input.clientSecret)
-      if (!(await this.ctx.credentials.describe(channelCredentialRef(ref))).configured) throw new Error('DingTalk secret is required')
-      await this.persist({ id, kind: 'dingtalk', credentialRef: ref, clientId: input.clientId.trim(), enabled: false, allowSending: false,
-        allowFrom: [...input.allowFrom], groupPolicy: input.groupPolicy, groupAllowFrom: [...input.groupAllowFrom] })
+      await this.enqueue(() => this.persist({ id, kind: 'dingtalk', clientId: input.clientId.trim(), enabled: false, allowSending: false,
+        allowFrom: [...input.allowFrom], groupPolicy: input.groupPolicy, groupAllowFrom: [...input.groupAllowFrom] }, input.clientSecret))
     })
   }
 
@@ -247,16 +354,16 @@ export class ProductPmChannels extends TypertRemoteService {
   @Remote
   async updateAccount(input: AccountUpdate): Promise<void> {
     this.owner()
-    return this.safe(async () => {
+    return this.safe(() => this.enqueue(async () => {
       policy(input)
       const account = this.config.accounts.get().find(item => item.id === input.id)
       if (!account) throw new Error('account does not exist')
-      if (input.enabled && (!input.allowFrom.length || !(await this.ctx.credentials.describe(channelCredentialRef(account.credentialRef))).configured)) throw new Error('activation requires credentials and a sender allowlist')
+      if (input.enabled && (!input.allowFrom.length || (input.groupPolicy === 'allowlist' && !input.groupAllowFrom.length))) throw new Error('activation requires credentials and a sender allowlist')
       if (input.enabled) await validateSessionTarget(this.ctx, this.config)
       await this.persist({ ...account, enabled: input.enabled, allowSending: input.allowSending,
         autoReply: input.allowSending && input.autoReply === true,
         allowFrom: [...input.allowFrom], groupPolicy: input.groupPolicy, groupAllowFrom: [...input.groupAllowFrom] })
-    })
+    }))
   }
 
   /**

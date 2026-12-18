@@ -1,15 +1,16 @@
 /** SQLite owner of original sources, extracted lines and the lexical index. */
 import { createHash, randomUUID } from 'node:crypto'
 import { closeSync, lstatSync, mkdirSync, openSync } from 'node:fs'
-import { isAbsolute, join } from 'node:path'
+import { extname, isAbsolute, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { brandString } from '@deepseek-ai/dsh-brand'
+import { extract } from './extract.ts'
+import { keywords, relaxedKeywords, locations, type Candidate } from './search.ts'
 import { KnowledgeError } from './errors.ts'
 import { SOURCE_WINDOW_CHARS } from './limits.ts'
 import type { CollectionId, DocumentId, KnowledgeCollection, KnowledgeDocument, KnowledgeExcerpt, KnowledgeHit, KnowledgeImport, KnowledgeListing } from './types.ts'
 
 const SCHEMA_VERSION = 1
-const SEGMENTER = new Intl.Segmenter('zh', { granularity: 'word' })
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu
 const SPAN_CHARS = 640
 const SPAN_OVERLAP = 100
@@ -24,15 +25,6 @@ type Source = SourceVersion & { bytes: Uint8Array }
 
 function indexedText(text: string): string {
   return text.normalize('NFKC').replace(CJK, letter => ' ' + letter + ' ')
-}
-
-function queryTerms(query: string): string {
-  return [...new Set(Array.from(SEGMENTER.segment(query.normalize('NFKC')))
-    .filter(part => part.isWordLike)
-    .map(part => indexedText(part.segment).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim())
-    .filter(Boolean))]
-    .slice(0, 32)
-    .map(term => '"' + term + '"').join(' AND ')
 }
 
 function* spans(lines: string[]): Iterable<{ start: number; end: number; text: string }> {
@@ -83,6 +75,10 @@ function openStorage(directory: string): DatabaseSync {
   return new DatabaseSync(path, { enableForeignKeyConstraints: true })
 }
 
+function replacementVersion(id: DocumentId, source: SourceVersion): string {
+  return createHash('sha256').update(JSON.stringify([id, source.fileName, source.digest])).digest('hex')
+}
+
 function document(row: DocumentRow): KnowledgeDocument {
   return { ...row, status: row.issue === null ? 'indexed' : 'unindexed' }
 }
@@ -94,6 +90,8 @@ function missing(): never {
 /** Transactional storage for one product library. */
 export class KnowledgeStore {
   private readonly db: DatabaseSync
+  private readonly maxDocuments: number
+  private readonly maxCollections: number
 
   /**
    * Open one database and initialize its schema when empty.
@@ -101,7 +99,9 @@ export class KnowledgeStore {
    * @param maxDocuments - committed document capacity.
    * @param maxCollections - named collection capacity.
    */
-  constructor(directory: string, private readonly maxDocuments: number, private readonly maxCollections: number) {
+  constructor(directory: string, maxDocuments: number, maxCollections: number) {
+    this.maxDocuments = maxDocuments
+    this.maxCollections = maxCollections
     this.db = openStorage(directory)
     try {
       this.db.exec('PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON;')
@@ -115,10 +115,35 @@ export class KnowledgeStore {
         'PRAGMA user_version = ' + String(SCHEMA_VERSION),
       ) })
       else if (version !== SCHEMA_VERSION) throw new KnowledgeError('schema-version', 'The library requires a compatible product version.')
+      this.db.exec('CREATE TABLE IF NOT EXISTS delivery_receipts (scope TEXT NOT NULL, token TEXT NOT NULL, session TEXT NOT NULL, stamp INTEGER NOT NULL, PRIMARY KEY(scope, token)) STRICT')
+      // A separate name index allows a rollback to keep using the original four-column receipt table.
+      this.db.exec('CREATE TABLE IF NOT EXISTS delivery_names (scope TEXT NOT NULL, token TEXT NOT NULL, nameToken TEXT NOT NULL, PRIMARY KEY(scope,token)) STRICT')
+      // Only the opaque session/task key is stored. No prompts, drafts or file names.
+      this.db.exec('CREATE TABLE IF NOT EXISTS guided_sessions (key TEXT PRIMARY KEY) STRICT')
+      // An additive migration keeps v1 stores readable. Requeue stale Office sources after a rollback.
+      this.db.exec('CREATE TABLE IF NOT EXISTS knowledge_extraction (id TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, digest TEXT NOT NULL) STRICT')
     } catch (error) {
       this.db.close()
       throw error
     }
+  }
+
+  // No file names, absolute paths, document text or message bodies in this index.
+  private receiptKey(input:string) { return createHash('sha256').update(input).digest('hex') }
+
+  recordDelivery(workspace:string, name:string, version:string, session:string) {
+    const scope=this.receiptKey(workspace)
+    this.db.prepare('INSERT OR REPLACE INTO delivery_names VALUES(?,?,?)')
+      .run(scope,this.receiptKey(JSON.stringify([name,version])),this.receiptKey(JSON.stringify([name])))
+    this.db.prepare('INSERT OR REPLACE INTO delivery_receipts VALUES(?,?,?,?)')
+      .run(scope,this.receiptKey(JSON.stringify([name,version])),session,Date.now())
+    this.db.prepare('DELETE FROM delivery_receipts WHERE rowid IN (SELECT rowid FROM delivery_receipts ORDER BY stamp DESC,rowid DESC LIMIT -1 OFFSET 4000)').run()
+    this.db.exec('DELETE FROM delivery_names WHERE NOT EXISTS (SELECT 1 FROM delivery_receipts r WHERE r.scope=delivery_names.scope AND r.token=delivery_names.token)')
+  }
+
+  deliveryReceipts(workspace:string) {
+    return this.db.prepare('SELECT token,session,stamp,nameToken FROM delivery_receipts LEFT JOIN delivery_names USING(scope,token) WHERE scope=? ORDER BY stamp DESC LIMIT 500')
+      .all(this.receiptKey(workspace))
   }
 
   private transaction<T>(run: () => T): T {
@@ -134,6 +159,13 @@ export class KnowledgeStore {
   }
 
   /** Close storage after pending extraction operations have drained. */
+  guidance(session: string, preset: string, enabled?: boolean): boolean {
+    const key = createHash('sha256').update(JSON.stringify([session, preset])).digest('hex')
+    if (enabled === true) this.db.prepare('INSERT OR IGNORE INTO guided_sessions(key) VALUES(?)').run(key)
+    if (enabled === false) this.db.prepare('DELETE FROM guided_sessions WHERE key=?').run(key)
+    return !!this.db.prepare('SELECT 1 FROM guided_sessions WHERE key=?').get(key)
+  }
+
   close(): void { this.db.close() }
 
   private get(id: DocumentId): KnowledgeDocument {
@@ -146,7 +178,29 @@ export class KnowledgeStore {
     if (this.db.prepare('SELECT id FROM collections WHERE id = ?').get(id) === undefined) missing()
   }
 
+  /** Rebuild only legacy Office sources, one file at a time. Never discard a working index on failure. */
+  async refreshLegacyOffice(signal: AbortSignal): Promise<number> {
+    const records = this.db.prepare('SELECT d.id FROM documents d LEFT JOIN knowledge_extraction e ON d.id=e.id AND e.digest=(CASE WHEN lower(substr(d.name,-5))=\'.docx\' THEN \'39:\' ELSE \'38:\' END)||d.digest ' +
+      "WHERE e.id IS NULL AND lower(substr(d.name, -5)) IN ('.xlsx', '.pptx', '.docx')").all()
+    let failures = 0
+    for (const row of records) {
+      if (signal.aborted) break
+      try {
+        const id = brandString<DocumentId>(String(row.id))
+        const source = this.source(id)
+        const result = await extract(extname(source.fileName).toLowerCase(), Buffer.from(source.bytes), signal)
+        signal.throwIfAborted()
+        this.reindex(id, result, source)
+      } catch {
+        // A deleted, replaced, unreadable or cancelled file cannot overwrite the committed index.
+        failures++
+      }
+    }
+    return failures
+  }
+
   private insertSpans(id: DocumentId, extracted: Extracted): void {
+    this.db.prepare('INSERT OR REPLACE INTO knowledge_extraction SELECT id, (CASE WHEN lower(substr(name,-5))=\'.docx\' THEN \'39:\' ELSE \'38:\' END)||digest FROM documents WHERE id = ?').run(id)
     const insert = this.db.prepare('INSERT INTO knowledge_search(id, start, end, text, terms) VALUES (?, ?, ?, ?, ?)')
     for (const { start, end, text } of spans(extracted.lines)) {
       insert.run(id, start, end, text, indexedText(text))
@@ -193,11 +247,15 @@ export class KnowledgeStore {
   /**
    * Capture the retained source identity without loading its bytes.
    * @param id - stored document ID.
+   * @param expectedVersion - optional version from the owner's listing before confirming a replacement.
    * @returns digest and name used to reject obsolete extraction results.
    */
-  version(id: DocumentId): SourceVersion {
+  version(id: DocumentId, expectedVersion?: string): SourceVersion {
     const value = this.db.prepare('SELECT digest, name AS fileName FROM documents WHERE id = ?').get(id) as SourceVersion | undefined
     if (value === undefined) missing()
+    if (expectedVersion !== undefined && expectedVersion !== replacementVersion(id, value)) {
+      throw new KnowledgeError('source-changed', 'The selected source changed. Review the latest file before replacing it.')
+    }
     return value
   }
 
@@ -269,14 +327,16 @@ export class KnowledgeStore {
   list(collectionId: CollectionId | null | undefined, offset: number, limit: number): KnowledgeListing {
     if (collectionId != null) this.collection(collectionId)
     const filter = collectionId === undefined ? '' : ' WHERE collection IS ?'
-    const rows = this.db.prepare('SELECT ' + fields + ' FROM documents' + filter + ' ORDER BY rowid DESC LIMIT ? OFFSET ?')
-      .all(...(collectionId === undefined ? [] : [collectionId]), limit + 1, offset) as DocumentRow[]
+    const rows = this.db.prepare('SELECT ' + fields + ', digest FROM documents' + filter + ' ORDER BY rowid DESC LIMIT ? OFFSET ?')
+      .all(...(collectionId === undefined ? [] : [collectionId]), limit + 1, offset) as Array<DocumentRow & { digest: string }>
     const collections = this.db.prepare('SELECT id AS collectionId, name FROM collections ORDER BY name, id').all().map(row => ({
       collectionId: brandString<CollectionId>(row.collectionId as string), name: row.name as string,
     }))
     return {
       collections,
-      documents: rows.slice(0, limit).map(document),
+      documents: rows.slice(0, limit).map(({ digest, ...row }) => ({
+        ...document(row), replacementVersion: replacementVersion(row.documentId, { digest, fileName: row.fileName }),
+      })),
       nextOffset: rows.length > limit ? offset + limit : null,
     }
   }
@@ -288,19 +348,52 @@ export class KnowledgeStore {
    * @param limit - maximum returned hits.
    * @returns ranked excerpts and citation fields.
    */
-  search(query: string, collectionId: CollectionId | null | undefined, limit: number): KnowledgeHit[] {
+  search(query: string, collectionId: CollectionId | null | undefined, limit: number, offset = 0,
+    includeNotes = true, sort = 'rank', relaxed = true): KnowledgeHit[] {
     if (collectionId != null) this.collection(collectionId)
-    const match = queryTerms(query)
-    if (!match) return []
+    const words = keywords(query)
+    if (!words.length) return []
     const filter = collectionId === undefined ? '' : ' AND d.collection IS ?'
-    return this.db.prepare(
-      'SELECT d.id AS documentId, d.name AS fileName, s.start AS startLine, s.end AS endLine, s.text AS snippet' +
-      ' FROM knowledge_search s JOIN documents d ON d.id = s.id WHERE knowledge_search MATCH ?' +
-      filter + ' ORDER BY s.rank, d.id, s.rowid LIMIT ?',
-    ).all(match, ...(collectionId === undefined ? [] : [collectionId]), limit).map(row => ({
-      documentId: brandString<DocumentId>(row.documentId as string), fileName: row.fileName as string,
-      startLine: row.startLine as number, endLine: row.endLine as number, snippet: row.snippet as string,
-    }))
+    const bindings = collectionId === undefined ? [] : [collectionId]
+    const collect = (terms: string[], omitted: string[]): KnowledgeHit[] => {
+      // Use the most specific term for candidate retrieval. Check every term on source lines,
+      // even when a span boundary lies between them. Rank distinct documents ahead of repetitions.
+      const anchor = terms.reduce((a, b) => a.length >= b.length ? a : b)
+      const token = indexedText(anchor).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+      if (!token) return []
+      const order = sort === 'name' ? 'd.name COLLATE NOCASE, d.id' : 's.score IS NULL, s.score, d.id'
+      const candidates = this.db.prepare(
+        'SELECT d.id AS documentId, d.name AS fileName, s.score AS score FROM documents d LEFT JOIN ' +
+        '(SELECT id, min(rank) AS score FROM knowledge_search WHERE knowledge_search MATCH ? GROUP BY id) s ON s.id = d.id ' +
+        'WHERE d.issue IS NULL' + filter + ' ORDER BY ' + order
+      )
+      const rows = candidates.all('"' + token + '"', ...bindings)
+      const read = this.db.prepare('SELECT extracted FROM documents WHERE id = ?')
+      const first: KnowledgeHit[] = []
+      const extra: KnowledgeHit[] = []
+      const count = offset + limit
+      for (const row of rows) {
+        const fileName = String(row.fileName)
+        const documentId = brandString<DocumentId>(String(row.documentId))
+        if (row.score === null && !fileName.normalize('NFKC').toLowerCase().includes(query.trim().normalize('NFKC').toLowerCase())) continue
+        const doc: Candidate = { documentId, fileName, extracted: String(read.get(documentId)?.extracted ?? '') }
+        let initial = true
+        for (const hit of locations(doc, query, terms, omitted, includeNotes)) {
+          if (sort === 'name' || initial) first.push(hit)
+          else extra.push(hit)
+          initial = false
+          if (first.length + extra.length >= count) break
+        }
+        if (first.length >= count) break
+      }
+      return [...first, ...extra]
+    }
+    let hits = collect(words, [])
+    if (!hits.length && relaxed) {
+      const kept = relaxedKeywords(words)
+      if (kept.length && kept.length < words.length) hits = collect(kept, words.filter(word => !kept.includes(word)))
+    }
+    return hits.slice(offset, offset + limit)
   }
 
   /**
@@ -310,26 +403,32 @@ export class KnowledgeStore {
    * @param limit - maximum lines.
    * @returns the extracted source window and continuation.
    */
-  excerpt(id: DocumentId, start: number, limit: number): KnowledgeExcerpt {
+  excerpt(id: DocumentId, start: number, limit: number, startOffset = 0): KnowledgeExcerpt {
     const item = this.get(id)
     if (item.status !== 'indexed') throw new KnowledgeError('unindexed', 'This document has no extracted text. Check its import status.')
     if (start > item.lineCount) throw new KnowledgeError('line-range', 'The starting line is beyond the end of the document.')
-    const row = this.db.prepare('SELECT extracted FROM documents WHERE id = ?').get(id) as { extracted: string }
+    const row = this.db.prepare('SELECT extracted, digest FROM documents WHERE id = ?').get(id) as { extracted: string; digest: string }
     const lines = row.extracted.split('\n').slice(start - 1, start - 1 + limit)
+    if (startOffset < 0 || (startOffset && startOffset >= lines[0].length)) throw new KnowledgeError('line-range', 'Invalid source offset.')
+    if (/[\uDC00-\uDFFF]/u.test(lines[0].charAt(startOffset))) startOffset--
+    lines[0] = lines[0].slice(startOffset)
     let remaining = SOURCE_WINDOW_CHARS
-    let truncated = false
+    let nextOffset = 0
     const window: string[] = []
     for (const line of lines) {
-      if (remaining <= 0 || (window.length && line.length >= remaining)) break
-      const text = line.length >= remaining ? Array.from(line).slice(0, Math.floor((remaining - 1) / 2)).join('') : line
-      truncated = line !== text
-      window.push(text)
-      remaining -= text.length + 1
+      if (window.length && line.length + 1 > remaining) break
+      let length = Math.min(line.length, remaining)
+      if (length < line.length && /[\uD800-\uDBFF]/u.test(line.charAt(length - 1))) length--
+      window.push(line.slice(0, length))
+      if (length < line.length) { nextOffset = startOffset + length; break }
+      remaining -= length + 1
     }
     const endLine = start + window.length - 1
     return {
       documentId: id, fileName: item.fileName, startLine: start, endLine, lineCount: item.lineCount,
-      lines: window, nextLine: endLine < item.lineCount ? endLine + 1 : null, truncated,
+      sourceVersion: createHash('sha256').update(id).update(row.digest).digest('hex'), startOffset, nextOffset,
+      lines: window, nextLine: nextOffset ? endLine : endLine < item.lineCount ? endLine + 1 : null,
+      truncated: nextOffset > 0 || startOffset > 0,
     }
   }
 

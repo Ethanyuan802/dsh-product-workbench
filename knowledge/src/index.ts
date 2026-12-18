@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { basename, extname, isAbsolute } from 'node:path'
 import { Service, type Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { MessageSource } from '@deepseek-ai/dsh-llm'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -122,6 +123,8 @@ export default class ProductPmKnowledge extends TypertRemoteService {
 
   private readonly config: Config
   private readonly lifetime = new AbortController()
+  // A bounded receipt window resolves lost replies without retaining file bytes.
+  private readonly settled = new Map<UploadId, { touched: number; result?: KnowledgeImport }>()
   private readonly pending = new Map<UploadId, PendingUpload>()
   private readonly operations = new Set<Promise<unknown>>()
   private readonly turns = new WeakMap<Agent, { turn: number; authorized: boolean }>()
@@ -137,8 +140,9 @@ export default class ProductPmKnowledge extends TypertRemoteService {
     this.config = configSchema.parse(config)
   }
 
-  protected [Service.init](): void {
+  protected async [Service.init](): Promise<void> {
     this.store = new KnowledgeStore(this.config.dataDirectory, this.config.maxDocuments, this.config.maxCollections)
+    const migration = this.store.refreshLegacyOffice(this.lifetime.signal)
     this.ctx.effect(() => {
       const timer = setInterval(() => { this.expireUploads() }, Math.min(this.config.uploadIdleMs, 30_000))
       timer.unref()
@@ -146,7 +150,8 @@ export default class ProductPmKnowledge extends TypertRemoteService {
         clearInterval(timer)
         this.lifetime.abort()
         this.pending.clear()
-        await Promise.allSettled(this.operations)
+        this.settled.clear()
+        await Promise.allSettled([migration, ...this.operations])
         this.store.close()
       }
     }, 'workbench knowledge: release library')
@@ -162,7 +167,84 @@ export default class ProductPmKnowledge extends TypertRemoteService {
       }
       return decision
     })
-    registerKnowledgeTools(this.ctx, this, (agent, signal) => { this.authorizeModelTurn(agent, signal) })
+    await migration
+    if (!this.lifetime.signal.aborted) registerKnowledgeTools(this.ctx, this, (agent, signal) => { this.authorizeModelTurn(agent, signal) })
+  }
+
+  private smoke?: (agent:Agent,signal:AbortSignal)=>Promise<string>
+  attachSelfCheck(run:(agent:Agent,signal:AbortSignal)=>Promise<string>) {
+    this.smoke=run
+    return ()=>{ if(this.smoke===run)this.smoke=undefined }
+  }
+  recordDelivery(workspace:string,name:string,version:string,session:string) {
+    this.store.recordDelivery(workspace,name,version,session)
+  }
+
+  isGuided(agent: Agent | undefined, preset: string): boolean {
+    return !!agent && !agent.session.header.isSeeded && agent.session.header.origin !== 'subagent'
+      && this.store.guidance(agent.id, preset)
+  }
+
+  /** Owner-only file actions. Reads are never added to the knowledge library. */
+  @Remote
+  async deliveryAction(agent:Agent, request:string):Promise<string> {
+    const signal=this.owner()
+    if (!agent || this.ctx.agents.get(agent.id)!==agent || agent.session.header.isSeeded || agent.session.header.origin==='subagent') throw new KnowledgeError('access-denied','Live owner session required.')
+    const workspace=agent.session.header.cwd
+    if(!workspace || request.length>4096) return JSON.stringify({error:'NO_SESSION'})
+    const {action,path,base,preset,enabled,version}=JSON.parse(request)
+    if(base!==workspace) return JSON.stringify({error:'WORKSPACE_CHANGED'})
+    // Use the agent-bound owner channel. The model has no tool to change this preference.
+    if (action === 'guidance') {
+      const current = this.ctx.get('agentPresets')?.presetForSession(agent.session)
+      if (typeof preset !== 'string' || !/^(?:task|material)-[a-z-]+$/.test(preset) || current !== preset)
+        return JSON.stringify({error:'GUIDE_FAILED'})
+      if (enabled !== undefined) {
+        const boundary = this.ctx.agents.turnBoundaryOf(agent.session)
+        if (typeof enabled !== 'boolean' || boundary.openTurnStartSeq !== null || boundary.lastTurn > 0)
+          return JSON.stringify({error:'GUIDE_FAILED'})
+      }
+      return JSON.stringify({enabled:this.store.guidance(agent.id, preset, enabled)})
+    }
+    if(action==='receipts')return JSON.stringify({receipts:this.store.deliveryReceipts(workspace)})
+    if(action==='smoke') {
+      if (this.ctx.sandboxPolicy.resolve({session:agent.session}).mode==='read-only')return JSON.stringify({error:'ACCESS_DENIED'})
+      if(!this.smoke)return JSON.stringify({error:'UNAVAILABLE'})
+      const run=this.smoke
+      return this.run(signal,async work=>{
+        if(await this.ctx.workingDirectory.ensure(agent,work)!==workspace)return JSON.stringify({error:'WORKSPACE_CHANGED'})
+        try {return JSON.stringify({name:await run(agent,work)})}
+        catch(error) {
+          work.throwIfAborted()
+          const code=(error as {code?:string})?.code
+          return JSON.stringify({error:code==='OFFICE_RUNTIME_UNAVAILABLE'?'UNAVAILABLE':code==='OFFICE_TIMEOUT'?'TIMEOUT':'WRITE_FAILED'})
+        }
+      })
+    }
+    if ((action!=='summary'&&action!=='reading')||typeof path!=='string'||!/^.+[.](docx|pptx|xlsx|pdf)$/iu.test(path)||/[\\/:\p{Cc}]/u.test(path)) return JSON.stringify({error:'INVALID_FILE'})
+    return this.run(signal,async work=>{
+      const fs=this.ctx.fs
+      const root=await fs.resolve(workspace,{signal:work})
+      const item=await fs.lstat(path,{cwd:workspace},work)
+      const target=await fs.resolve(path,{cwd:workspace,signal:work})
+      if(!fs.contains(root,target)||item?.type!=='file')return JSON.stringify({error:'INVALID_FILE'})
+      if(version!==undefined && version!==item.version)return JSON.stringify({error:'WORKSPACE_CHANGED'})
+      const bytes=Buffer.from(await fs.readBytes(target,work,20*1024*1024))
+      const wordBodyOnly=action==='reading'&&/周报.*\.docx$/iu.test(path)
+      const result=await extract(extname(path).toLowerCase(),bytes,AbortSignal.any([work,AbortSignal.timeout(15000)]),false,wordBodyOnly)
+      if((await fs.lstat(path,{cwd:workspace},work))?.version!==item.version)return JSON.stringify({error:'WORKSPACE_CHANGED'})
+      if(action==='reading'){
+        const lines:string[]=[]
+        let length=0
+        for(const line of result.lines){
+          if(length+line.length>180000||lines.length>=1200)break
+          lines.push(line)
+          length+=line.length
+        }
+        return JSON.stringify({lines,...(wordBodyOnly?{wordBodyOnly:true}:{}),truncated:!!result.issue||lines.length!==result.lines.length})
+      }
+      return JSON.stringify({summary:result.lines.filter(Boolean).slice(0,10).join('\n').slice(0,750)})
+    })
   }
 
   private owner(): AbortSignal {
@@ -218,8 +300,20 @@ export default class ProductPmKnowledge extends TypertRemoteService {
     return this.store.put(fileName, bytes, collectionId, result)
   }
 
+  private remember(id: UploadId, result?: KnowledgeImport): void {
+    if (this.settled.has(id)) return
+    if (this.settled.size >= 256) {
+      const first = this.settled.keys().next()
+      if (!first.done) this.settled.delete(first.value)
+    }
+    this.settled.set(id, result ? { touched: Date.now(), result } : { touched: Date.now() })
+  }
+
   private expireUploads(): void {
     const deadline = Date.now() - this.config.uploadIdleMs
+    for (const [id, receipt] of this.settled) {
+      if (receipt.touched <= deadline) this.settled.delete(id)
+    }
     for (const [id, upload] of this.pending) {
       if (!upload.finishing && upload.touched <= deadline) this.pending.delete(id)
     }
@@ -251,13 +345,18 @@ export default class ProductPmKnowledge extends TypertRemoteService {
    * @param query - words or phrases from the user's question.
    * @param collectionId - optional collection filter.
    * @param limit - hit count.
+   * @param offset - skip this many previous hits.
+   * @param includeNotes - include speaker notes when true.
+   * @param sort - rank or name.
+   * @param relaxed - remove question words if no match.
    * @returns ranked spans with document IDs and line numbers, or an empty list.
    */
   @Remote
-  search(query: string, collectionId?: CollectionId | null, limit?: number): KnowledgeHit[] {
+  search(query: string, collectionId?: CollectionId | null, limit?: number, offset?: number, includeNotes?: boolean, sort?: string, relaxed?: boolean): KnowledgeHit[] {
     this.owner()
     if (!query.trim() || query.length > 512) throw new KnowledgeError('query', 'Enter a search query of at most 512 characters.')
-    return this.store.search(query, collectionFilter(collectionId), bounded(limit ?? 8, 1, 20))
+    return this.store.search(query, collectionFilter(collectionId), bounded(limit ?? 8, 1, 20),
+      bounded(offset ?? 0, 0, 4_000_000_000), includeNotes, sort === 'name' ? 'name' : 'rank', relaxed)
   }
 
   /**
@@ -265,13 +364,15 @@ export default class ProductPmKnowledge extends TypertRemoteService {
    * @param documentId - ID from the library.
    * @param startLine - one-based start.
    * @param lineLimit - maximum number of lines.
+   * @param startOffset - zero-based UTF-16 offset in the first line.
    * @returns source text, citation and next available line.
    */
   @Remote
-  documentGet(documentId: DocumentId, startLine?: number, lineLimit?: number): KnowledgeExcerpt {
+  documentGet(documentId: DocumentId, startLine?: number, lineLimit?: number, startOffset?: number): KnowledgeExcerpt {
     this.owner()
     return this.store.excerpt(
       brandString<DocumentId>(checkedId(documentId)), bounded(startLine ?? 1, 1, 4_000_000), bounded(lineLimit ?? 40, 1, 240),
+      bounded(startOffset ?? 0, 0, 4_000_000),
     )
   }
 
@@ -280,12 +381,16 @@ export default class ProductPmKnowledge extends TypertRemoteService {
     size: number,
     collection: CollectionId | null,
     replacement: PendingUpload['replacement'],
+    clientUploadId?: string,
   ): KnowledgeUpload {
     this.expireUploads()
+    const uploadId = brandString<UploadId>(clientUploadId === undefined ? randomUUID() : checkedId(clientUploadId))
+    if (this.pending.has(uploadId) || this.settled.has(uploadId)) {
+      throw new KnowledgeError('invalid-id', 'Start a new upload with a fresh identifier.')
+    }
     if (this.pending.size >= this.config.maxPendingUploads) throw new KnowledgeError('busy', 'Finish or cancel a pending upload first.')
     const name = safeName(fileName)
     const bytes = Buffer.allocUnsafe(fileSize(size))
-    const uploadId = brandString<UploadId>(randomUUID())
     this.pending.set(uploadId, {
       fileName: name, collectionId: collection, replacement, bytes, offset: 0,
       touched: Date.now(), controller: new AbortController(), finishing: false,
@@ -298,12 +403,13 @@ export default class ProductPmKnowledge extends TypertRemoteService {
    * @param fileName - file base name.
    * @param size - exact byte count.
    * @param collectionId - optional destination.
+   * @param clientUploadId - optional fresh browser request ID for cancellation before acknowledgement.
    * @returns upload ID and maximum decoded bytes per chunk.
    */
   @Remote
-  beginUpload(fileName: string, size: number, collectionId?: CollectionId | null): KnowledgeUpload {
+  beginUpload(fileName: string, size: number, collectionId?: CollectionId | null, clientUploadId?: string): KnowledgeUpload {
     this.owner()
-    return this.reserveUpload(fileName, size, collectionFilter(collectionId) ?? null, undefined)
+    return this.reserveUpload(fileName, size, collectionFilter(collectionId) ?? null, undefined, clientUploadId)
   }
 
   /**
@@ -311,13 +417,15 @@ export default class ProductPmKnowledge extends TypertRemoteService {
    * @param documentId - document to update only after successful extraction.
    * @param fileName - corrected file base name.
    * @param size - exact corrected file byte count.
+   * @param expectedVersion - opaque version from the original listing, when provided by the client.
+   * @param clientUploadId - optional fresh browser request ID for cancellation before acknowledgement.
    * @returns upload ID for the existing append, finish and cancel methods; no stored values change yet.
    */
   @Remote
-  beginSourceReplacement(documentId: DocumentId, fileName: string, size: number): KnowledgeUpload {
+  beginSourceReplacement(documentId: DocumentId, fileName: string, size: number, expectedVersion?: string, clientUploadId?: string): KnowledgeUpload {
     this.owner()
     const id = brandString<DocumentId>(checkedId(documentId))
-    return this.reserveUpload(fileName, size, null, { id, version: this.store.version(id) })
+    return this.reserveUpload(fileName, size, null, { id, version: this.store.version(id, expectedVersion) }, clientUploadId)
   }
 
   /**
@@ -352,13 +460,34 @@ export default class ProductPmKnowledge extends TypertRemoteService {
     if (upload.offset !== upload.bytes.byteLength) throw new KnowledgeError('upload-incomplete', 'Send the remaining bytes before finishing.')
     const signal = AbortSignal.any([request, upload.controller.signal])
     const operation = this.run(signal, async (work) => {
-      if (upload.replacement === undefined) return this.importBytes(upload.fileName, upload.bytes, upload.collectionId, work)
-      const result = await extract(extname(upload.fileName).toLowerCase(), upload.bytes, work)
       work.throwIfAborted()
-      return this.store.replace(upload.replacement.id, upload.replacement.version, upload.fileName, upload.bytes, result)
+      const parsed = await extract(extname(upload.fileName).toLowerCase(), upload.bytes, work)
+      work.throwIfAborted()
+      const result = upload.replacement === undefined
+        ? this.store.put(upload.fileName, upload.bytes, upload.collectionId, parsed)
+        : this.store.replace(upload.replacement.id, upload.replacement.version, upload.fileName, upload.bytes, parsed)
+      // Publish the receipt synchronously with the store commit, before yielding to cancellation.
+      this.remember(uploadId, result)
+      return result
     })
     upload.finishing = true
-    return operation.finally(() => { this.pending.delete(uploadId) })
+    return operation.finally(() => {
+      if (this.pending.get(uploadId) === upload) this.pending.delete(uploadId)
+    })
+  }
+
+  /**
+   * Recover a recent committed upload receipt without indexing again.
+   * @param uploadId - original upload request ID.
+   * @returns stored document status and duplicate indicator.
+   */
+  @Remote
+  uploadResult(uploadId: UploadId): KnowledgeImport {
+    this.owner()
+    this.expireUploads()
+    const result = this.settled.get(brandString<UploadId>(checkedId(uploadId)))?.result
+    if (!result) throw new KnowledgeError('upload-missing', 'Refresh the library to check the upload.')
+    return result
   }
 
   /**
@@ -370,6 +499,9 @@ export default class ProductPmKnowledge extends TypertRemoteService {
   cancelUpload(uploadId: UploadId): boolean {
     this.owner()
     const upload = this.pending.get(brandString<UploadId>(checkedId(uploadId)))
+    if (this.settled.has(uploadId)) return false
+    // A cancel RPC can arrive before its reserve RPC.
+    this.remember(uploadId)
     if (upload === undefined) return false
     upload.controller.abort()
     this.pending.delete(uploadId)

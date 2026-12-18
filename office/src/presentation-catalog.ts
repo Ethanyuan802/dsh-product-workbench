@@ -1,6 +1,8 @@
 /** Scenario templates shipped as editable PowerPoint files. */
+import { additionalSections, discussionSections, discussionOrder } from './scenario-writing.ts'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { BUILT_IN_PRESENTATION_TEMPLATE } from './presentation-template.ts'
 import { OfficeError } from './runtime.ts'
 
 interface PresentationField {
@@ -48,10 +50,20 @@ export async function loadPresentationCatalog(assetRoot: string, maxFileBytes: n
   }
 
   return {
+    fieldLimits(id:string):Record<string,number>{
+      return Object.fromEntries([...get(id).slides,...additionalSections(id)].flatMap(s=>s.fields.map(f=>[f.key,f.maxLength])))
+    },
     list(id?: string) {
+      if (id === defaultTemplate.id) return { ...defaultTemplate, tool: 'office_create_presentation',
+        maxSlides: 20, ...BUILT_IN_PRESENTATION_TEMPLATE }
       if (id !== undefined) {
         const { asset: _asset, ...detail } = get(id)
-        return detail
+        return { ...detail, discussionGuide: {
+          ...(['rd-acceptance','product-progress-roadmap'].includes(id)?{sectionOrder:discussionOrder(id,detail.slides).filter(s=>s.fields.length).map(s=>s.title),orderNote:'按此顺序组织讨论稿，只生成已填内容。完整模板仍按 slides 原序。'}:{}),
+          ...(additionalSections(id).length?{additionalSections:additionalSections(id),usage:'以下扩展章节仅在 discussion 模式按需填入 fields。完整模板 full 仍只用 slides 的字段。'}:{}),
+          lead: '仅讨论稿可传 lead。先交代业务对象、来由与影响，再说明具体工作及判断。标题最多28字。table 用 body 写背景（90字以内），note 写业务结论（100字以内）。layout 按需选 matrix 规则、comparison 对照、timeline 时序、ledger 定量明细或 evidence 左表右侧判断。key-message 的 body 最多120字，bullets 最多3条、每条42字。图表的 insights 每条最多36字。',
+          structure: '同一主题的正文写清现状、机制和影响。_r数字c数字 是原生表格的行号、列号，同一条记录横向填写，自动成表。headings 使用每个主题首个已填写字段作键，标题概括整页。不要给每个格子另起标题。'
+        }, tool: 'office_create_template_presentation' }
       }
       return {
         defaultTemplate,
@@ -60,13 +72,15 @@ export async function loadPresentationCatalog(assetRoot: string, maxFileBytes: n
         })),
       }
     },
-    async prepare(id: string, raw: unknown) {
+    async prepare(id: string, raw: unknown, mode:string='full') {
+      if (mode!=='full' && mode!=='discussion') throw new OfficeError('OFFICE_ARGUMENT','请选择 full 完整模板或 discussion 讨论稿。')
       const template = get(id)
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
         throw new OfficeError('OFFICE_ARGUMENT', 'fields 必须是以模板字段名为键的对象。')
       }
       const values = new Map(Object.entries(raw))
-      const slots = template.slides.map(slide => Object.fromEntries(slide.fields.map(field => {
+      const slides = mode==='discussion' ? discussionSections(id,template.slides,values) : template.slides
+      const slots = slides.map(slide => Object.fromEntries(slide.fields.map(field => {
         const value = values.get(field.key)
         values.delete(field.key)
         const text = typeof value === 'string' ? value.replace(/\r\n?/gu, '\n').trim() : ''
@@ -75,12 +89,22 @@ export async function loadPresentationCatalog(assetRoot: string, maxFileBytes: n
           /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/u.test(text)) {
           throw new OfficeError('OFFICE_ARGUMENT', `请填写有效的「${field.label}」（${field.key}，最多 ${field.maxLength} 字）。`)
         }
+        const lines = text.split('\n')
+        const rows = field.maxLength <= 40 ? 1 : Math.min(6, Math.ceil(field.maxLength / 36))
+        if (lines.length > rows) throw new OfficeError('OFFICE_ARGUMENT', '「' + field.label + '」最多' + rows + '行，请合并换行或拆分到其他页面。')
         return [field.key, text]
       })))
       if (values.size) throw new OfficeError('OFFICE_ARGUMENT', 'fields 包含目录中未定义的字段。')
       const buffer = await readFile(join(directory, template.asset))
       if (buffer.length > maxFileBytes) throw new OfficeError('OFFICE_INPUT_LIMIT', 'PPT 模板超过文件大小限制。')
-      return { templateName: template.name, templateBase64: buffer.toString('base64'), slots }
+      const sections = slides.map(({title,fields},i) => ({
+        title, fields: fields.map(({key,label})=>({key,label})),
+        missing: fields.filter(f=>!f.key.startsWith('launch_')||Object.hasOwn(raw,f.key)).filter(({key})=>!slots[i][key] || /^(?:待确认|待补充|待核验|暂无资料|待定|待提供|未提供|未知|暂无|待完善|待填(?:写)?|待补|待核实|待定中|待明确|不详|[Tt][Bb][Dd]|[Nn]\/[Aa]|[-—…]+)[。.]?$/u.test(slots[i][key])).map(f=>f.key),
+      }))
+      for (const [i,section] of sections.entries()) for (const key of section.missing) slots[i][key]=''
+      if (!slots[0].title) throw new OfficeError('OFFICE_ARGUMENT','请提供实际项目或产品名称。')
+      if (mode==='discussion' && !slots.slice(1).some(page=>Object.values(page).some(Boolean))) throw new OfficeError('OFFICE_ARGUMENT','请至少提供一项正文依据或需讨论的事项。')
+      return { templateId:id, sections, presentationMode:mode, templateName: template.name, templateBase64: buffer.toString('base64'), slots }
     },
   }
 }

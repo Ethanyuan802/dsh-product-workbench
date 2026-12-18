@@ -50,7 +50,7 @@ var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "acce
 // knowledge/src/index.ts
 import { Buffer as Buffer3 } from "node:buffer";
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { basename, extname, isAbsolute as isAbsolute2 } from "node:path";
+import { basename, extname as extname2, isAbsolute as isAbsolute2 } from "node:path";
 import { Service } from "@deepseek-ai/cordis";
 import { brandString as brandString3 } from "@deepseek-ai/dsh-brand";
 import { dshHomePath } from "@deepseek-ai/dsh-home-paths";
@@ -77,6 +77,7 @@ var KnowledgeError = class extends HarnessError {
 };
 
 // knowledge/src/extract.ts
+import { posix } from "node:path";
 import { Buffer as Buffer2 } from "node:buffer";
 import { fileURLToPath } from "node:url";
 import { XMLParser } from "fast-xml-parser";
@@ -98,7 +99,8 @@ var ExtractionLimit = class extends Error {
 var decoder = new TextDecoder("utf-8", { fatal: true });
 var parser = new XMLParser({
   preserveOrder: true,
-  removeNSPrefix: true,
+  transformTagName: (name) => name.slice(name.lastIndexOf(":") + 1),
+  processEntities: false,
   parseTagValue: false,
   ignoreAttributes: false,
   trimValues: false
@@ -124,7 +126,7 @@ var TextParts = class {
     return this.items.join("\n");
   }
 };
-async function pdfText(bytes, signal) {
+async function pdfText(bytes, signal, pages = false) {
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
   signal.throwIfAborted();
   const packageUrl = import.meta.resolve("pdfjs-dist/package.json");
@@ -156,6 +158,7 @@ async function pdfText(bytes, signal) {
       const page = await pdf.getPage(number);
       const stream = page.streamTextContent().getReader();
       let line = "";
+      const addLine = (value) => parts.add(pages && value.trim() ? "\u3010\u7B2C" + number + "\u9875\u3011" + value : value);
       try {
         while (true) {
           signal.throwIfAborted();
@@ -171,12 +174,12 @@ async function pdfText(bytes, signal) {
             if (line.length + item.str.length > EXTRACTED_CHARS) throw new ExtractionLimit();
             line += item.str;
             if (item.hasEOL) {
-              parts.add(line);
+              addLine(line);
               line = "";
             }
           }
         }
-        if (line) parts.add(line);
+        if (line) addLine(line);
       } finally {
         stream.releaseLock();
         page.cleanup();
@@ -201,9 +204,9 @@ function relevant(extension, path) {
     case ".docx":
       return /^word\/(?:document|header\d+|footer\d+|footnotes|endnotes)\.xml$/u.test(path);
     case ".xlsx":
-      return /^xl\/(?:sharedStrings|worksheets\/sheet\d+)\.xml$/u.test(path);
+      return /^xl\/(?:(?:styles|sharedStrings|workbook|worksheets\/[^/]+)\.xml|_rels\/workbook\.xml\.rels)$/u.test(path);
     case ".pptx":
-      return /^ppt\/(?:slides\/slide\d+|notesSlides\/notesSlide\d+)\.xml$/u.test(path);
+      return /^ppt\/(?:(?:presentation|charts\/[^/]+|slides\/[^/]+|notesSlides\/[^/]+)\.xml|_rels\/presentation\.xml\.rels|(?:slides|charts)\/_rels\/[^/]+\.xml\.rels|embeddings\/[^/]+\.xlsx)$/u.test(path);
     default:
       return false;
   }
@@ -214,12 +217,13 @@ function isNode(value) {
 function children(value) {
   return Array.isArray(value) ? value.filter(isNode) : [];
 }
-function* walk(nodes) {
+function* walk(nodes, stop) {
   const pending = nodes.slice().reverse();
   while (pending.length) {
     const node = pending.pop();
     if (node === void 0) break;
     yield node;
+    if (stop?.(node)) continue;
     for (const value of Object.values(node).reverse()) {
       for (const child of children(value).reverse()) pending.push(child);
     }
@@ -231,7 +235,13 @@ function* select(nodes, tag) {
 function xmlText(value) {
   if (value === void 0 || value === null) return "";
   if (typeof value !== "string") throw new Error("Invalid Office XML text");
-  return value;
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  return value.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);/gu, (_, ref) => {
+    if (ref[0] !== "#") return named[ref];
+    const n = ref[1] === "x" ? Number.parseInt(ref.slice(2), 16) : Number(ref.slice(1));
+    if (n >= 55296 && n <= 57343) throw new Error("Invalid XML code point");
+    return String.fromCodePoint(n);
+  });
 }
 function inlineText(nodes) {
   const parts = [];
@@ -245,19 +255,286 @@ function inlineText(nodes) {
 function textOf(nodes, tag) {
   return Array.from(select(nodes, tag), (node) => children(node[tag]).map((child) => xmlText(child["#text"])).join("")).join("");
 }
-async function officeText(extension, bytes, signal) {
+function attr(node, key) {
+  const attrs = node?.[":@"];
+  if (!isNode(attrs)) return "";
+  const name = key === "r:id" ? Object.keys(attrs).find((k) => k.endsWith(":id")) : "@_" + key;
+  return name ? xmlText(attrs[name]) : "";
+}
+function wordDocument(xml, parts, signal) {
+  let lines = 0, size = 0, extraColumns = 0;
+  const isBlock = (n) => Object.hasOwn(n, "p") || Object.hasOwn(n, "tr");
+  const isCell = (n) => Object.hasOwn(n, "tc");
+  function property(nodes, name) {
+    const node = nodes.find((n) => Object.hasOwn(n, name));
+    if (!node) return;
+    const attrs = node[":@"];
+    if (!isNode(attrs)) return "";
+    const key = Object.keys(attrs).find((k) => k === "@_val" || k.endsWith(":val"));
+    return key ? xmlText(attrs[key]) : "";
+  }
+  function padding(value, separator, span = false) {
+    if (!value) return "";
+    if (!/^\d+$/u.test(value)) throw new Error("Invalid Word grid size");
+    const count = Math.max(0, Number(value) - (span ? 1 : 0));
+    extraColumns += count;
+    if (extraColumns > EXTRACTED_CHARS) throw new ExtractionLimit();
+    return separator.repeat(count);
+  }
+  function* blocks(nodes, depth) {
+    if (depth > 32) throw new ExtractionLimit();
+    for (const block of walk(nodes, isBlock)) {
+      if (!isBlock(block)) continue;
+      signal.throwIfAborted();
+      if (Object.hasOwn(block, "p")) {
+        const text2 = inlineText(children(block.p));
+        size += text2.length + 1;
+        if (size > EXTRACTED_CHARS || ++lines > 1e5) throw new ExtractionLimit();
+        for (const _ of text2.matchAll(/\r\n?|\n/gu)) if (++lines > 1e5) throw new ExtractionLimit();
+        if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/u.test(text2)) throw new Error("Invalid Word text");
+        yield depth ? text2.replace(/\r\n?|\n/gu, "\uFF1B").replaceAll("	", " ") : text2;
+        continue;
+      }
+      const row = children(block.tr);
+      const props = children(row.find((n) => n.trPr)?.trPr);
+      const separator = depth ? "\uFF5C" : "	";
+      const cells = [];
+      let hasText = false;
+      for (const cell of walk(row, isCell)) {
+        if (!isCell(cell)) continue;
+        const contents = children(cell.tc);
+        const format = children(contents.find((n) => n.tcPr)?.tcPr);
+        const continuation = ["vMerge", "hMerge"].some((key) => {
+          const value = property(format, key);
+          return value === "" || value === "continue";
+        });
+        const values = Array.from(blocks(contents, depth + 1));
+        const text2 = continuation ? "" : values.filter(Boolean).join("\uFF1B");
+        if (text2.trim()) hasText = true;
+        cells.push(text2 + padding(property(format, "gridSpan"), separator, true));
+      }
+      const text = padding(property(props, "gridBefore"), separator) + cells.join(separator) + padding(property(props, "gridAfter"), separator);
+      if (!depth || hasText) yield depth ? "\u3014" + text + "\u3015" : text;
+    }
+  }
+  for (const [, nodes] of [...xml.entries()].sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))) {
+    signal.throwIfAborted();
+    for (const text of blocks(nodes, 0)) parts.add(text);
+  }
+}
+function relationships(xml, source) {
+  const path = posix.join(posix.dirname(source), "_rels", posix.basename(source) + ".rels");
+  const targets = /* @__PURE__ */ new Map();
+  for (const rel of select(xml.get(path) ?? [], "Relationship")) {
+    if (attr(rel, "TargetMode") === "External") continue;
+    const target = attr(rel, "Target");
+    const name = posix.resolve("/", posix.dirname(source), target).slice(1);
+    if (xml.has(name)) targets.set(attr(rel, "Id"), name);
+  }
+  return targets;
+}
+function orderedParts(xml, book, tag, pattern) {
+  const targets = relationships(xml, book);
+  const files = [...xml.keys()].filter((path) => pattern.test(path)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const ordered = [];
+  const container = tag === "sheet" ? "sheets" : "sldIdLst";
+  const parent = select(xml.get(book) ?? [], container).next().value;
+  if (!parent) return files.map((path) => [path, posix.basename(path, ".xml")]);
+  for (const entry of children(parent[container]).filter((item) => Object.hasOwn(item, tag))) {
+    const id = attr(entry, "r:id");
+    const file = id ? targets.get(id) : files[ordered.length];
+    if (!file || !pattern.test(file)) throw new Error("Missing Office relationship");
+    ordered.push([file, attr(entry, "name") || posix.basename(file, ".xml")]);
+  }
+  return ordered;
+}
+function numberFormat(code) {
+  const fallback = (raw) => raw + "\uFF08\u683C\u5F0F " + code + "\uFF0C\u663E\u793A\u503C\u5F85\u6838\u5BF9\uFF09";
+  if (code.length > 512 || /\[[<>=]/u.test(code)) return fallback;
+  const sections = code.split(";").slice(0, 3).map((section, index) => {
+    const clean = section.replace(/\[\$([^\]-]+)(?:-[\da-f]+)?\]/giu, "$1").replace(/\[(?:red|blue|green|black|yellow|magenta|cyan|white|color\d+)\]/giu, "").replace(/_.|\*./gu, "").trim();
+    const mask = /^([^0#?]*)(#,##0|0)(?:\.(0*#*))?([^0#?]*)$/u.exec(clean);
+    if (!mask || mask[3]?.length > 15 || /["\\]%/u.test(clean)) return fallback;
+    const [, prefix, whole, fraction = "", suffix] = mask;
+    const literal = (v) => v.replace(/"([^"]*)"|\\(.)/gu, (_, a, b) => a ?? b);
+    const before = literal(prefix), after = literal(suffix);
+    const unit = (before + after).replace(/[\s()+-]/gu, "");
+    const percent = unit === "%";
+    if (!percent && !/^(?:[$¥￥€£₹₩₽]|[A-Z]{3}|人民币|美元|元|日元|港元|欧元|HK\$|US\$)?$/u.test(unit)) return fallback;
+    const formatter = new Intl.NumberFormat("en-US", {
+      style: percent ? "percent" : "decimal",
+      useGrouping: whole.includes(","),
+      minimumFractionDigits: fraction.replace(/#/gu, "").length,
+      maximumFractionDigits: fraction.length
+    });
+    return (raw) => {
+      const n = Number(raw);
+      const formatted = formatter.format(Math.abs(n)).replace(/%$/u, "");
+      const display = (n < 0 && index === 0 ? "-" : "") + before + formatted + after;
+      const note = /^[$¥￥]$/u.test(unit) ? "\uFF0C\u5E01\u79CD\u5F85\u6838\u5BF9" : "";
+      return display + "\uFF08\u539F\u503C " + raw + "\uFF0C\u683C\u5F0F " + code + note + "\uFF09";
+    };
+  });
+  return (raw) => {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return fallback(raw);
+    return (n < 0 ? sections[1] : n === 0 ? sections[2] : void 0)?.(raw) ?? sections[0](raw);
+  };
+}
+function numberFormats(xml) {
+  const styles = xml.get("xl/styles.xml") ?? [];
+  const dates = /* @__PURE__ */ new Set([14, 15, 16, 17, 22, 27, 28, 29, 30, 31, 34, 35, 36, 50, 51, 52, 53, 54, 55, 56, 57, 58]);
+  const codes = /* @__PURE__ */ new Map([[9, "0%"], [10, "0.00%"]]);
+  const currency = /* @__PURE__ */ new Set([5, 6, 7, 8, 42, 44]);
+  for (const fmt of select(styles, "numFmt")) {
+    const id = Number(attr(fmt, "numFmtId"));
+    const code = attr(fmt, "formatCode");
+    if (code.length > 1024) throw new ExtractionLimit();
+    const plain = code.replace(/"[^"]*"|\\.|\[[^\]]*\]/gu, "").split(";")[0];
+    if (/[yd]/iu.test(plain.replace(/(?:USD|CNY|JPY|HKD|CAD|AUD)/giu, ""))) dates.add(id);
+    else if (/%|[$¥￥€£₹₩₽元]|人民币|[A-Z]{3}/u.test(code)) codes.set(id, code);
+  }
+  const formats = /* @__PURE__ */ new Map();
+  const compiled = /* @__PURE__ */ new Map();
+  const xfs = select(styles, "cellXfs").next().value;
+  children(xfs?.cellXfs).filter((node) => "xf" in node).forEach((xf, index) => {
+    const id = Number(attr(xf, "numFmtId"));
+    if (attr(xf, "applyNumberFormat") === "0") return;
+    if (dates.has(id)) formats.set(index, displayDate);
+    else if (codes.has(id)) {
+      if (!compiled.has(id)) compiled.set(id, numberFormat(codes.get(id)));
+      formats.set(index, compiled.get(id));
+    } else if (currency.has(id)) {
+      const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: [7, 8, 44].includes(id) ? 2 : 0, maximumFractionDigits: [7, 8, 44].includes(id) ? 2 : 0 });
+      formats.set(index, (raw) => money.format(Number(raw)) + "\uFF08\u539F\u503C " + raw + "\uFF0C\u5185\u7F6E\u8D27\u5E01\u683C\u5F0F " + id + "\uFF0C\u5E01\u79CD\u5F85\u6838\u5BF9\uFF09");
+    }
+  });
+  return formats;
+}
+function displayDate(value, mac) {
+  const serial = Number(value);
+  if (!Number.isFinite(serial) || serial < 0 || serial >= 2958466) return value;
+  const epoch = mac ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 31);
+  const date = new Date(epoch + Math.round((serial - (!mac && serial >= 60 ? 1 : 0)) * 864e5));
+  const iso = date.toISOString();
+  const day = !mac && Math.floor(serial) === 60 ? "1900-02-29" : iso.slice(0, 10);
+  return day + (serial % 1 ? " " + iso.slice(11, 19) : "") + "\uFF08\u539F\u503C " + value + "\uFF09";
+}
+function columnName(column) {
+  let letters = "";
+  for (let n = column; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + (n - 1) % 26) + letters;
+  return letters;
+}
+function spreadsheet(xml, parts, signal) {
+  const book = "xl/workbook.xml";
+  const shared = Array.from(select(xml.get("xl/sharedStrings.xml") ?? [], "si"), (item) => textOf(children(item.si), "t"));
+  const formats = numberFormats(xml);
+  const mac = /^(1|true)$/iu.test(attr(select(xml.get(book) ?? [], "workbookPr").next().value, "date1904"));
+  for (const [file, title] of orderedParts(xml, book, "sheet", /^xl\/worksheets\/[^/]+\.xml$/u)) {
+    let rowIndex = 0;
+    for (const row of select(xml.get(file) ?? [], "row")) {
+      signal.throwIfAborted();
+      const cells = [];
+      let column = 0;
+      let size = 0;
+      rowIndex = Number(attr(row, "r") || rowIndex + 1);
+      if (!Number.isInteger(rowIndex) || rowIndex < 1 || rowIndex > 1048576) throw new Error("Bad row");
+      for (const cell of select(children(row.row), "c")) {
+        const reference = attr(cell, "r").toUpperCase();
+        if (reference) {
+          const match = /^([A-Z]{1,3})([1-9]\d{0,6})$/u.exec(reference);
+          if (!match || Number(match[2]) !== rowIndex) throw new Error("Bad cell reference");
+          column = [...match[1]].reduce((n, c) => 26 * n + c.charCodeAt(0) - 64, 0);
+        } else column++;
+        if (column > 16384 || Object.hasOwn(cells, column - 1)) throw new Error("Bad column");
+        const content = children(cell.c);
+        const type = attr(cell, "t");
+        const raw = textOf(content, "v");
+        let value = raw;
+        if (type === "s") {
+          if (!/^\d+$/u.test(raw) || shared[Number(raw)] === void 0) throw new Error("Bad shared string");
+          value = shared[Number(raw)];
+        } else if (type === "inlineStr") value = textOf(content, "t");
+        else if ((!type || type === "n") && raw) value = formats.get(Number(attr(cell, "s")))?.(raw, mac) ?? raw;
+        if (content.some((n) => "f" in n)) {
+          const formula = textOf(content, "f");
+          value = (raw === "" ? "\u5F85\u8BA1\u7B97" : value + "\uFF08\u7F13\u5B58\u503C\uFF09") + (formula ? " [=" + formula + "]" : " [\u516C\u5F0F]");
+        }
+        size += value.length;
+        if (size > EXTRACTED_CHARS) throw new ExtractionLimit();
+        cells[column - 1] = value ? (reference || columnName(column) + rowIndex) + "=" + value.replace(/[\r\n\t]+/gu, " ") : "";
+      }
+      while (cells.length && !cells.at(-1)) cells.pop();
+      if (cells.length) parts.add("\u3010" + title.replace(/[\r\n\t]/gu, " ") + " \u7B2C" + rowIndex + "\u884C\u3011" + cells.join("	"));
+    }
+  }
+}
+function chartLines(xml, file, index, parts, books) {
+  const links = relationships(xml, file);
+  let n = 0;
+  const one = (nodes, key) => children(select(nodes, key).next().value?.[key]);
+  const points = (nodes) => {
+    const values = /* @__PURE__ */ new Map();
+    for (const point of select(nodes, "pt")) values.set(attr(point, "idx"), textOf(children(point.pt), "v"));
+    return values;
+  };
+  for (const ref of select(xml.get(file) ?? [], "chart")) {
+    const name = links.get(attr(ref, "r:id")) ?? "";
+    const prefix = "\u3010\u7B2C" + (index + 1) + "\u9875\xB7\u6B63\u6587\u3011[\u56FE\u8868" + ++n + "] ";
+    const nodes = xml.get(name) ?? [];
+    const target = relationships(xml, name).get(attr(select(nodes, "externalData").next().value, "r:id"));
+    const valuesByCell = books.get(target ?? "");
+    let seen = 0;
+    for (const series of select(nodes, "ser")) {
+      const fields2 = children(series.ser);
+      const title = one(fields2, "tx");
+      const label = textOf(title, "v") || inlineText(title) || "\u672A\u6807\u7CFB\u5217";
+      const category = points(one(fields2, "cat"));
+      const values = points(one(fields2, "val"));
+      const expected = Number(attr(select(one(fields2, "val"), "ptCount").next().value, "val"));
+      if (!values.size || expected > values.size || !category.size) parts.add(prefix + label + " \u90E8\u5206\u6570\u636E\u672A\u6838\uFF0C\u8BF7\u67E5\u770B\u539F\u56FE\u8868");
+      const range = /^(.+)!\$?([A-Z]{1,3})\$?(\d{1,7})(?::\$?([A-Z]{1,3})\$?(\d{1,7}))?$/u.exec(textOf(one(fields2, "val"), "f"));
+      const vertical = range && (!range[4] || range[2] === range[4]) && Number(range[5] ?? range[3]) - Number(range[3]) + 1 === values.size;
+      for (const [i, v] of values) {
+        const key = vertical && range ? range[1].replace(/^'|'$/gu, "").replaceAll("''", "'") + "!" + range[2] + (Number(range[3]) + Number(i)) : "";
+        const embedded = key && valuesByCell?.get(key);
+        const check = !embedded || !v.trim() || !Number.isFinite(Number(embedded)) ? "\uFF08\u5D4C\u5165\u503C\u672A\u6838\uFF09" : Number(v) === Number(embedded) ? "\uFF08\u4E0E\u5D4C\u5165\u503C\u76F8\u7B26\uFF09" : "\uFF08\u4E0E\u5D4C\u5165\u503C\u4E0D\u7B26\uFF0C" + key + " \u4E3A " + embedded + "\uFF09";
+        parts.add(prefix + label + " \xB7 " + (category.get(i) ?? "\u5E8F\u53F7" + i) + " = " + (v || "\u672A\u6838") + check);
+        seen++;
+      }
+    }
+    if (!seen) parts.add(prefix + "\u672A\u6838\uFF0C\u8BF7\u67E5\u770B\u539F\u56FE\u8868");
+  }
+}
+function presentation(xml, parts, signal, books) {
+  const slides = orderedParts(xml, "ppt/presentation.xml", "sldId", /^ppt\/slides\/[^/]+\.xml$/u);
+  for (const [index, [file]] of slides.entries()) {
+    signal.throwIfAborted();
+    chartLines(xml, file, index, parts, books);
+    const notes = [...relationships(xml, file).values()].find((path) => path.startsWith("ppt/notesSlides/"));
+    for (const path of [file, notes]) {
+      if (!path) continue;
+      const label = "\u3010\u7B2C" + (index + 1) + "\u9875\xB7" + (path === file ? "\u6B63\u6587" : "\u5907\u6CE8") + "\u3011";
+      for (const paragraph of select(xml.get(path) ?? [], "p")) {
+        for (const line of inlineText(children(paragraph.p)).split(/\r\n?|\n/u)) if (line.trim()) parts.add(label + line);
+      }
+    }
+  }
+}
+async function officeText(extension, bytes, signal, budget = { bytes: 0, entries: 0 }, wordBodyOnly = false) {
   const zip = await openArchive(bytes);
   const parts = new TextParts();
   const xml = /* @__PURE__ */ new Map();
-  let total = 0;
+  const books = /* @__PURE__ */ new Map();
   try {
-    if (zip.entryCount > OFFICE_ENTRY_COUNT) throw new ExtractionLimit();
+    budget.entries += zip.entryCount;
+    if (budget.entries > OFFICE_ENTRY_COUNT) throw new ExtractionLimit();
     for await (const entry of zip.eachEntry()) {
       signal.throwIfAborted();
       if (!relevant(extension, entry.fileName)) continue;
       if (xml.has(entry.fileName)) throw new Error("Duplicate Office XML part");
-      total += entry.uncompressedSize;
-      if (total > OFFICE_XML_BYTES) throw new ExtractionLimit();
+      budget.bytes += entry.uncompressedSize;
+      if (budget.bytes > OFFICE_XML_BYTES) throw new ExtractionLimit();
       const stream = await zip.openReadStreamPromise(entry);
       const chunks = [];
       const cancel = () => {
@@ -276,45 +553,48 @@ async function officeText(extension, bytes, signal) {
         signal.removeEventListener("abort", cancel);
         stream.destroy();
       }
+      if (extension === ".pptx" && entry.fileName.startsWith("ppt/embeddings/")) {
+        xml.set(entry.fileName, []);
+        if (books.size >= 20) continue;
+        const cells = /* @__PURE__ */ new Map();
+        books.set(entry.fileName, cells);
+        try {
+          const table = await officeText(".xlsx", Buffer2.concat(chunks), signal, budget);
+          for (const line of table.split("\n")) {
+            const row = /^【(.+) 第\d+行】(.*)$/u.exec(line);
+            if (!row) continue;
+            for (const field of row[2].split("	")) {
+              const m = /^([A-Z]{1,3}\d+)=(-?[\d.]+(?:[eE][+-]?\d+)?)$/u.exec(field);
+              if (m && cells.size < 1e4) cells.set(row[1] + "!" + m[1], m[2]);
+            }
+          }
+        } catch (e) {
+          signal.throwIfAborted();
+          if (e instanceof ExtractionLimit) throw e;
+        }
+        continue;
+      }
       const body = decoder.decode(Buffer2.concat(chunks));
       if (/<!\s*(?:DOCTYPE|ENTITY)\b/iu.test(body)) throw new Error("External Office XML declarations are forbidden");
       const parsed = parser.parse(body, true);
       xml.set(entry.fileName, children(parsed));
     }
-    const primary = extension === ".docx" ? "word/document.xml" : extension === ".xlsx" ? "xl/worksheets/sheet" : "ppt/slides/slide";
+    const primary = extension === ".docx" ? "word/document.xml" : extension === ".xlsx" ? "xl/worksheets/" : "ppt/slides/";
     if (![...xml.keys()].some((name) => name.startsWith(primary))) throw new Error("Missing primary Office XML part");
-    const shared = Array.from(select(xml.get("xl/sharedStrings.xml") ?? [], "si"), (item) => textOf(children(item.si), "t"));
-    const orderedXml = [...xml.entries()].sort(([left], [right]) => left.localeCompare(right, "en", { numeric: true }));
-    for (const [name, nodes] of orderedXml) {
-      signal.throwIfAborted();
-      if (name === "xl/sharedStrings.xml") continue;
-      if (extension === ".xlsx") {
-        for (const row of select(nodes, "row")) {
-          const cells = Array.from(select(children(row.row), "c"), (cell) => {
-            const attrs = cell[":@"];
-            const type = isNode(attrs) ? attrs["@_t"] : void 0;
-            const content = children(cell.c);
-            const value = textOf(content, "v");
-            if (type === "s") return /^\d+$/u.test(value) ? shared[Number(value)] ?? "" : "";
-            return type === "inlineStr" ? textOf(content, "t") : value;
-          });
-          parts.add(cells.join("	"));
-        }
-      } else {
-        for (const paragraph of select(nodes, "p")) parts.add(inlineText(children(paragraph.p)));
-      }
-    }
+    if (extension === ".xlsx") spreadsheet(xml, parts, signal);
+    else if (extension === ".pptx") presentation(xml, parts, signal, books);
+    else wordDocument(wordBodyOnly ? /* @__PURE__ */ new Map([[primary, xml.get(primary)]]) : xml, parts, signal);
     return parts.text();
   } finally {
     zip.close();
   }
 }
-async function extract(extension, bytes, signal) {
+async function extract(extension, bytes, signal, pages = false, wordBodyOnly = false) {
   signal.throwIfAborted();
   try {
     if (extension === ".txt" || extension === ".md" || extension === ".csv") return normalized(decoder.decode(bytes), "empty-text");
-    if (extension === ".pdf") return normalized(await pdfText(bytes, signal), "no-pdf-text");
-    return normalized(await officeText(extension, bytes, signal), "no-office-text");
+    if (extension === ".pdf") return normalized(await pdfText(bytes, signal, pages), "no-pdf-text");
+    return normalized(await officeText(extension, bytes, signal, void 0, wordBodyOnly), "no-office-text");
   } catch (error) {
     signal.throwIfAborted();
     return { lines: [], issue: error instanceof ExtractionLimit ? "extraction-limit" : "invalid-format" };
@@ -324,11 +604,127 @@ async function extract(extension, bytes, signal) {
 // knowledge/src/store.ts
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, lstatSync, mkdirSync, openSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { extname, isAbsolute, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { brandString } from "@deepseek-ai/dsh-brand";
+
+// knowledge/src/search.ts
+var segmenter = new Intl.Segmenter("zh", { granularity: "word" });
+var fold = (text) => text.normalize("NFKC").toLowerCase();
+var question = /^(?:几(?:天|个|时|次|月|年|人)?|多少|什么|何时|如何|怎么|哪[个些里]?|吗|呢|请问|多久|when|what|how|many|which|is|are)$/iu;
+function keywords(query) {
+  return [...new Set(Array.from(segmenter.segment(fold(query))).filter((part) => part.isWordLike).map((part) => part.segment))];
+}
+function relaxedKeywords(terms) {
+  return terms.filter((term) => !question.test(term));
+}
+function safeStart(text, index) {
+  return index > 0 && /[\uDC00-\uDFFF]/u.test(text.charAt(index)) ? index - 1 : Math.max(0, index);
+}
+function snippet(line, index) {
+  if (line.text.length <= 520) return line.text;
+  const start = safeStart(line.text, index - 90);
+  const end = safeStart(line.text, start + 520);
+  return (start ? "\u2026" : "") + line.text.slice(start, end) + (line.text.length > end ? "\u2026" : "");
+}
+var graphemes = new Intl.Segmenter("zh", { granularity: "grapheme" });
+function sourceIndex(line, index) {
+  if (line.text.length === line.normalized.length) return index;
+  let n = 0;
+  for (const item of graphemes.segment(line.text)) {
+    n += fold(item.segment).length;
+    if (n > index) return item.index;
+  }
+  return line.text.length;
+}
+function matcher(value, all = false) {
+  const body = value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const left = /^[\p{Script=Latin}\p{N}]/u.test(value) ? "(?<![\\p{Script=Latin}\\p{N}])" : "";
+  const right = /[\p{Script=Latin}\p{N}]$/u.test(value) ? "(?![\\p{Script=Latin}\\p{N}])" : "";
+  const beforeNumber = new RegExp("^\\p{N}", "u").test(value) ? "(?<!\\p{N}\\.)" : "";
+  const afterNumber = new RegExp("\\p{N}$", "u").test(value) ? "(?!\\.\\p{N})" : "";
+  return new RegExp(left + beforeNumber + body + afterNumber + right, all ? "gu" : "u");
+}
+function* locations(doc, query, terms, omitted, includeNotes) {
+  const { documentId, fileName } = doc;
+  const phrase = fold(query.trim());
+  const common = { documentId, fileName, matchedTerms: terms.join(" \xB7 "), omittedTerms: omitted.join(" \xB7 ") };
+  if (!phrase || !terms.length) return;
+  const checks = terms.map((term) => matcher(term));
+  const exact = matcher(phrase, true);
+  const isSlides = /\.pptx$/iu.test(fileName);
+  const isWorkbook = /\.xlsx$/iu.test(fileName);
+  let previous;
+  let found = false;
+  for (const [i, text] of doc.extracted.split("\n").entries()) {
+    const notes = isSlides && /^【第\d+页·备注】/u.test(text);
+    if (!includeNotes && notes) {
+      previous = void 0;
+      continue;
+    }
+    const normalized2 = fold(text);
+    const context = isSlides ? /^【第\d+页·(?:正文|备注)】/u.exec(text)?.[0] : isWorkbook ? /^【(.+?) 第\d+行】/u.exec(text)?.[1] : "plain";
+    let first = normalized2.length;
+    const matched = terms.filter((_, idx) => {
+      const pos = normalized2.search(checks[idx]);
+      if (pos >= 0) first = Math.min(first, pos);
+      return pos >= 0;
+    });
+    const line = { number: i + 1, text, normalized: normalized2, matched, first, context: context ?? "" };
+    const sourceKind = notes ? "notes" : "text";
+    if (matched.length === terms.length) {
+      exact.lastIndex = 0;
+      let at = omitted.length ? null : exact.exec(normalized2);
+      if (at) {
+        do {
+          const index = sourceIndex(line, at.index);
+          yield {
+            ...common,
+            sourceKind,
+            matchKind: "exact",
+            startLine: i + 1,
+            endLine: i + 1,
+            startOffset: safeStart(line.text, index - 90),
+            snippet: snippet(line, index)
+          };
+          at = exact.exec(normalized2);
+        } while (at);
+      } else {
+        const index = sourceIndex(line, first);
+        yield {
+          ...common,
+          sourceKind,
+          matchKind: omitted.length ? "relaxed" : "terms",
+          startLine: i + 1,
+          endLine: i + 1,
+          startOffset: safeStart(line.text, index - 90),
+          snippet: snippet(line, index)
+        };
+      }
+      found = true;
+    } else if (matched.length && previous?.matched.length && previous.matched.length < terms.length && context && context === previous.context && (/* @__PURE__ */ new Set([...matched, ...previous.matched])).size === terms.length) {
+      const index = sourceIndex(previous, previous.first);
+      const next = sourceIndex(line, first);
+      yield {
+        ...common,
+        sourceKind,
+        matchKind: omitted.length ? "relaxed" : "terms",
+        startLine: i,
+        endLine: i + 1,
+        startOffset: safeStart(previous.text, index - 90),
+        snippet: snippet(previous, index) + "\n" + snippet(line, next)
+      };
+      found = true;
+    }
+    previous = line;
+  }
+  if (!found && !omitted.length && matcher(phrase).test(fold(fileName))) {
+    yield { ...common, sourceKind: "filename", matchKind: "exact", startLine: 1, endLine: 1, startOffset: 0, snippet: fileName };
+  }
+}
+
+// knowledge/src/store.ts
 var SCHEMA_VERSION = 1;
-var SEGMENTER = new Intl.Segmenter("zh", { granularity: "word" });
 var CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 var SPAN_CHARS = 640;
 var SPAN_OVERLAP = 100;
@@ -336,9 +732,6 @@ var posixModeIsPublic = (mode) => process.platform !== "win32" && (mode & 63) !=
 var fields = "id AS documentId, name AS fileName, collection AS collectionId, size, line_count AS lineCount, issue";
 function indexedText(text) {
   return text.normalize("NFKC").replace(CJK, (letter) => " " + letter + " ");
-}
-function queryTerms(query) {
-  return [...new Set(Array.from(SEGMENTER.segment(query.normalize("NFKC"))).filter((part) => part.isWordLike).map((part) => indexedText(part.segment).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()).filter(Boolean))].slice(0, 32).map((term) => '"' + term + '"').join(" AND ");
 }
 function* spans(lines) {
   let buffer = "";
@@ -385,6 +778,9 @@ function openStorage(directory) {
   for (const suffix of ["-journal", "-wal", "-shm"]) safeFile(path + suffix);
   return new DatabaseSync(path, { enableForeignKeyConstraints: true });
 }
+function replacementVersion(id, source) {
+  return createHash("sha256").update(JSON.stringify([id, source.fileName, source.digest])).digest("hex");
+}
 function document(row) {
   return { ...row, status: row.issue === null ? "indexed" : "unindexed" };
 }
@@ -392,6 +788,9 @@ function missing() {
   throw new KnowledgeError("not-found", "The selected knowledge document or collection no longer exists.");
 }
 var KnowledgeStore = class {
+  db;
+  maxDocuments;
+  maxCollections;
   /**
    * Open one database and initialize its schema when empty.
    * @param directory - an absolute owner-private library directory.
@@ -411,14 +810,29 @@ var KnowledgeStore = class {
         );
       });
       else if (version !== SCHEMA_VERSION) throw new KnowledgeError("schema-version", "The library requires a compatible product version.");
+      this.db.exec("CREATE TABLE IF NOT EXISTS delivery_receipts (scope TEXT NOT NULL, token TEXT NOT NULL, session TEXT NOT NULL, stamp INTEGER NOT NULL, PRIMARY KEY(scope, token)) STRICT");
+      this.db.exec("CREATE TABLE IF NOT EXISTS delivery_names (scope TEXT NOT NULL, token TEXT NOT NULL, nameToken TEXT NOT NULL, PRIMARY KEY(scope,token)) STRICT");
+      this.db.exec("CREATE TABLE IF NOT EXISTS guided_sessions (key TEXT PRIMARY KEY) STRICT");
+      this.db.exec("CREATE TABLE IF NOT EXISTS knowledge_extraction (id TEXT PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE, digest TEXT NOT NULL) STRICT");
     } catch (error) {
       this.db.close();
       throw error;
     }
   }
-  maxDocuments;
-  maxCollections;
-  db;
+  // No file names, absolute paths, document text or message bodies in this index.
+  receiptKey(input) {
+    return createHash("sha256").update(input).digest("hex");
+  }
+  recordDelivery(workspace, name, version, session) {
+    const scope = this.receiptKey(workspace);
+    this.db.prepare("INSERT OR REPLACE INTO delivery_names VALUES(?,?,?)").run(scope, this.receiptKey(JSON.stringify([name, version])), this.receiptKey(JSON.stringify([name])));
+    this.db.prepare("INSERT OR REPLACE INTO delivery_receipts VALUES(?,?,?,?)").run(scope, this.receiptKey(JSON.stringify([name, version])), session, Date.now());
+    this.db.prepare("DELETE FROM delivery_receipts WHERE rowid IN (SELECT rowid FROM delivery_receipts ORDER BY stamp DESC,rowid DESC LIMIT -1 OFFSET 4000)").run();
+    this.db.exec("DELETE FROM delivery_names WHERE NOT EXISTS (SELECT 1 FROM delivery_receipts r WHERE r.scope=delivery_names.scope AND r.token=delivery_names.token)");
+  }
+  deliveryReceipts(workspace) {
+    return this.db.prepare("SELECT token,session,stamp,nameToken FROM delivery_receipts LEFT JOIN delivery_names USING(scope,token) WHERE scope=? ORDER BY stamp DESC LIMIT 500").all(this.receiptKey(workspace));
+  }
   transaction(run) {
     this.db.exec("BEGIN IMMEDIATE");
     try {
@@ -431,6 +845,12 @@ var KnowledgeStore = class {
     }
   }
   /** Close storage after pending extraction operations have drained. */
+  guidance(session, preset, enabled) {
+    const key = createHash("sha256").update(JSON.stringify([session, preset])).digest("hex");
+    if (enabled === true) this.db.prepare("INSERT OR IGNORE INTO guided_sessions(key) VALUES(?)").run(key);
+    if (enabled === false) this.db.prepare("DELETE FROM guided_sessions WHERE key=?").run(key);
+    return !!this.db.prepare("SELECT 1 FROM guided_sessions WHERE key=?").get(key);
+  }
   close() {
     this.db.close();
   }
@@ -442,7 +862,26 @@ var KnowledgeStore = class {
   collection(id) {
     if (this.db.prepare("SELECT id FROM collections WHERE id = ?").get(id) === void 0) missing();
   }
+  /** Rebuild only legacy Office sources, one file at a time. Never discard a working index on failure. */
+  async refreshLegacyOffice(signal) {
+    const records = this.db.prepare("SELECT d.id FROM documents d LEFT JOIN knowledge_extraction e ON d.id=e.id AND e.digest=(CASE WHEN lower(substr(d.name,-5))='.docx' THEN '39:' ELSE '38:' END)||d.digest WHERE e.id IS NULL AND lower(substr(d.name, -5)) IN ('.xlsx', '.pptx', '.docx')").all();
+    let failures = 0;
+    for (const row of records) {
+      if (signal.aborted) break;
+      try {
+        const id = brandString(String(row.id));
+        const source = this.source(id);
+        const result = await extract(extname(source.fileName).toLowerCase(), Buffer.from(source.bytes), signal);
+        signal.throwIfAborted();
+        this.reindex(id, result, source);
+      } catch {
+        failures++;
+      }
+    }
+    return failures;
+  }
   insertSpans(id, extracted) {
+    this.db.prepare("INSERT OR REPLACE INTO knowledge_extraction SELECT id, (CASE WHEN lower(substr(name,-5))='.docx' THEN '39:' ELSE '38:' END)||digest FROM documents WHERE id = ?").run(id);
     const insert = this.db.prepare("INSERT INTO knowledge_search(id, start, end, text, terms) VALUES (?, ?, ?, ?, ?)");
     for (const { start, end, text } of spans(extracted.lines)) {
       insert.run(id, start, end, text, indexedText(text));
@@ -494,11 +933,15 @@ var KnowledgeStore = class {
   /**
    * Capture the retained source identity without loading its bytes.
    * @param id - stored document ID.
+   * @param expectedVersion - optional version from the owner's listing before confirming a replacement.
    * @returns digest and name used to reject obsolete extraction results.
    */
-  version(id) {
+  version(id, expectedVersion) {
     const value = this.db.prepare("SELECT digest, name AS fileName FROM documents WHERE id = ?").get(id);
     if (value === void 0) missing();
+    if (expectedVersion !== void 0 && expectedVersion !== replacementVersion(id, value)) {
+      throw new KnowledgeError("source-changed", "The selected source changed. Review the latest file before replacing it.");
+    }
     return value;
   }
   assertVersion(id, expected) {
@@ -575,14 +1018,17 @@ var KnowledgeStore = class {
   list(collectionId, offset, limit) {
     if (collectionId != null) this.collection(collectionId);
     const filter = collectionId === void 0 ? "" : " WHERE collection IS ?";
-    const rows = this.db.prepare("SELECT " + fields + " FROM documents" + filter + " ORDER BY rowid DESC LIMIT ? OFFSET ?").all(...collectionId === void 0 ? [] : [collectionId], limit + 1, offset);
+    const rows = this.db.prepare("SELECT " + fields + ", digest FROM documents" + filter + " ORDER BY rowid DESC LIMIT ? OFFSET ?").all(...collectionId === void 0 ? [] : [collectionId], limit + 1, offset);
     const collections = this.db.prepare("SELECT id AS collectionId, name FROM collections ORDER BY name, id").all().map((row) => ({
       collectionId: brandString(row.collectionId),
       name: row.name
     }));
     return {
       collections,
-      documents: rows.slice(0, limit).map(document),
+      documents: rows.slice(0, limit).map(({ digest, ...row }) => ({
+        ...document(row),
+        replacementVersion: replacementVersion(row.documentId, { digest, fileName: row.fileName })
+      })),
       nextOffset: rows.length > limit ? offset + limit : null
     };
   }
@@ -593,20 +1039,47 @@ var KnowledgeStore = class {
    * @param limit - maximum returned hits.
    * @returns ranked excerpts and citation fields.
    */
-  search(query, collectionId, limit) {
+  search(query, collectionId, limit, offset = 0, includeNotes = true, sort = "rank", relaxed = true) {
     if (collectionId != null) this.collection(collectionId);
-    const match = queryTerms(query);
-    if (!match) return [];
+    const words = keywords(query);
+    if (!words.length) return [];
     const filter = collectionId === void 0 ? "" : " AND d.collection IS ?";
-    return this.db.prepare(
-      "SELECT d.id AS documentId, d.name AS fileName, s.start AS startLine, s.end AS endLine, s.text AS snippet FROM knowledge_search s JOIN documents d ON d.id = s.id WHERE knowledge_search MATCH ?" + filter + " ORDER BY s.rank, d.id, s.rowid LIMIT ?"
-    ).all(match, ...collectionId === void 0 ? [] : [collectionId], limit).map((row) => ({
-      documentId: brandString(row.documentId),
-      fileName: row.fileName,
-      startLine: row.startLine,
-      endLine: row.endLine,
-      snippet: row.snippet
-    }));
+    const bindings = collectionId === void 0 ? [] : [collectionId];
+    const collect = (terms, omitted) => {
+      const anchor = terms.reduce((a, b) => a.length >= b.length ? a : b);
+      const token = indexedText(anchor).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+      if (!token) return [];
+      const order = sort === "name" ? "d.name COLLATE NOCASE, d.id" : "s.score IS NULL, s.score, d.id";
+      const candidates = this.db.prepare(
+        "SELECT d.id AS documentId, d.name AS fileName, s.score AS score FROM documents d LEFT JOIN (SELECT id, min(rank) AS score FROM knowledge_search WHERE knowledge_search MATCH ? GROUP BY id) s ON s.id = d.id WHERE d.issue IS NULL" + filter + " ORDER BY " + order
+      );
+      const rows = candidates.all('"' + token + '"', ...bindings);
+      const read = this.db.prepare("SELECT extracted FROM documents WHERE id = ?");
+      const first = [];
+      const extra = [];
+      const count = offset + limit;
+      for (const row of rows) {
+        const fileName = String(row.fileName);
+        const documentId = brandString(String(row.documentId));
+        if (row.score === null && !fileName.normalize("NFKC").toLowerCase().includes(query.trim().normalize("NFKC").toLowerCase())) continue;
+        const doc = { documentId, fileName, extracted: String(read.get(documentId)?.extracted ?? "") };
+        let initial = true;
+        for (const hit of locations(doc, query, terms, omitted, includeNotes)) {
+          if (sort === "name" || initial) first.push(hit);
+          else extra.push(hit);
+          initial = false;
+          if (first.length + extra.length >= count) break;
+        }
+        if (first.length >= count) break;
+      }
+      return [...first, ...extra];
+    };
+    let hits = collect(words, []);
+    if (!hits.length && relaxed) {
+      const kept = relaxedKeywords(words);
+      if (kept.length && kept.length < words.length) hits = collect(kept, words.filter((word) => !kept.includes(word)));
+    }
+    return hits.slice(offset, offset + limit);
   }
   /**
    * Read a bounded, one-based line window from the stored text.
@@ -615,21 +1088,28 @@ var KnowledgeStore = class {
    * @param limit - maximum lines.
    * @returns the extracted source window and continuation.
    */
-  excerpt(id, start, limit) {
+  excerpt(id, start, limit, startOffset = 0) {
     const item = this.get(id);
     if (item.status !== "indexed") throw new KnowledgeError("unindexed", "This document has no extracted text. Check its import status.");
     if (start > item.lineCount) throw new KnowledgeError("line-range", "The starting line is beyond the end of the document.");
-    const row = this.db.prepare("SELECT extracted FROM documents WHERE id = ?").get(id);
+    const row = this.db.prepare("SELECT extracted, digest FROM documents WHERE id = ?").get(id);
     const lines = row.extracted.split("\n").slice(start - 1, start - 1 + limit);
+    if (startOffset < 0 || startOffset && startOffset >= lines[0].length) throw new KnowledgeError("line-range", "Invalid source offset.");
+    if (/[\uDC00-\uDFFF]/u.test(lines[0].charAt(startOffset))) startOffset--;
+    lines[0] = lines[0].slice(startOffset);
     let remaining = SOURCE_WINDOW_CHARS;
-    let truncated = false;
+    let nextOffset = 0;
     const window = [];
     for (const line of lines) {
-      if (remaining <= 0 || window.length && line.length >= remaining) break;
-      const text = line.length >= remaining ? Array.from(line).slice(0, Math.floor((remaining - 1) / 2)).join("") : line;
-      truncated = line !== text;
-      window.push(text);
-      remaining -= text.length + 1;
+      if (window.length && line.length + 1 > remaining) break;
+      let length = Math.min(line.length, remaining);
+      if (length < line.length && /[\uD800-\uDBFF]/u.test(line.charAt(length - 1))) length--;
+      window.push(line.slice(0, length));
+      if (length < line.length) {
+        nextOffset = startOffset + length;
+        break;
+      }
+      remaining -= length + 1;
     }
     const endLine = start + window.length - 1;
     return {
@@ -638,9 +1118,12 @@ var KnowledgeStore = class {
       startLine: start,
       endLine,
       lineCount: item.lineCount,
+      sourceVersion: createHash("sha256").update(id).update(row.digest).digest("hex"),
+      startOffset,
+      nextOffset,
       lines: window,
-      nextLine: endLine < item.lineCount ? endLine + 1 : null,
-      truncated
+      nextLine: nextOffset ? endLine : endLine < item.lineCount ? endLine + 1 : null,
+      truncated: nextOffset > 0 || startOffset > 0
     };
   }
   /**
@@ -706,8 +1189,14 @@ var KnowledgeStore = class {
 import { createHash as createHash2 } from "node:crypto";
 
 // knowledge/src/citation.ts
-function sourceWindowPayload(value) {
-  return JSON.stringify([value.documentId, value.startLine, value.endLine, value.lines, value.truncated]);
+function versionTag(value) {
+  if (value.startLine !== 1 || (value.startOffset ?? 0) !== 0) return;
+  const tags = (value.lines[0] ?? "").match(/(?<![A-Za-z0-9_.])[vV]\d{1,5}(?:\.\d{1,5}){0,3}(?![A-Za-z0-9_.-])/gu);
+  return tags?.length === 1 ? tags[0].toUpperCase() : void 0;
+}
+function sourceWindowPayload(value, legacy = false) {
+  const window = [value.documentId, value.startLine, value.endLine, value.lines, value.truncated];
+  return JSON.stringify(legacy ? window : [...window, value.startOffset, value.fileName, value.sourceVersion]);
 }
 
 // knowledge/src/tools.ts
@@ -762,7 +1251,8 @@ function registerKnowledgeTools(ctx, library, authorize) {
     },
     execute: async (args, exec) => {
       authorize(exec.agent, exec.signal);
-      return Promise.resolve(library.list(optionalCollection(args.collectionId), args.offset, 12));
+      const listing = library.list(optionalCollection(args.collectionId), args.offset, 12);
+      return Promise.resolve({ ...listing, documents: listing.documents.map(({ replacementVersion: _, ...doc }) => doc) });
     }
   })), "workbench knowledge: list tool");
   ctx.effect(() => ctx.tools.register(defineTool({
@@ -771,19 +1261,38 @@ function registerKnowledgeTools(ctx, library, authorize) {
     parameters: {
       query: { ...string, required: true, description: "Concrete keywords or phrases to find in the source." },
       collectionId: { ...string, description: "Optional collection ID from knowledge_list." },
+      offset: { ...integer, description: "Skip this many results to continue searching." },
+      includeNotes: { type: "boolean", description: "Set false to search slide text without speaker notes." },
+      relaxed: { type: "boolean", description: "Allow dropping question words only after no match. Check matchKind and omittedTerms before citing." },
       maxResults: { ...integer, description: "Maximum hits, from 1 to 12." }
     },
     output: {
       schema: { type: "array", items: {
         type: "object",
         additionalProperties: false,
-        properties: { ...citation, snippet: outputString }
+        properties: {
+          ...citation,
+          snippet: outputString,
+          startOffset: outputInteger,
+          sourceKind: outputString,
+          matchKind: outputString,
+          matchedTerms: outputString,
+          omittedTerms: outputString
+        }
       } },
       render: json
     },
     execute: async (args, exec) => {
       authorize(exec.agent, exec.signal);
-      return Promise.resolve(library.search(args.query, optionalCollection(args.collectionId), Math.min(args.maxResults ?? 6, 12)));
+      return Promise.resolve(library.search(
+        args.query,
+        optionalCollection(args.collectionId),
+        Math.min(args.maxResults ?? 6, 12),
+        args.offset,
+        args.includeNotes,
+        "rank",
+        args.relaxed
+      ));
     }
   })), "workbench knowledge: search tool");
   ctx.effect(() => ctx.tools.register(defineTool({
@@ -792,6 +1301,7 @@ function registerKnowledgeTools(ctx, library, authorize) {
     parameters: {
       documentId: { ...string, required: true, description: "Document ID returned by knowledge_list or knowledge_search." },
       startLine: { ...integer, description: "One-based line number from a citation." },
+      startOffset: { ...integer, description: "Use startOffset from a search hit or nextOffset with nextLine for a long source line." },
       lineLimit: { ...integer, description: "Maximum source lines, from 1 to 40." }
     },
     output: {
@@ -799,18 +1309,24 @@ function registerKnowledgeTools(ctx, library, authorize) {
         ...citation,
         lines: { type: "array", required: true, items: string },
         lineCount: outputInteger,
+        startOffset: outputInteger,
+        nextOffset: outputInteger,
+        sourceVersion: outputString,
         nextLine: nullableNumber,
         truncated: { type: "boolean", required: true }
       } },
       render: json,
       presentationMeta: (_args, value) => ({
         kind: "workbench-knowledge-source",
-        version: 1,
+        version: 2,
         tool: "knowledge_document_get",
         documentId: value.documentId,
         fileName: value.fileName,
         startLine: value.startLine,
         endLine: value.endLine,
+        startOffset: value.startOffset,
+        sourceVersion: value.sourceVersion,
+        ...versionTag(value) ? { versionTag: versionTag(value) } : {},
         sourceDigest: createHash2("sha256").update(sourceWindowPayload({ ...value, documentId: brandString2(value.documentId) })).digest("hex")
       })
     },
@@ -819,7 +1335,8 @@ function registerKnowledgeTools(ctx, library, authorize) {
       return Promise.resolve(library.documentGet(
         brandString2(args.documentId),
         args.startLine,
-        Math.min(args.lineLimit ?? 20, 40)
+        Math.min(args.lineLimit ?? 20, 40),
+        args.startOffset
       ));
     }
   })), "workbench knowledge: source tool");
@@ -839,7 +1356,7 @@ function safeName(fileName) {
   if (!name || name.length > 180 || /[/\\:*?"<>|\p{Cc}]/u.test(name) || name === "." || name === "..") {
     throw new KnowledgeError("file-name", "Choose a file with a safe base name of at most 180 characters.");
   }
-  if (!SUPPORTED_EXTENSIONS.includes(extname(name).toLowerCase())) {
+  if (!SUPPORTED_EXTENSIONS.includes(extname2(name).toLowerCase())) {
     throw new KnowledgeError("file-type", "Choose a TXT, MD, CSV, PDF, DOCX, XLSX or PPTX document.");
   }
   return name;
@@ -888,7 +1405,7 @@ function decodeChunk(encoded) {
   }
   return bytes;
 }
-var _deleteDocument_dec, _moveDocument_dec, _deleteCollection_dec, _renameCollection_dec, _createCollection_dec, _reindex_dec, _importWorkspaceFile_dec, _cancelUpload_dec, _finishUpload_dec, _appendUpload_dec, _beginSourceReplacement_dec, _beginUpload_dec, _documentGet_dec, _search_dec, _list_dec, _a, _init, _b;
+var _deleteDocument_dec, _moveDocument_dec, _deleteCollection_dec, _renameCollection_dec, _createCollection_dec, _reindex_dec, _importWorkspaceFile_dec, _cancelUpload_dec, _uploadResult_dec, _finishUpload_dec, _appendUpload_dec, _beginSourceReplacement_dec, _beginUpload_dec, _documentGet_dec, _search_dec, _list_dec, _deliveryAction_dec, _a, _init, _b;
 var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
   /**
    * Create an instance for the Host profile.
@@ -900,14 +1417,18 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
     __runInitializers(_init, 5, this);
     __publicField(this, "config");
     __publicField(this, "lifetime", new AbortController());
+    // A bounded receipt window resolves lost replies without retaining file bytes.
+    __publicField(this, "settled", /* @__PURE__ */ new Map());
     __publicField(this, "pending", /* @__PURE__ */ new Map());
     __publicField(this, "operations", /* @__PURE__ */ new Set());
     __publicField(this, "turns", /* @__PURE__ */ new WeakMap());
     __publicField(this, "store");
+    __publicField(this, "smoke");
     this.config = configSchema.parse(config);
   }
-  [(_a = Service.init, _list_dec = [Remote], _search_dec = [Remote], _documentGet_dec = [Remote], _beginUpload_dec = [Remote], _beginSourceReplacement_dec = [Remote], _appendUpload_dec = [Remote], _finishUpload_dec = [Remote], _cancelUpload_dec = [Remote], _importWorkspaceFile_dec = [Remote], _reindex_dec = [Remote], _createCollection_dec = [Remote], _renameCollection_dec = [Remote], _deleteCollection_dec = [Remote], _moveDocument_dec = [Remote], _deleteDocument_dec = [Remote], _a)]() {
+  async [(_a = Service.init, _deliveryAction_dec = [Remote], _list_dec = [Remote], _search_dec = [Remote], _documentGet_dec = [Remote], _beginUpload_dec = [Remote], _beginSourceReplacement_dec = [Remote], _appendUpload_dec = [Remote], _finishUpload_dec = [Remote], _uploadResult_dec = [Remote], _cancelUpload_dec = [Remote], _importWorkspaceFile_dec = [Remote], _reindex_dec = [Remote], _createCollection_dec = [Remote], _renameCollection_dec = [Remote], _deleteCollection_dec = [Remote], _moveDocument_dec = [Remote], _deleteDocument_dec = [Remote], _a)]() {
     this.store = new KnowledgeStore(this.config.dataDirectory, this.config.maxDocuments, this.config.maxCollections);
+    const migration = this.store.refreshLegacyOffice(this.lifetime.signal);
     this.ctx.effect(() => {
       const timer = setInterval(() => {
         this.expireUploads();
@@ -917,7 +1438,8 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
         clearInterval(timer);
         this.lifetime.abort();
         this.pending.clear();
-        await Promise.allSettled(this.operations);
+        this.settled.clear();
+        await Promise.allSettled([migration, ...this.operations]);
         this.store.close();
       };
     }, "workbench knowledge: release library");
@@ -930,8 +1452,80 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
       }
       return decision;
     });
-    registerKnowledgeTools(this.ctx, this, (agent, signal) => {
+    await migration;
+    if (!this.lifetime.signal.aborted) registerKnowledgeTools(this.ctx, this, (agent, signal) => {
       this.authorizeModelTurn(agent, signal);
+    });
+  }
+  attachSelfCheck(run) {
+    this.smoke = run;
+    return () => {
+      if (this.smoke === run) this.smoke = void 0;
+    };
+  }
+  recordDelivery(workspace, name, version, session) {
+    this.store.recordDelivery(workspace, name, version, session);
+  }
+  isGuided(agent, preset) {
+    return !!agent && !agent.session.header.isSeeded && agent.session.header.origin !== "subagent" && this.store.guidance(agent.id, preset);
+  }
+  async deliveryAction(agent, request) {
+    const signal = this.owner();
+    if (!agent || this.ctx.agents.get(agent.id) !== agent || agent.session.header.isSeeded || agent.session.header.origin === "subagent") throw new KnowledgeError("access-denied", "Live owner session required.");
+    const workspace = agent.session.header.cwd;
+    if (!workspace || request.length > 4096) return JSON.stringify({ error: "NO_SESSION" });
+    const { action, path, base, preset, enabled, version } = JSON.parse(request);
+    if (base !== workspace) return JSON.stringify({ error: "WORKSPACE_CHANGED" });
+    if (action === "guidance") {
+      const current = this.ctx.get("agentPresets")?.presetForSession(agent.session);
+      if (typeof preset !== "string" || !/^(?:task|material)-[a-z-]+$/.test(preset) || current !== preset)
+        return JSON.stringify({ error: "GUIDE_FAILED" });
+      if (enabled !== void 0) {
+        const boundary = this.ctx.agents.turnBoundaryOf(agent.session);
+        if (typeof enabled !== "boolean" || boundary.openTurnStartSeq !== null || boundary.lastTurn > 0)
+          return JSON.stringify({ error: "GUIDE_FAILED" });
+      }
+      return JSON.stringify({ enabled: this.store.guidance(agent.id, preset, enabled) });
+    }
+    if (action === "receipts") return JSON.stringify({ receipts: this.store.deliveryReceipts(workspace) });
+    if (action === "smoke") {
+      if (this.ctx.sandboxPolicy.resolve({ session: agent.session }).mode === "read-only") return JSON.stringify({ error: "ACCESS_DENIED" });
+      if (!this.smoke) return JSON.stringify({ error: "UNAVAILABLE" });
+      const run = this.smoke;
+      return this.run(signal, async (work) => {
+        if (await this.ctx.workingDirectory.ensure(agent, work) !== workspace) return JSON.stringify({ error: "WORKSPACE_CHANGED" });
+        try {
+          return JSON.stringify({ name: await run(agent, work) });
+        } catch (error) {
+          work.throwIfAborted();
+          const code = error?.code;
+          return JSON.stringify({ error: code === "OFFICE_RUNTIME_UNAVAILABLE" ? "UNAVAILABLE" : code === "OFFICE_TIMEOUT" ? "TIMEOUT" : "WRITE_FAILED" });
+        }
+      });
+    }
+    if (action !== "summary" && action !== "reading" || typeof path !== "string" || !/^.+[.](docx|pptx|xlsx|pdf)$/iu.test(path) || /[\\/:\p{Cc}]/u.test(path)) return JSON.stringify({ error: "INVALID_FILE" });
+    return this.run(signal, async (work) => {
+      const fs = this.ctx.fs;
+      const root = await fs.resolve(workspace, { signal: work });
+      const item = await fs.lstat(path, { cwd: workspace }, work);
+      const target = await fs.resolve(path, { cwd: workspace, signal: work });
+      if (!fs.contains(root, target) || item?.type !== "file") return JSON.stringify({ error: "INVALID_FILE" });
+      if (version !== void 0 && version !== item.version) return JSON.stringify({ error: "WORKSPACE_CHANGED" });
+      const bytes = Buffer3.from(await fs.readBytes(target, work, 20 * 1024 * 1024));
+      const wordBodyOnly = action === "reading" && /周报.*\.docx$/iu.test(path);
+      const result = await extract(extname2(path).toLowerCase(), bytes, AbortSignal.any([work, AbortSignal.timeout(15e3)]), false, wordBodyOnly);
+      if ((await fs.lstat(path, { cwd: workspace }, work))?.version !== item.version) return JSON.stringify({ error: "WORKSPACE_CHANGED" });
+      if (action === "reading") {
+        const lines = [];
+        let length = 0;
+        for (const line of result.lines) {
+          if (length + line.length > 18e4 || lines.length >= 1200) break;
+          lines.push(line);
+          length += line.length;
+        }
+        return JSON.stringify({ lines, ...wordBodyOnly ? { wordBodyOnly: true } : {}, truncated: !!result.issue || lines.length !== result.lines.length });
+      }
+      return JSON.stringify({ summary: result.lines.filter(Boolean).slice(0, 10).join("\n").slice(0, 750) });
     });
   }
   owner() {
@@ -972,12 +1566,23 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
   }
   async importBytes(fileName, bytes, collectionId, signal) {
     fileSize(bytes.byteLength);
-    const result = await extract(extname(fileName).toLowerCase(), bytes, signal);
+    const result = await extract(extname2(fileName).toLowerCase(), bytes, signal);
     signal.throwIfAborted();
     return this.store.put(fileName, bytes, collectionId, result);
   }
+  remember(id, result) {
+    if (this.settled.has(id)) return;
+    if (this.settled.size >= 256) {
+      const first = this.settled.keys().next();
+      if (!first.done) this.settled.delete(first.value);
+    }
+    this.settled.set(id, result ? { touched: Date.now(), result } : { touched: Date.now() });
+  }
   expireUploads() {
     const deadline = Date.now() - this.config.uploadIdleMs;
+    for (const [id, receipt] of this.settled) {
+      if (receipt.touched <= deadline) this.settled.delete(id);
+    }
     for (const [id, upload] of this.pending) {
       if (!upload.finishing && upload.touched <= deadline) this.pending.delete(id);
     }
@@ -993,25 +1598,37 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
     this.owner();
     return this.store.list(collectionFilter(collectionId), bounded(offset ?? 0, 0, 1e3), bounded(limit ?? 20, 1, 50));
   }
-  search(query, collectionId, limit) {
+  search(query, collectionId, limit, offset, includeNotes, sort, relaxed) {
     this.owner();
     if (!query.trim() || query.length > 512) throw new KnowledgeError("query", "Enter a search query of at most 512 characters.");
-    return this.store.search(query, collectionFilter(collectionId), bounded(limit ?? 8, 1, 20));
+    return this.store.search(
+      query,
+      collectionFilter(collectionId),
+      bounded(limit ?? 8, 1, 20),
+      bounded(offset ?? 0, 0, 4e9),
+      includeNotes,
+      sort === "name" ? "name" : "rank",
+      relaxed
+    );
   }
-  documentGet(documentId, startLine, lineLimit) {
+  documentGet(documentId, startLine, lineLimit, startOffset) {
     this.owner();
     return this.store.excerpt(
       brandString3(checkedId(documentId)),
       bounded(startLine ?? 1, 1, 4e6),
-      bounded(lineLimit ?? 40, 1, 240)
+      bounded(lineLimit ?? 40, 1, 240),
+      bounded(startOffset ?? 0, 0, 4e6)
     );
   }
-  reserveUpload(fileName, size, collection2, replacement) {
+  reserveUpload(fileName, size, collection2, replacement, clientUploadId) {
     this.expireUploads();
+    const uploadId = brandString3(clientUploadId === void 0 ? randomUUID2() : checkedId(clientUploadId));
+    if (this.pending.has(uploadId) || this.settled.has(uploadId)) {
+      throw new KnowledgeError("invalid-id", "Start a new upload with a fresh identifier.");
+    }
     if (this.pending.size >= this.config.maxPendingUploads) throw new KnowledgeError("busy", "Finish or cancel a pending upload first.");
     const name = safeName(fileName);
     const bytes = Buffer3.allocUnsafe(fileSize(size));
-    const uploadId = brandString3(randomUUID2());
     this.pending.set(uploadId, {
       fileName: name,
       collectionId: collection2,
@@ -1024,14 +1641,14 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
     });
     return { uploadId, chunkBytes: CHUNK_BYTES };
   }
-  beginUpload(fileName, size, collectionId) {
+  beginUpload(fileName, size, collectionId, clientUploadId) {
     this.owner();
-    return this.reserveUpload(fileName, size, collectionFilter(collectionId) ?? null, void 0);
+    return this.reserveUpload(fileName, size, collectionFilter(collectionId) ?? null, void 0, clientUploadId);
   }
-  beginSourceReplacement(documentId, fileName, size) {
+  beginSourceReplacement(documentId, fileName, size, expectedVersion, clientUploadId) {
     this.owner();
     const id = brandString3(checkedId(documentId));
-    return this.reserveUpload(fileName, size, null, { id, version: this.store.version(id) });
+    return this.reserveUpload(fileName, size, null, { id, version: this.store.version(id, expectedVersion) }, clientUploadId);
   }
   appendUpload(uploadId, offset, contentBase64) {
     this.owner();
@@ -1050,19 +1667,30 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
     if (upload.offset !== upload.bytes.byteLength) throw new KnowledgeError("upload-incomplete", "Send the remaining bytes before finishing.");
     const signal = AbortSignal.any([request, upload.controller.signal]);
     const operation = this.run(signal, async (work) => {
-      if (upload.replacement === void 0) return this.importBytes(upload.fileName, upload.bytes, upload.collectionId, work);
-      const result = await extract(extname(upload.fileName).toLowerCase(), upload.bytes, work);
       work.throwIfAborted();
-      return this.store.replace(upload.replacement.id, upload.replacement.version, upload.fileName, upload.bytes, result);
+      const parsed = await extract(extname2(upload.fileName).toLowerCase(), upload.bytes, work);
+      work.throwIfAborted();
+      const result = upload.replacement === void 0 ? this.store.put(upload.fileName, upload.bytes, upload.collectionId, parsed) : this.store.replace(upload.replacement.id, upload.replacement.version, upload.fileName, upload.bytes, parsed);
+      this.remember(uploadId, result);
+      return result;
     });
     upload.finishing = true;
     return operation.finally(() => {
-      this.pending.delete(uploadId);
+      if (this.pending.get(uploadId) === upload) this.pending.delete(uploadId);
     });
+  }
+  uploadResult(uploadId) {
+    this.owner();
+    this.expireUploads();
+    const result = this.settled.get(brandString3(checkedId(uploadId)))?.result;
+    if (!result) throw new KnowledgeError("upload-missing", "Refresh the library to check the upload.");
+    return result;
   }
   cancelUpload(uploadId) {
     this.owner();
     const upload = this.pending.get(brandString3(checkedId(uploadId)));
+    if (this.settled.has(uploadId)) return false;
+    this.remember(uploadId);
     if (upload === void 0) return false;
     upload.controller.abort();
     this.pending.delete(uploadId);
@@ -1120,7 +1748,7 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
     const id = brandString3(checkedId(documentId));
     return this.run(signal, async (work) => {
       const source = this.store.source(id);
-      const result = await extract(extname(source.fileName).toLowerCase(), Buffer3.from(source.bytes), work);
+      const result = await extract(extname2(source.fileName).toLowerCase(), Buffer3.from(source.bytes), work);
       work.throwIfAborted();
       return this.store.reindex(id, result, source);
     });
@@ -1147,6 +1775,7 @@ var ProductPmKnowledge = class extends (_b = TypertRemoteService) {
   }
 };
 _init = __decoratorStart(_b);
+__decorateElement(_init, 1, "deliveryAction", _deliveryAction_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "list", _list_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "search", _search_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "documentGet", _documentGet_dec, ProductPmKnowledge);
@@ -1154,6 +1783,7 @@ __decorateElement(_init, 1, "beginUpload", _beginUpload_dec, ProductPmKnowledge)
 __decorateElement(_init, 1, "beginSourceReplacement", _beginSourceReplacement_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "appendUpload", _appendUpload_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "finishUpload", _finishUpload_dec, ProductPmKnowledge);
+__decorateElement(_init, 1, "uploadResult", _uploadResult_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "cancelUpload", _cancelUpload_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "importWorkspaceFile", _importWorkspaceFile_dec, ProductPmKnowledge);
 __decorateElement(_init, 1, "reindex", _reindex_dec, ProductPmKnowledge);

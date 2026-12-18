@@ -28,7 +28,8 @@ export interface KnowledgeCollection {
 /** A paginated library listing. */
 export interface KnowledgeListing {
   collections: KnowledgeCollection[]
-  documents: KnowledgeDocument[]
+  /** Opaque identity of the original at listing time, including its name. */
+  documents: Array<KnowledgeDocument & { replacementVersion: string }>
   nextOffset: number | null
 }
 
@@ -43,11 +44,19 @@ export interface KnowledgeCitation {
 /** A lexical hit and the beginning of its cited source span. */
 export interface KnowledgeHit extends KnowledgeCitation {
   snippet: string
+  startOffset: number
+  sourceKind: 'text' | 'notes' | 'filename'
+  matchKind: 'exact' | 'terms' | 'relaxed'
+  matchedTerms: string
+  omittedTerms: string
 }
 
 /** A bounded window into extracted source lines. */
 export interface KnowledgeExcerpt extends KnowledgeCitation {
   lines: string[]
+  startOffset: number
+  nextOffset: number
+  sourceVersion: string
   lineCount: number
   nextLine: number | null
   truncated: boolean

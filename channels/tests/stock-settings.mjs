@@ -32,7 +32,7 @@ test('channel settings persist through the official Web gateway', { timeout: 180
     assert.equal(result.status, 0, (result.stdout + result.stderr).slice(-3500))
     return result.stdout
   }
-  assert.match(native(['--version']), /0\.2\.2-rc\.1/)
+  assert.match(native(['--version']), /0\.2\.2-rc\.5/)
   native(['--profile', 'web', '--dump-default-config'])
   native(['plugin', '--profile', 'web', 'add', `file:${resolve(archive)}`])
 

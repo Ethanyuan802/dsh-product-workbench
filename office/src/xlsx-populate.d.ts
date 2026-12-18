@@ -2,6 +2,9 @@ declare module 'xlsx-populate' {
   type CellValue = string | number | boolean | Date | null | undefined
 
   export type Cell = {
+    rowNumber(): number
+    columnNumber(): number
+    address(): string
     dataValidation(): Record<string, unknown> | undefined
     dataValidation(value: Record<string, unknown> | string | null): Cell
     value(): CellValue
@@ -38,6 +41,7 @@ declare module 'xlsx-populate' {
   }
 
   export type Range = {
+    dataValidation(value: Record<string, unknown>): Range
     autoFilter(): Range
     address(): string
     value(): CellValue[][]
@@ -74,6 +78,8 @@ declare module 'xlsx-populate' {
   }
 
   export type Workbook = {
+    addSheet(name: string): Sheet
+    sheets(): Sheet[]
     sheet(indexOrName: number | string): Sheet | undefined
     outputAsync(): Promise<Buffer>
     outputAsync(opts: string | Record<string, unknown>): Promise<Buffer | ArrayBuffer | Uint8Array>
@@ -81,6 +87,7 @@ declare module 'xlsx-populate' {
 
   const XlsxPopulate: {
     dateToNumber(date: Date): number
+    numberToDate(value: number): Date
     fromBlankAsync(): Promise<Workbook>
     fromDataAsync(data: Buffer | ArrayBuffer | Uint8Array): Promise<Workbook>
   }

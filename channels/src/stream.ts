@@ -4,7 +4,7 @@ import { record } from './normalize.ts'
 
 interface SdkSocket {
   readyState: number
-  once(event: 'close', listener: () => void): unknown
+  once(event: 'open' | 'close', listener: () => void): unknown
   terminate(): void
 }
 
@@ -17,6 +17,8 @@ interface SdkSocket {
  */
 export const createDingTalkStream: StreamFactory = async (options, signal, timeoutMs, request) => {
   const { DWClient } = await import('dingtalk-stream')
+  let finish!: () => void
+  const closed = new Promise<void>(resolve => { finish = resolve })
   class OwnedClient extends DWClient {
     constructor() { super(options); this.config.autoReconnect = false }
 
@@ -41,7 +43,22 @@ export const createDingTalkStream: StreamFactory = async (options, signal, timeo
       return this
     }
 
-    override async _connect(): Promise<void> { signal.throwIfAborted(); await super._connect(); signal.throwIfAborted() }
+    override async _connect(): Promise<void> {
+      signal.throwIfAborted()
+      await super._connect()
+      signal.throwIfAborted()
+      // SDK 2.1.4 resolves _connect as soon as the WebSocket is allocated.
+      const socket = Reflect.get(this, 'socket') as SdkSocket | undefined
+      if (!socket || socket.readyState >= 2) throw new Error('DingTalk socket unavailable')
+      socket.once('close', finish)
+      if (socket.readyState === 1) return
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('DingTalk socket timed out')), timeoutMs)
+        socket.once('open', () => { clearTimeout(timer); resolve() })
+        socket.once('close', () => { clearTimeout(timer); reject(new Error('DingTalk socket closed before opening')) })
+      })
+      signal.throwIfAborted()
+    }
 
     async close(): Promise<void> {
       const socket = Reflect.get(this, 'socket') as SdkSocket | undefined
@@ -59,6 +76,7 @@ export const createDingTalkStream: StreamFactory = async (options, signal, timeo
     registerCallbackListener: (topic, callback) => { client.registerCallbackListener(topic, (event) => { void callback(event) }) },
     socketCallBackResponse: (id, result) => { client.socketCallBackResponse(id, result) },
     connect: () => client.connect(),
+    closed,
     disconnect: () => client.close(),
   }
 }

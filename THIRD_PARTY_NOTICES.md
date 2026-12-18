@@ -1,5 +1,14 @@
-# Third-party notices
+# 许可范围与第三方声明
 
-This candidate includes portions derived from DeepSeek Harness, including generated Remote contracts and Web SDK helpers. The upstream MIT notice is in LICENSE-DeepSeek-MIT. Upstream project: https://github.com/deepseek-ai/deepseek-harness.
+本说明适用于产品工作台桌面版源码和安装包。以下分别列明随包提供的许可材料。公开托管、能下载或收到文件本身均不能证明获准商用、再许可或再分发。本说明不追溯修改历史快照。
 
-The prebuilt Office runtime redistributes CPython and Python libraries. Source locations, versions and checksums are recorded in `office/runtime-lock.json`. Original runtime and wheel notices remain under the packaged `office/runtime/` platform and distribution metadata directories. This notice does not select the license for the workbench's own code.
+| 对象 | 定位与适用范围 |
+|---|---|
+| 工作台自有代码与文档 | 本快照没有附工作台自有部分的开源或商业分发许可。对外发布、复制分发、改编使用和商业授权范围须由相应权利人另行确认。本文件不新增授权。 |
+| 内置汇报模板、版式与示例素材 | 见 office/assets 中的模板与资源。未随包提供单独的模板对外授权。若要提取、改编、作为商品或随其他产品分发，须先核实模板来源和适用许可。用户另行上传的材料按其原始授权处理。 |
+| 品牌、名称、图标与标志 | 中国联通、联通数科标志及 ui/assets 下的工作台图标等分别按对应权利人的授权使用。本快照未授予对外使用品牌、宣传背书或商标许可。 |
+| DeepSeek Harness 上游部分 | 包括衍生的 Remote 接口及 Web SDK 辅助代码。[上游项目](https://github.com/deepseek-ai/deepseek-harness)的随包许可见 [LICENSE-DeepSeek-MIT](LICENSE-DeepSeek-MIT)。仅适用于对应上游部分。复制其全部或实质部分须保留该版权和许可声明。 |
+| Node.js 依赖与宿主组件 | 直接依赖和宿主版本见 package.json，源码中的 package-lock.json 记录锁定版本。各组件按自身许可处理。若对外分发，须逐项核对实际打包依赖、间接依赖与随附声明。本轮未完成全部第三方商用与再分发审查。 |
+| Office 运行资源 | CPython 及 Python 库的版本、下载信息和校验值见 office/runtime-lock.json。安装包中各平台的解释器许可和第三方声明位于 office/runtime 下的相应平台目录，库许可位于各自的 .dist-info 目录。精简源码快照可能不含运行资源，请以同版安装包核查原文。 |
+
+公开或商业交付前，应取得覆盖拟用对象、用途和分发方式的确认，并随实际发行内容保留所要求的版权与许可文件。仅凭 LICENSE-DeepSeek-MIT 不能认定整包采用 MIT 许可。

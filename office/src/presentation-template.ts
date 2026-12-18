@@ -35,11 +35,13 @@ export const BUILT_IN_PRESENTATION_TEMPLATE: {
   themeId: BUILT_IN_PRESENTATION_THEME_ID,
   defaultOutputName: '产品工作台-工作汇报.pptx',
   slideManifests: {
+    flow:{type:'flow',requiredSlots:['title','steps[2..5].actor','steps[].action','exception'],optionalSlots:['body'],limits:{titleMaxChars:28,bodyMaxChars:90,itemMaxItems:5,itemMaxChars:40}},
+    alternatives:{type:'alternatives',requiredSlots:['title','options[2].name','options[].formula','options[].result'],optionalSlots:['note'],limits:{titleMaxChars:28,itemMaxItems:2,itemMaxChars:28}},
     table: {
       type: 'table',
       requiredSlots: ['slot.title', 'slot.table'],
-      optionalSlots: ['slot.note'],
-      limits: { titleMaxChars: 28 },
+      optionalSlots: ['slot.note','body','layout'],
+      limits: { titleMaxChars: 28,bodyMaxChars:90 },
     },
     cover: {
       type: 'cover',
@@ -82,13 +84,14 @@ export const BUILT_IN_PRESENTATION_TEMPLATE: {
     'chart-with-insights': {
       type: 'chart-with-insights',
       requiredSlots: ['slot.title', 'slot.chart.main'],
-      optionalSlots: ['slot.body.1', 'slot.body.2', 'slot.body.3'],
+      optionalSlots: ['slot.body.1', 'slot.body.2', 'slot.body.3', 'slot.chart.context'],
       limits: {
         titleMaxChars: 28,
+        bodyMaxChars: 52,
         insightMaxItems: 3,
         insightMaxChars: 36,
-        chartMaxCategories: 6,
-        chartMaxSeries: 2,
+        chartMaxCategories: 12,
+        chartMaxSeries: 3,
       },
     },
     closing: {

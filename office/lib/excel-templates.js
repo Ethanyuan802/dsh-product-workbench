@@ -1,3 +1,5 @@
+import { briefFields } from './excel-brief.js';
+import { sourceInputs, studyTemplate } from './excel-comparison.js';
 export const EXCEL_TEMPLATE_MAX_ROWS = 500;
 export const LEGACY_OPERATOR_COMPETITOR_TEMPLATE_ID = 'pm-operator-competitor-matrix-v1';
 export const OPERATOR_COMPETITOR_TEMPLATE_ID = 'pm-operator-competitor-matrix-v2';
@@ -37,7 +39,8 @@ const legacyOperatorCompetitorTemplate = {
         },
         {
             key: 'checkedDate',
-            label: '核验日期',
+            label: '汇总日',
+            notFuture: true,
             required: true,
             valueType: 'date',
             numberFormat: 'yyyy-mm-dd'
@@ -80,34 +83,33 @@ const legacyOperatorCompetitorTemplate = {
         {
             key: 'competitorAStatus',
             label: '竞品 A 状态',
-            width: 22,
+            width: 16,
             required: true,
             allowedValues: operatorStatusValues
         },
         {
             key: 'evidenceA',
             label: '竞品 A 证据',
-            width: 38,
+            width: 44,
             valueType: 'text'
         },
         {
             key: 'competitorBStatus',
             label: '竞品 B 状态',
-            width: 22,
+            width: 16,
             required: true,
             allowedValues: operatorStatusValues
         },
         {
             key: 'evidenceB',
             label: '竞品 B 证据',
-            width: 38,
+            width: 44,
             valueType: 'text'
         },
         {
             key: 'conclusion',
-            label: '差异与后续核实',
-            width: 40,
-            required: true,
+            label: '已核实差异',
+            width: 44,
             valueType: 'text'
         },
         {
@@ -156,29 +158,49 @@ export const EXCEL_TEMPLATES = [
             {
                 key: 'region',
                 label: '区域',
-                width: 18
+                width: 20,
+                required: true,
+                valueType: 'text'
             },
             {
                 key: 'customerCount',
                 label: '客户数',
                 width: 12,
+                valueType: 'number',
+                minimum: 0,
+                integer: true,
                 numberFormat: '#,##0',
                 summary: 'sum'
             },
             {
                 key: 'amount',
-                label: '销售额',
-                width: 16,
-                numberFormat: '#,##0',
+                label: '销售额（人民币元）',
+                valueType: 'number',
+                width: 22,
+                numberFormat: '#,##0.00',
                 summary: 'sum'
             },
             {
                 key: 'conversionRate',
-                label: '转化率',
-                width: 12,
+                label: '区域转化率',
+                valueType: 'number',
+                minimum: 0,
+                maximum: 1,
+                width: 18,
                 numberFormat: '0.00%',
                 summary: 'average'
-            }
+            },
+            ...[
+                '成交数',
+                '有效线索数'
+            ].map((label, i)=>({
+                    key: i ? 'leadCount' : 'dealCount',
+                    label,
+                    width: 18,
+                    valueType: 'number',
+                    integer: true,
+                    minimum: 0
+                }))
         ]
     },
     {
@@ -186,6 +208,10 @@ export const EXCEL_TEMPLATES = [
         name: '项目排期',
         sheetName: '项目排期',
         tableKey: 'taskRows',
+        dateRange: {
+            startKey: 'startDate',
+            endKey: 'endDate'
+        },
         maxRows: EXCEL_TEMPLATE_MAX_ROWS,
         fields: [
             {
@@ -211,13 +237,15 @@ export const EXCEL_TEMPLATES = [
             {
                 key: 'startDate',
                 label: '开始日期',
-                width: 14,
+                valueType: 'date',
+                width: 16,
                 numberFormat: 'yyyy-mm-dd'
             },
             {
                 key: 'endDate',
                 label: '结束日期',
-                width: 14,
+                valueType: 'date',
+                width: 16,
                 numberFormat: 'yyyy-mm-dd'
             },
             {
@@ -258,7 +286,8 @@ export const EXCEL_TEMPLATES = [
             {
                 key: 'lastContactDate',
                 label: '最近联系',
-                width: 14,
+                valueType: 'date',
+                width: 16,
                 numberFormat: 'yyyy-mm-dd'
             },
             {
@@ -363,7 +392,7 @@ export const EXCEL_TEMPLATES = [
                 ],
                 summary: {
                     countValue: '通过',
-                    label: '通过数'
+                    label: '申报通过'
                 }
             },
             {
@@ -411,8 +440,8 @@ export const EXCEL_TEMPLATES = [
             },
             {
                 key: 'checkedDate',
-                label: '核实日期',
-                emptyLabel: '待确认',
+                label: '汇总日',
+                notFuture: true,
                 valueType: 'date',
                 numberFormat: 'yyyy-mm-dd'
             },
@@ -495,9 +524,8 @@ export const EXCEL_TEMPLATES = [
             },
             {
                 key: 'conclusion',
-                label: '差异与后续核实',
-                width: 40,
-                required: true,
+                label: '已核实差异',
+                width: 44,
                 valueType: 'text'
             },
             {
@@ -510,6 +538,7 @@ export const EXCEL_TEMPLATES = [
         ]
     },
     operatorCompetitorTemplate,
+    studyTemplate,
     {
         id: 'pm-release-plan-v1',
         name: '版本规划',
@@ -545,9 +574,9 @@ export const EXCEL_TEMPLATES = [
         ],
         columns: [
             {
-                key: 'version',
-                label: '版本',
-                width: 16,
+                key: 'requirementId',
+                label: '任务编号',
+                width: 17,
                 required: true,
                 valueType: 'text'
             },
@@ -559,10 +588,9 @@ export const EXCEL_TEMPLATES = [
                 valueType: 'text'
             },
             {
-                key: 'requirementId',
-                label: '关联需求',
+                key: 'version',
+                label: '版本号',
                 width: 18,
-                required: true,
                 valueType: 'text'
             },
             {
@@ -588,7 +616,6 @@ export const EXCEL_TEMPLATES = [
                 key: 'startDate',
                 label: '计划开始',
                 width: 16,
-                emptyLabel: '待确认',
                 valueType: 'date',
                 numberFormat: 'yyyy-mm-dd'
             },
@@ -596,7 +623,6 @@ export const EXCEL_TEMPLATES = [
                 key: 'endDate',
                 label: '计划结束',
                 width: 16,
-                emptyLabel: '待确认',
                 valueType: 'date',
                 numberFormat: 'yyyy-mm-dd'
             },
@@ -604,24 +630,23 @@ export const EXCEL_TEMPLATES = [
                 key: 'status',
                 label: '执行状态',
                 width: 18,
-                required: true,
                 allowedValues: [
                     '待开始',
                     '进行中',
                     '已完成',
                     '受阻',
-                    '已取消'
+                    '已取消',
+                    '不适用'
                 ],
                 summary: {
                     countValue: '已完成',
-                    label: '完成数'
+                    label: '申报完成'
                 }
             },
             {
                 key: 'estimatedDays',
                 label: '预计人日',
                 width: 16,
-                emptyLabel: '待确认',
                 valueType: 'number',
                 minimum: 0,
                 summary: 'sum-if-complete',
@@ -636,12 +661,89 @@ export const EXCEL_TEMPLATES = [
             {
                 key: 'evidence',
                 label: '完成证据',
-                width: 36,
+                width: 32,
+                valueType: 'text'
+            },
+            {
+                key: 'planningCategory',
+                label: '规划归类',
+                width: 16,
+                allowedValues: [
+                    '本版交付',
+                    '下版候选',
+                    '后续验证'
+                ]
+            },
+            {
+                key: 'approvalStatus',
+                label: '批准状态',
+                width: 15,
+                allowedValues: [
+                    '待审批',
+                    '已批准',
+                    '未批准'
+                ]
+            },
+            {
+                key: 'predecessorId',
+                label: '前置任务编号',
+                width: 17,
                 valueType: 'text'
             }
         ]
     }
 ];
+for (const template of [
+    ...EXCEL_TEMPLATES,
+    legacyOperatorCompetitorTemplate
+]){
+    if (template.tableKey === 'releaseRows' || template.tableKey === 'comparisonRows' && template !== studyTemplate) {
+        template.fields.push(...briefFields(template.tableKey === 'releaseRows'));
+    }
+    if (template.tableKey === 'comparisonRows' && template !== studyTemplate) {
+        template.sourceInputs = sourceInputs(template.id !== OPERATOR_COMPETITOR_TEMPLATE_ID);
+        if (!template.columns.some((c)=>c.key === 'followUp')) {
+            template.columns.push({
+                key: 'followUp',
+                label: '资料缺口与核实动作',
+                width: 40,
+                valueType: 'text'
+            });
+        }
+        for (const column of template.columns){
+            if (/Status$/.test(column.key)) {
+                column.required = false;
+                column.allowedValues = [
+                    ...new Set([
+                        ...column.allowedValues ?? [],
+                        '已核实'
+                    ])
+                ];
+            }
+        }
+    }
+    if ([
+        'releaseRows',
+        'requirementRows'
+    ].includes(template.tableKey)) {
+        template.columns.push({
+            key: 'verificationRecord',
+            label: '核验记录定位',
+            width: 24,
+            valueType: 'text'
+        });
+    }
+    if (template.tableKey === 'requirementRows') {
+        template.fields.push({
+            key: 'blankTemplate',
+            label: '空白模板',
+            allowedValues: [
+                'true',
+                'false'
+            ]
+        });
+    }
+}
 const EXCEL_TEMPLATE_BY_ID = new Map([
     ...EXCEL_TEMPLATES,
     legacyOperatorCompetitorTemplate

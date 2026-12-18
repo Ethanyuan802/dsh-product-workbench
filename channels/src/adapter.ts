@@ -3,13 +3,15 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { createDingTalkStream } from './stream.ts'
 import { normalizeMessage, record } from './normalize.ts'
-import type { ChannelAccount, ChannelAdmission, ChannelIO, ChannelLimits, InboundMessage } from './types.ts'
+import type { ChannelAccount, ChannelAdmission, ChannelIO, ChannelLimits, ChannelMessage, InboundMessage } from './types.ts'
 
 /** Maintained DingTalk SDK surface, injectable in tests. */
 export interface DingTalkStream {
   registerCallbackListener(topic: string, callback: (event: { data: string; headers: { messageId: string } }) => Promise<void>): void
   socketCallBackResponse(id: string, result: { status: string }): void
   connect(): Promise<unknown>
+  /** Resolves on an unexpected socket close as well as owner shutdown. */
+  closed?: Promise<void>
   disconnect(): void | Promise<void>
 }
 
@@ -35,6 +37,13 @@ function safeEndpoint(raw: string, host: string, path?: string): URL {
   return url
 }
 
+/** Memory only, scoped to one unchanged account. Never retain a failed reply token. */
+export class DeliveryHistory {
+  readonly failed = new Map<string, ChannelMessage>()
+  readonly admitted = new Set<string>()
+  cursor = ''
+}
+
 /** Account-owned receive deduplication and private, bounded reply receipts. */
 export class ChannelAdapter {
   private readonly receipts = new Map<string, { inbound: InboundMessage; receivedAt: number }>()
@@ -49,7 +58,8 @@ export class ChannelAdapter {
   private readonly limits: ChannelLimits
   private readonly io: ChannelIO
 
-  constructor(account: ChannelAccount, limits: ChannelLimits, io: ChannelIO) {
+  private retryDisconnect?: () => Promise<void>
+  constructor(account: ChannelAccount, limits: ChannelLimits, io: ChannelIO, readonly history = new DeliveryHistory()) {
     this.account = account
     this.limits = limits
     this.io = io
@@ -67,16 +77,27 @@ export class ChannelAdapter {
   async accept(payload: unknown): Promise<boolean> {
     if (!this.account.enabled || this.isClosed()) return false
     const inbound = normalizeMessage(this.account, payload, this.limits.maxMessageBytes)
-    if (!inbound || this.receipts.has(inbound.message.id)) return false
+    if (!inbound || this.history.failed.has(inbound.message.id)) return false
+    return this.admit(inbound)
+  }
+
+  private async admit(inbound: InboundMessage, retry = false): Promise<boolean> {
+    if (this.isClosed() || this.history.admitted.has(inbound.message.id) || this.receipts.has(inbound.message.id)) return false
     const existing = this.pending.get(inbound.message.id)
     if (existing) { await existing; return false }
-    const autoReply = this.account.autoReply === true && this.account.allowSending
+    const autoReply = !retry && this.account.autoReply === true && this.account.allowSending
       && this.replyJobs.size + this.pending.size < this.limits.dedupeEntries
     const admission = Promise.resolve().then(() => this.io.receive(inbound.message, autoReply))
     this.pending.set(inbound.message.id, admission)
     try {
       const result = await admission
-      if (this.isClosed()) return true
+      this.history.failed.delete(inbound.message.id)
+      this.history.admitted.add(inbound.message.id)
+      if (this.history.admitted.size > this.limits.dedupeEntries) {
+        const oldest = this.history.admitted.values().next()
+        if (!oldest.done) this.history.admitted.delete(oldest.value)
+      }
+      if (this.isClosed() || retry) return true
       this.receipts.set(inbound.message.id, { inbound, receivedAt: this.io.now() })
       while (this.receipts.size > this.limits.dedupeEntries) {
         const evictable = [...this.receipts.keys()].find(id => !this.replyJobs.has(id))
@@ -86,6 +107,20 @@ export class ChannelAdapter {
       if (autoReply && result?.answer) this.queueReply(inbound.message.id, result.answer)
       return true
     } finally { this.pending.delete(inbound.message.id) }
+  }
+
+  /** A manual retry only creates a local session, never a delayed automatic reply. */
+  async retryDelivery(id: string): Promise<void> {
+    const message = this.history.failed.get(id)
+    if (this.isClosed() || !message) throw new Error('delivery is no longer available')
+    await this.admit({ message, reply: {} }, true)
+  }
+
+  /** A failed SDK shutdown must be retried before another listener can start. */
+  async finishShutdown(): Promise<void> {
+    if (!this.retryDisconnect) return
+    await this.retryDisconnect()
+    this.retryDisconnect = undefined
   }
 
   /** Release every reply capability; no further admission or sending is allowed. */
@@ -144,10 +179,10 @@ export class ChannelAdapter {
   async pollWeixin(signal: AbortSignal): Promise<void> {
     if (!this.account.enabled) return
     if (this.account.kind !== 'weixin') throw new Error('account is not Weixin')
-    let cursor = '' // Fresh connection only: never reuse CUC history/cursor files.
+    let connected = false
     while (this.polling(signal)) {
       let response: Record<string, unknown>
-      try { response = await this.weixin('ilink/bot/getupdates', { get_updates_buf: cursor }, signal) }
+      try { response = await this.weixin('ilink/bot/getupdates', { get_updates_buf: this.history.cursor }, signal) }
       catch (error) {
         if (!signal.aborted && error instanceof Error && error.name === 'TimeoutError') {
           await delay(this.limits.pollIntervalMs, undefined, { signal })
@@ -157,17 +192,29 @@ export class ChannelAdapter {
       }
       signal.throwIfAborted()
       if (!Array.isArray(response.msgs) && response.msgs !== undefined) throw new Error('invalid Weixin messages response')
-      try {
-        for (const item of (response.msgs as unknown[] | undefined) ?? []) { signal.throwIfAborted(); await this.accept(item) }
-      } catch (error) {
+      if (!connected) { this.io.connected?.(); connected = true }
+      const retry = new Map<string, InboundMessage>()
+      let full = false
+      for (const item of (response.msgs as unknown[] | undefined) ?? []) {
         signal.throwIfAborted()
-        if (this.isClosed()) throw error
-        // Preserve the previous cursor on failed Session admission. Successfully admitted
-        // items deduplicate when the provider redelivers this batch.
-        await delay(this.limits.pollIntervalMs, undefined, { signal })
-        continue
+        const inbound = normalizeMessage(this.account, item, this.limits.maxMessageBytes)
+        if (!inbound || this.history.failed.has(inbound.message.id) || retry.has(inbound.message.id)) continue
+        try { await this.admit(inbound) } catch {
+          signal.throwIfAborted()
+          // Try the remaining messages first. Keep the previous cursor if
+          // capacity is exhausted so no failed delivery is silently discarded.
+          if (this.history.failed.size + retry.size < this.limits.dedupeEntries) retry.set(inbound.message.id, inbound)
+          else full = true
+        }
       }
-      if (typeof response.get_updates_buf === 'string') cursor = response.get_updates_buf
+      for (const [id, inbound] of retry) {
+        signal.throwIfAborted()
+        try { await this.admit(inbound) } catch {
+          signal.throwIfAborted()
+          this.history.failed.set(id, inbound.message)
+        }
+      }
+      if (!full && typeof response.get_updates_buf === 'string') this.history.cursor = response.get_updates_buf
       await delay(this.limits.pollIntervalMs, undefined, { signal })
     }
   }
@@ -189,8 +236,14 @@ export class ChannelAdapter {
     const active = new Set<Promise<void>>()
     let finishAbort!: () => void
     const aborted = new Promise<void>((resolve) => { finishAbort = resolve })
-    let stopping = Promise.resolve()
-    const stop = () => { this.close(); stopping = Promise.resolve(client.disconnect()); finishAbort(); void stopping.catch(() => {}) }
+    let stopping: Promise<void> | undefined
+    const disconnect = async () => { await client.disconnect() }
+    const stop = () => {
+      this.close()
+      finishAbort()
+      stopping ??= disconnect()
+      void stopping.catch(() => { this.retryDisconnect = disconnect })
+    }
     signal.addEventListener('abort', stop, { once: true })
     try {
       signal.throwIfAborted()
@@ -208,12 +261,15 @@ export class ChannelAdapter {
         return task
       })
       await client.connect()
-      if (!signal.aborted) await aborted
+      if (!signal.aborted) {
+        this.io.connected?.()
+        await (client.closed ? Promise.race([aborted, client.closed]) : aborted)
+        if (!signal.aborted) throw new Error('DingTalk stream closed')
+      }
     } finally {
       signal.removeEventListener('abort', stop)
       stop()
-      await stopping
-      await Promise.allSettled([...active])
+      try { await stopping } finally { await Promise.allSettled([...active]) }
     }
   }
 

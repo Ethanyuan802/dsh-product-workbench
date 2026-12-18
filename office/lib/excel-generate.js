@@ -1,20 +1,16 @@
+import { writeBrief } from './excel-brief.js';
+import { priceLine, priceHeader } from './quote-edit.js';
 import path from 'node:path';
 import XlsxPopulate from 'xlsx-populate';
-import { EXCEL_TEMPLATES, LEGACY_OPERATOR_COMPETITOR_TEMPLATE_ID, OPERATOR_COMPETITOR_TEMPLATE_ID, getExcelTemplate } from './excel-templates.js';
+import { EXCEL_TEMPLATES, getExcelTemplate } from './excel-templates.js';
 const HEADER_ROW = 4;
 const DATA_START_ROW = 5;
 const XLSX_EXT = '.xlsx';
 const NULL_CHARACTER = String.fromCharCode(0);
-const OPERATOR_EVIDENCE_FIELDS = [
-    [
-        'competitorAStatus',
-        'evidenceA'
-    ],
-    [
-        'competitorBStatus',
-        'evidenceB'
-    ]
-];
+import { checkComparisons, STUDY_ID, writeSources, parties, wrappedTextHeight } from './excel-comparison.js';
+import { finish, letters, listRule, validation, formula } from './excel-export.js';
+import { checkRelease, releaseWarnings, checkSales, reviewColumns, salesColumns, salesWarnings, scheduleValidation, writeReview, writeSales } from './excel-release.js';
+import { studySheets, writeIntro } from './excel-study.js';
 function isRecord(value) {
     return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
@@ -35,20 +31,23 @@ function optionalString(value, label) {
     return trimmed || undefined;
 }
 function assertCellValue(value, label) {
-    if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    if (value === null || typeof value === 'string' || typeof value === 'number' && Number.isFinite(value) || typeof value === 'boolean') {
         return value;
     }
     throw new Error(`${label} must be a string, number, boolean, or null`);
 }
-function normalizeTemplateValue(value, rules, label) {
-    if (value === undefined || value === null || value === '') {
+export function normalizeTemplateValue(value, rules, label) {
+    if (value === undefined || value === null || typeof value === 'string' && !value.trim()) {
         if (rules.required) {
             throw new Error(`${label} required`);
         }
-        return value ?? null;
+        return null;
     }
     if (rules.valueType === 'text' && (typeof value !== 'string' || !value.trim())) {
         throw new Error(`${label} must be non-empty text`);
+    }
+    if (typeof value === 'string' && rules.maxLength !== undefined) {
+        if (Array.from(value).length > rules.maxLength || value.split(/\r\n|\n|\r/u).length > 6) throw new Error(label + ' 请概括为不超过 ' + rules.maxLength + ' 字、6 行的业务说明，细节保留在明细表。');
     }
     if (rules.allowedValues && !rules.allowedValues.includes(String(value))) {
         throw new Error(`${label} must be one of: ${rules.allowedValues.join(', ')}`);
@@ -57,21 +56,24 @@ function normalizeTemplateValue(value, rules, label) {
         if (typeof value !== 'number' || !Number.isFinite(value)) {
             throw new Error(`${label} must be a finite number`);
         }
+        if (rules.integer && !Number.isSafeInteger(value)) throw new Error(`${label} 必须为整数。`);
+        if (rules.maximum !== undefined && value > rules.maximum) throw new Error(`${label} 不能超过 ${rules.maximum}。`);
         if (rules.minimum !== undefined && value < rules.minimum) {
             throw new Error(`${label} must be at least ${rules.minimum}`);
         }
     }
     if (rules.valueType === 'date') {
         if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-            throw new Error(`${label} must be a valid yyyy-mm-dd date`);
+            throw new Error(`${label} 请填写有效的日历日期，格式为 yyyy-mm-dd。`);
         }
         const year = Number(value.slice(0, 4));
         const month = Number(value.slice(5, 7));
         const day = Number(value.slice(8, 10));
         const date = new Date(year, month - 1, day);
         if (year < 1900 || date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-            throw new Error(`${label} must be a valid yyyy-mm-dd date`);
+            throw new Error(`${label} 请填写有效的日历日期，格式为 yyyy-mm-dd。`);
         }
+        if (rules.notFuture && date.getTime() > Date.now()) throw new Error(`${label} 核验日期不能晚于今天，请另填计划核验日期。`);
         return XlsxPopulate.dateToNumber(date);
     }
     return value;
@@ -83,12 +85,13 @@ function normalizeFields(rawFields) {
     if (!isRecord(rawFields)) {
         throw new Error('fields must be an object');
     }
-    const fields = {};
+    const fields = Object.create(null);
     for (const [key, value] of Object.entries(rawFields)){
         const field = key.trim();
         if (!field) {
             throw new Error('fields contains an empty key');
         }
+        if (Object.hasOwn(fields, field)) throw new Error(`fields.${field} 重复。`);
         fields[field] = assertCellValue(value, `fields.${field}`);
     }
     return fields;
@@ -106,9 +109,9 @@ function normalizeRows(rawTables, template) {
         if (!isRecord(row)) {
             throw new Error(`${template.tableKey}[${rowIndex}] must be an object`);
         }
-        const normalized = {};
+        const normalized = Object.create(null);
         for (const column of template.columns){
-            if (!Object.hasOwn(row, column.key)) {
+            if (column.required && !Object.hasOwn(row, column.key)) {
                 throw new Error(`missing required column ${template.tableKey}[${rowIndex}].${column.key}`);
             }
         }
@@ -117,6 +120,7 @@ function normalizeRows(rawTables, template) {
             if (!column) {
                 throw new Error(`${template.tableKey}[${rowIndex}] contains an empty column`);
             }
+            if (Object.hasOwn(normalized, column)) throw new Error(`${template.tableKey}[${rowIndex}].${column} 重复。`);
             normalized[column] = assertCellValue(value, `${template.tableKey}[${rowIndex}].${column}`);
         }
         for (const column of template.columns){
@@ -161,55 +165,104 @@ function normalizeGenerateWorkbookParams(rawParams) {
     const title = optionalString(rawParams.title, 'title') ?? template.name;
     const period = optionalString(rawParams.period, 'period') ?? '';
     const fields = normalizeFields(rawParams.fields);
-    for (const field of template.fields){
-        fields[field.key] = normalizeTemplateValue(fields[field.key], field, `fields.${field.key}`);
-    }
-    const rows = normalizeRows(rawParams.tables, template);
-    if (template.id === 'pm-competitor-matrix-v1' && !fields.competitorB) {
-        for (const [index, row] of rows.entries()){
-            if (row.competitorBStatus || row.evidenceB) {
-                throw new Error(`fields.competitorB required when comparisonRows[${index}] contains competitor B status or evidence`);
+    const unknown = Object.keys(fields).filter((k)=>!template.fields.some((f)=>f.key === k)).map((k)=>'fields.' + k);
+    const tables = rawParams.tables;
+    if (!isRecord(tables)) throw new Error('tables 必须为工作表对象。');
+    const primary = {
+        ...template,
+        columns: [
+            ...template.columns,
+            ...template.sourceInputs ?? []
+        ]
+    };
+    const defs = [
+        primary,
+        ...template.additionalTables ?? []
+    ];
+    for (const [table, values] of Object.entries(tables)){
+        const def = defs.find((t)=>t.tableKey === table);
+        if (!def) {
+            unknown.push('tables.' + table);
+            continue;
+        }
+        const keys = new Set(def.columns.map((c)=>c.key));
+        if (Array.isArray(values)) values.forEach((row, i)=>{
+            if (isRecord(row)) {
+                for (const k of Object.keys(row))if (!keys.has(k)) unknown.push(`${table}[${i}].${k}（第 ${i + 1} 条）`);
             }
-        }
+        });
     }
-    const operatorEvidenceFields = template.id === OPERATOR_COMPETITOR_TEMPLATE_ID ? OPERATOR_EVIDENCE_FIELDS : template.id === LEGACY_OPERATOR_COMPETITOR_TEMPLATE_ID ? [
-        [
-            'ownStatus',
-            'ownEvidence'
-        ],
-        ...OPERATOR_EVIDENCE_FIELDS
-    ] : undefined;
-    if (operatorEvidenceFields) {
-        if (rows.length === 0) {
-            throw new Error(`table ${template.tableKey} requires at least one comparison row`);
-        }
-        for (const [index, row] of rows.entries()){
-            for (const [status, evidence] of operatorEvidenceFields){
-                if (row[status] !== '待核实' && !row[evidence]) {
-                    throw new Error(`${template.tableKey}[${index}].${evidence} required when ${status} is ${row[status]}; use 待核实 when evidence is unavailable`);
+    if (unknown.length) throw new Error('模板未定义以下内容，请映射字段或明确移除后重试。' + unknown.join('、'));
+    const blank = template.tableKey === 'requirementRows' && String(fields.blankTemplate) === 'true';
+    for (const field of template.fields){
+        fields[field.key] = normalizeTemplateValue(fields[field.key], blank ? {
+            ...field,
+            required: false
+        } : field, `fields.${field.key}`);
+    }
+    const rows = normalizeRows(tables, primary);
+    if (!rows.length && !blank) throw new Error(`表 ${template.tableKey} 没有明细，请检查来源。仅空白需求模板可指定 fields.blankTemplate=true。`);
+    if (rows.length && blank) throw new Error('空白模板不能同时含有明细。');
+    const extra = {};
+    for (const def of template.additionalTables ?? []){
+        extra[def.tableKey] = !Object.hasOwn(tables, def.tableKey) && def.minRows === 0 ? [] : normalizeRows(tables, def);
+        if (extra[def.tableKey].length < def.minRows) throw new Error(`${def.tableKey} 最少需要 ${def.minRows} 行。`);
+    }
+    let columns = [
+        ...template.columns
+    ];
+    let outputFields = [
+        ...template.fields
+    ].filter((f)=>f.key !== 'blankTemplate');
+    if (template.tableKey === 'comparisonRows') {
+        if (!fields.competitorB) {
+            for (const [i, row] of rows.entries()){
+                if (row.competitorBStatus || row.evidenceB || template.sourceInputs?.some((c)=>c.key.endsWith('B') && row[c.key] != null)) {
+                    throw new Error(`fields.competitorB required for comparisonRows[${i}]`);
                 }
             }
+            columns = columns.filter((c)=>![
+                    'competitorBStatus',
+                    'evidenceB'
+                ].includes(c.key));
+            outputFields = outputFields.filter((f)=>f.key !== 'competitorB');
         }
+        checkComparisons(template, fields, rows, extra);
+        for (const party of parties.filter((p)=>fields[p.name])){
+            const hasPrices = rows.some((row)=>row['value' + party.suffix] != null);
+            if (hasPrices) {
+                columns = columns.map((c)=>c.key === party.status ? {
+                        ...c,
+                        label: c.label + '或原值',
+                        allowedValues: undefined
+                    } : c);
+                for (const row of rows)if (!row[party.status]) row[party.status] = row['value' + party.suffix];
+            }
+        }
+    }
+    if (template.tableKey === 'releaseRows') {
+        checkRelease(rows);
+        columns.push(...reviewColumns);
+    }
+    if (template.tableKey === 'requirementRows') columns.push(reviewColumns[0]);
+    if (template.tableKey === 'salesRows') {
+        checkSales(rows);
+        columns.push(...salesColumns);
     }
     const outputName = normalizeOutputName(template, title, rawParams.outputName);
     return {
-        template,
+        template: {
+            ...template,
+            fields: outputFields,
+            columns
+        },
         title,
         period,
         fields,
         rows,
-        outputName
+        outputName,
+        extra
     };
-}
-function columnNumberToName(columnNumber) {
-    let value = columnNumber;
-    let name = '';
-    while(value > 0){
-        const remainder = (value - 1) % 26;
-        name = String.fromCharCode(65 + remainder) + name;
-        value = Math.floor((value - 1) / 26);
-    }
-    return name;
 }
 function setCellValue(cell, value) {
     cell.value(value === null ? undefined : value);
@@ -235,7 +288,7 @@ function styleTableCell(cell, column) {
     }
 }
 function configureSheet(sheet, columns) {
-    sheet.freezePanes('A5');
+    sheet.freezePanes(columns[0].key === 'requirementId' ? 'B5' : 'A5');
     sheet.pageMarginsPreset('normal');
     sheet.printOptions('headings', false);
     columns.forEach((column, index)=>{
@@ -243,7 +296,7 @@ function configureSheet(sheet, columns) {
     });
 }
 function writeTitle(sheet, title, columnCount, accentColor) {
-    const lastColumn = columnNumberToName(columnCount);
+    const lastColumn = letters(columnCount);
     sheet.range(`A1:${lastColumn}1`).merged(true);
     const titleCell = sheet.cell('A1');
     titleCell.value(title);
@@ -259,7 +312,7 @@ function writeTitle(sheet, title, columnCount, accentColor) {
     sheet.row(1).height(30);
 }
 function writeMetaRows(sheet, spec) {
-    sheet.cell('A2').value('期间');
+    sheet.cell('A2').value(spec.period ? '期间' : '');
     sheet.cell('B2').value(spec.period);
     styleCell(sheet.cell('A2'), {
         bold: true,
@@ -269,11 +322,15 @@ function writeMetaRows(sheet, spec) {
         fontFamily: 'Microsoft YaHei'
     });
     const fieldPairsOnRow = Math.floor(spec.template.columns.length / 2);
-    spec.template.fields.forEach((field, index)=>{
-        const overflow = spec.template.id === OPERATOR_COMPETITOR_TEMPLATE_ID && index >= fieldPairsOnRow;
+    spec.template.fields.filter((f)=>!f.placement).forEach((field, index)=>{
+        const overflow = index >= fieldPairsOnRow;
         const row = overflow ? 2 : 3;
         const labelColumn = overflow ? 3 + (index - fieldPairsOnRow) * 2 : 1 + index * 2;
         const valueColumn = labelColumn + 1;
+        if (field.key === 'dataNote' && valueColumn < spec.template.columns.length) {
+            const end = letters(spec.template.columns.length);
+            sheet.range(letters(valueColumn) + row + ':' + end + row).merged(true);
+        }
         sheet.cell(row, labelColumn).value(field.label);
         setCellValue(sheet.cell(row, valueColumn), spec.fields[field.key] === null || spec.fields[field.key] === '' ? field.emptyLabel ?? '' : spec.fields[field.key] ?? '');
         styleCell(sheet.cell(row, labelColumn), {
@@ -289,7 +346,9 @@ function writeMetaRows(sheet, spec) {
             sheet.cell(row, valueColumn).style('numberFormat', field.numberFormat);
         }
         if (spec.template.rowHeight) {
-            sheet.row(row).height(48);
+            const width = field.key === 'dataNote' ? spec.template.columns.slice(valueColumn - 1).reduce((sum, c)=>sum + c.width, 0) : spec.template.columns[valueColumn - 1]?.width ?? 20;
+            const height = wrappedTextHeight(spec.fields[field.key], width);
+            sheet.row(row).height(Math.max(48, sheet.row(row).height() ?? 0, height));
             sheet.cell(row, labelColumn).style({
                 wrapText: true,
                 verticalAlignment: 'center'
@@ -311,136 +370,174 @@ function writeHeaders(sheet, columns, accentColor) {
             wrapText: true
         });
     });
-    sheet.row(HEADER_ROW).height(24);
+    sheet.row(HEADER_ROW).height(34);
 }
 function writeRows(sheet, spec) {
     spec.rows.forEach((row, rowIndex)=>{
         const targetRow = DATA_START_ROW + rowIndex;
-        const estimatedHeight = spec.template.rowHeight ? Math.max(spec.template.rowHeight, ...spec.template.columns.map((column)=>{
-            const text = String(row[column.key] ?? '');
-            const lines = text.split(/\r?\n/).reduce((sum, line)=>{
-                const width = Array.from(line).reduce((total, char)=>total + (char.charCodeAt(0) > 255 ? 2 : 1), 0);
-                return sum + Math.max(1, Math.ceil(width / Math.max(1, column.width - 2)));
-            }, 0);
-            return lines * 16 + 8;
-        })) : 22;
-        sheet.row(targetRow).height(Math.min(409, estimatedHeight));
+        const estimatedHeight = Math.max(spec.template.rowHeight ?? 24, ...spec.template.columns.map((column)=>wrappedTextHeight(row[column.key], column.width)));
+        sheet.row(targetRow).height(estimatedHeight);
         spec.template.columns.forEach((column, columnIndex)=>{
             const cell = sheet.cell(targetRow, columnIndex + 1);
             setCellValue(cell, (row[column.key] === null || row[column.key] === '') && column.emptyLabel !== undefined ? column.emptyLabel : row[column.key] ?? null);
             styleTableCell(cell, column);
             if (column.allowedValues) {
-                cell.dataValidation({
-                    type: 'list',
-                    operator: 'between',
-                    formula1: `"${column.allowedValues.join(',')}"`,
-                    allowBlank: !column.required,
-                    showErrorMessage: true,
-                    errorTitle: '请选择列表中的值',
-                    error: column.allowedValues.join('、')
-                });
+                const choices = spec.template.tableKey === 'comparisonRows' && /Status$/u.test(column.key) ? column.allowedValues.filter((choice)=>choice !== '已核实') : column.allowedValues;
+                cell.dataValidation(listRule(choices, !column.required));
+            }
+            if (column.valueType === 'number' && (column.integer || column.maximum !== undefined || column.minimum !== undefined)) {
+                const addr = letters(columnIndex + 1) + targetRow;
+                const rules = [
+                    `ISNUMBER(${addr})`
+                ];
+                if (column.integer) rules.push(`INT(${addr})=${addr}`);
+                if (column.minimum !== undefined) rules.push(`${addr}>=${column.minimum}`);
+                if (column.maximum !== undefined) rules.push(`${addr}<=${column.maximum}`);
+                cell.dataValidation(validation('请按列要求填写有效数值。', {
+                    formula1: `OR(${addr}="",AND(${rules.join(',')}))`
+                }));
             }
         });
+        if (spec.template.tableKey === 'releaseRows') scheduleValidation(sheet, targetRow, 'F', 'G', 'I');
+        if (spec.template.tableKey === 'taskRows') scheduleValidation(sheet, targetRow, 'C', 'D');
+        if (spec.template.tableKey === 'customerRows') sheet.cell('D' + targetRow).dataValidation(contactDateRule(targetRow));
     });
 }
-function writeSummary(sheet, spec) {
-    const summaryRow = DATA_START_ROW + spec.rows.length;
-    const dataEndRow = summaryRow - 1;
-    sheet.row(summaryRow).height(24);
-    const labelCell = sheet.cell(summaryRow, 1);
-    labelCell.value(`共 ${spec.rows.length} 条`);
-    labelCell.style({
-        bold: true,
-        fontFamily: 'Microsoft YaHei',
-        fill: spec.template.summaryColor ?? 'D9EAF7',
-        verticalAlignment: 'center'
+export function contactDateRule(r) {
+    return validation('请输入有效的日历日期。', {
+        formula1: `OR(D${r}="",AND(ISNUMBER(D${r}),INT(D${r})=D${r},D${r}>=1,D${r}<=2958465,D${r}<>60))`
     });
-    spec.template.columns.forEach((column, columnIndex)=>{
-        const cell = sheet.cell(summaryRow, columnIndex + 1);
+}
+export function writeCount(sheet, total, missing, task) {
+    const range = `A5:A${total - 1}`;
+    const count = `"全表 "&COUNTA(${range})&" 条"`;
+    const note = task ? `&IF(COUNTBLANK(${range})>0,"（另有 "&COUNTBLANK(${range})&" 条缺任务名）","")` : '';
+    formula(sheet, 'A' + total, count + note, `全表 ${total - 5 - missing} 条` + (task && missing ? `（另有 ${missing} 条缺任务名）` : ''));
+    if (task) sheet.row(total).height(50);
+}
+function writeSummary(sheet, spec) {
+    const { template, rows } = spec;
+    const total = 5 + rows.length;
+    if (!rows.length) {
+        sheet.cell('A2').value('空白模板');
+        sheet.row(5).height(54);
+        template.columns.forEach((column, i)=>{
+            const cell = sheet.cell(5, i + 1);
+            styleTableCell(cell, column);
+            if (column.allowedValues) cell.dataValidation(listRule(column.allowedValues, !column.required));
+        });
+        return;
+    }
+    if (template.tableKey === 'releaseRows' || template.tableKey === 'requirementRows') {
+        return writeReview(sheet, rows, template.tableKey === 'releaseRows', template.columns);
+    }
+    sheet.row(total).height(34);
+    template.columns.forEach((column, i)=>{
+        const cell = sheet.cell(total, i + 1);
         styleTableCell(cell, column);
         cell.style({
             bold: true,
-            fill: spec.template.summaryColor ?? 'D9EAF7'
+            fill: 'DFEAF6'
         });
-        if (!column.summary) {
-            return;
-        }
-        if (spec.rows.length === 0) {
-            cell.value(typeof column.summary === 'object' ? `${column.summary.label}：0` : 0);
-            return;
-        }
-        const columnName = columnNumberToName(columnIndex + 1);
-        const range = `${columnName}${DATA_START_ROW}:${columnName}${dataEndRow}`;
-        if (typeof column.summary === 'object') {
-            const quote = (value)=>value.replaceAll('"', '""');
-            cell.formula(`"${quote(column.summary.label)}："&COUNTIFS(${range},"${quote(column.summary.countValue)}")`);
-        } else if (column.summary === 'sum-if-complete') {
-            cell.formula(`IF(COUNT(${range})=ROWS(${range}),SUM(${range}),"待补估算")`);
-        } else {
-            cell.formula(column.summary === 'sum' ? `SUM(${range})` : `IF(COUNT(${range})=0,"",AVERAGE(${range}))`);
+        if (!i) writeCount(sheet, total, rows.filter((r)=>r[column.key] == null).length, template.tableKey === 'taskRows');
+        if (column.summary === 'sum') {
+            const col = letters(i + 1);
+            const range = `${col}5:${col}${total - 1}`;
+            const sum = rows.every((r)=>typeof r[column.key] === 'number') ? rows.reduce((t, r)=>t + Number(r[column.key]), 0) : '待补数据';
+            formula(sheet, col + total, `IF(COUNT(${range})=ROWS(${range}),SUM(${range}),"待补数据")`, sum);
         }
     });
+    if (template.tableKey === 'salesRows') writeSales(sheet, rows);
 }
-function renderWorkbook(spec) {
-    return XlsxPopulate.fromBlankAsync().then((workbook)=>{
-        const sheet = workbook.sheet(0);
-        if (!sheet) {
-            throw new Error('blank workbook missing first sheet');
-        }
-        sheet.name(spec.template.sheetName);
-        configureSheet(sheet, spec.template.columns);
-        writeTitle(sheet, spec.title, spec.template.columns.length, spec.template.accentColor);
-        writeMetaRows(sheet, spec);
-        writeHeaders(sheet, spec.template.columns, spec.template.accentColor);
-        writeRows(sheet, spec);
-        writeSummary(sheet, spec);
-        if (spec.template.rowHeight) {
-            sheet.range(`A${HEADER_ROW}:${columnNumberToName(spec.template.columns.length)}${HEADER_ROW + spec.rows.length}`).autoFilter();
-        }
-        return workbook;
+async function renderWorkbook(spec) {
+    const workbook = await XlsxPopulate.fromBlankAsync();
+    let sheet = workbook.sheet(0);
+    if (!sheet) throw new Error('空白工作簿缺少初始工作表。');
+    const study = spec.template.id === STUDY_ID;
+    const overview = spec.template.fields.some((f)=>f.placement === 'overview' && spec.fields[f.key]);
+    if (overview) {
+        writeBrief(sheet, spec.title, spec.template.tableKey === 'releaseRows', spec.fields);
+        sheet = workbook.addSheet(spec.template.sheetName);
+    } else if (study) {
+        writeIntro(sheet.name('说明'), spec.title, spec.fields, spec.period);
+        sheet = workbook.addSheet('对比矩阵');
+    } else sheet.name(spec.template.sheetName);
+    configureSheet(sheet, spec.template.columns);
+    writeTitle(sheet, spec.title, spec.template.columns.length, spec.template.accentColor);
+    writeMetaRows(sheet, spec);
+    writeHeaders(sheet, spec.template.columns, spec.template.accentColor);
+    writeRows(sheet, spec);
+    if (!study && spec.template.tableKey === 'comparisonRows' && spec.rows.some((r)=>priceLine(spec.fields, r))) {
+        const col = spec.template.columns.length + 1;
+        sheet.column(col).width(40);
+        sheet.cell(4, col).value(priceHeader).style({
+            fill: '315A83',
+            fontColor: 'FFFFFF',
+            bold: true,
+            wrapText: true
+        });
+        spec.rows.forEach((row, i)=>{
+            sheet.cell(i + 5, col).value(priceLine(spec.fields, row)).style({
+                wrapText: true,
+                verticalAlignment: 'center',
+                fill: i % 2 ? 'F4F8FC' : 'FFFFFF'
+            });
+        });
+    }
+    const table = writeSummary(sheet, spec);
+    if (!table && spec.rows.length) sheet.range(`A4:${letters(spec.template.columns.length)}${4 + spec.rows.length}`).autoFilter();
+    if (study) {
+        const chart = studySheets(workbook, spec.extra);
+        return finish(workbook, {
+            chart,
+            headerRows: [
+                0,
+                4,
+                0,
+                5,
+                4
+            ],
+            fit: [
+                true,
+                spec.rows.length <= 22,
+                true,
+                spec.extra.questionRows.length <= 14,
+                spec.extra.summaryRows.length <= 16
+            ]
+        });
+    }
+    if (spec.template.sourceInputs?.some((c)=>spec.rows.some((row)=>row[c.key] != null))) writeSources(workbook.addSheet('资料与计价'), spec.fields, spec.rows);
+    return finish(workbook, overview ? {
+        table,
+        overview: true,
+        tableSheet: 1,
+        headerRows: [
+            0,
+            4,
+            1
+        ],
+        fit: [
+            true
+        ]
+    } : {
+        table
     });
 }
 export function listExcelTemplates() {
-    return EXCEL_TEMPLATES.map((template)=>({
-            ...template,
-            ...template.dateRange ? {
-                dateRange: {
-                    ...template.dateRange
-                }
-            } : {},
-            fields: template.fields.map((field)=>({
-                    ...field,
-                    ...field.allowedValues ? {
-                        allowedValues: [
-                            ...field.allowedValues
-                        ]
-                    } : {}
-                })),
-            columns: template.columns.map((column)=>({
-                    ...column,
-                    ...column.allowedValues ? {
-                        allowedValues: [
-                            ...column.allowedValues
-                        ]
-                    } : {},
-                    ...typeof column.summary === 'object' ? {
-                        summary: {
-                            ...column.summary
-                        }
-                    } : {}
-                }))
-        }));
+    return structuredClone(EXCEL_TEMPLATES);
 }
 export async function renderExcelWorkbookFromTemplate(rawParams) {
     const spec = normalizeGenerateWorkbookParams(rawParams);
-    const workbook = await renderWorkbook(spec);
+    const buffer = await renderWorkbook(spec);
     return {
-        buffer: Buffer.from(await workbook.outputAsync()),
+        buffer,
         outputName: spec.outputName,
         templateId: spec.template.id,
         templateName: spec.template.name,
         summary: [
-            `excel.generateWorkbook: rendered ${spec.template.id} with ${spec.rows.length} row(s) in ${spec.template.tableKey}`
+            spec.rows.length === 0 ? '已生成空白模板，未提取需求。' : spec.template.id === STUDY_ID ? 'office_generate_workbook ' + STUDY_ID + ' 已生成说明、对比矩阵、使用方式、待确认清单及结论摘要。' : `excel.generateWorkbook: rendered ${spec.template.id} with ${spec.rows.length} row(s) in ${spec.template.tableKey}`,
+            ...spec.template.tableKey === 'salesRows' ? salesWarnings(spec.rows) : [],
+            ...spec.template.tableKey === 'releaseRows' ? releaseWarnings(spec.rows) : []
         ]
     };
 }

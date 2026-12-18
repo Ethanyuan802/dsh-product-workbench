@@ -99,3 +99,33 @@
 .source li::marker {
   color: var(--dsw-alias-label-secondary);
 }
+
+.body, .list, .item, .search, .row, .controls, .compare > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+}
+
+.jobs {
+  display: grid;
+  max-height: 28dvh;
+  overflow: auto;
+  padding: 0;
+  margin: 8px 0 0;
+  gap: 8px;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.row input[type="number"] {
+  width: 7em;
+}

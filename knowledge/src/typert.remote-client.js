@@ -17,6 +17,8 @@ let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplac
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_1$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_1$schema$value ??= z.string())
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_2$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_2$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_2$schema$value ??= z.number())
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3$schema$value ??= z.union([z.undefined(), z.string()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_result$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_result$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_result$schema$value ??= z.object({
   'uploadId': z.string(),
@@ -58,8 +60,13 @@ let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_param
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_1$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_1$schema$value ??= z.union([z.undefined(), z.number()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_2$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_2$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_2$schema$value ??= z.union([z.undefined(), z.number()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3$schema$value ??= z.union([z.undefined(), z.number()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_result$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_result$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_result$schema$value ??= z.object({
+  'startOffset': z.number(),
+  'nextOffset': z.number(),
+  'sourceVersion': z.string(),
   'lines': z.array(z.string()),
   'lineCount': z.number(),
   'nextLine': z.union([z.literal(null), z.number()]),
@@ -116,6 +123,7 @@ const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_list_result$sch
   'name': z.string(),
 })),
   'documents': z.array(z.object({
+  'replacementVersion': z.string(),
   'documentId': z.string(),
   'fileName': z.string(),
   'collectionId': z.union([z.literal(null), z.string()]),
@@ -167,8 +175,21 @@ let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_1$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_1$schema$value ??= z.union([z.undefined(), z.literal(null), z.string()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_2$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_2$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_2$schema$value ??= z.union([z.undefined(), z.number()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3$schema$value ??= z.union([z.undefined(), z.number()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4$schema$value ??= z.union([z.undefined(), z.boolean()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5$schema$value ??= z.union([z.undefined(), z.string()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6$schema$value ??= z.union([z.undefined(), z.boolean()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_result$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_result$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_result$schema$value ??= z.array(z.object({
+  'startOffset': z.number(),
+  'sourceKind': z.enum(["text", "notes", "filename"]),
+  'matchKind': z.enum(["exact", "terms", "relaxed"]),
+  'matchedTerms': z.string(),
+  'omittedTerms': z.string(),
   'snippet': z.string(),
   'documentId': z.string(),
   'fileName': z.string(),
@@ -187,6 +208,8 @@ let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplac
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_1_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_1_strict$schema$value ??= z.string())
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_2_strict$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_2_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_2_strict$schema$value ??= z.number())
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3_strict$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3_strict$schema$value ??= z.union([z.undefined(), z.string()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginUpload_parameter_0_strict$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginUpload_parameter_0_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginUpload_parameter_0_strict$schema$value ??= z.string())
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginUpload_parameter_1_strict$schema$value
@@ -207,6 +230,8 @@ let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_param
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_1_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_1_strict$schema$value ??= z.union([z.undefined(), z.number()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_2_strict$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_2_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_2_strict$schema$value ??= z.union([z.undefined(), z.number()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3_strict$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3_strict$schema$value ??= z.union([z.undefined(), z.number()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_finishUpload_parameter_0_strict$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_finishUpload_parameter_0_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_finishUpload_parameter_0_strict$schema$value ??= z.string())
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0_strict$schema$value
@@ -237,6 +262,14 @@ let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_1_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_1_strict$schema$value ??= z.union([z.undefined(), z.literal(null), z.string()]))
 let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_2_strict$schema$value
 const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_2_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_2_strict$schema$value ??= z.union([z.undefined(), z.number()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3_strict$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3_strict$schema$value ??= z.union([z.undefined(), z.number()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4_strict$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4_strict$schema$value ??= z.union([z.undefined(), z.boolean()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5_strict$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5_strict$schema$value ??= z.union([z.undefined(), z.string()]))
+let _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6_strict$schema$value
+const _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6_strict$schema = () => (_deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6_strict$schema$value ??= z.union([z.undefined(), z.boolean()]))
 
 export const TYPERT_REMOTE = createTypertRemoteInfo({
   package: 'dsh-product-workbench',
@@ -305,7 +338,7 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         description: 'next byte offset.',
         jsonSchema: {"type":"number"},
       },
-      sourceLocation: {"file":"knowledge/src/index.ts","line":329,"column":3},
+      sourceLocation: {"file":"knowledge/src/index.ts","line":419,"column":3},
     },
     'productPmKnowledge/beginSourceReplacement': {
       service: 'productPmKnowledge',
@@ -363,6 +396,42 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
             jsonSchema: {"type":"number"},
           },
         },
+        {
+          name: 'expectedVersion',
+          description: 'opaque version from the original listing, when provided by the client.',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/beginSourceReplacement:expectedVersion',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/beginSourceReplacement:expectedVersion',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
+        {
+          name: 'clientUploadId',
+          description: 'optional fresh browser request ID for cancellation before acknowledgement.',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/beginSourceReplacement:clientUploadId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/beginSourceReplacement:clientUploadId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
       ],
       result: {
         mode: 'strict',
@@ -371,7 +440,7 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         description: 'upload ID for the existing append, finish and cancel methods; no stored values change yet.',
         jsonSchema: {"type":"object","properties":{"uploadId":{"type":"string"},"chunkBytes":{"type":"number"}},"required":["uploadId","chunkBytes"],"additionalProperties":true},
       },
-      sourceLocation: {"file":"knowledge/src/index.ts","line":315,"column":3},
+      sourceLocation: {"file":"knowledge/src/index.ts","line":405,"column":3},
     },
     'productPmKnowledge/beginUpload': {
       service: 'productPmKnowledge',
@@ -430,6 +499,24 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
             jsonSchema: {"oneOf":[{"type":"null","const":null},{"type":"string"}]},
           },
         },
+        {
+          name: 'clientUploadId',
+          description: 'optional fresh browser request ID for cancellation before acknowledgement.',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/beginUpload:clientUploadId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/beginUpload:clientUploadId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_beginSourceReplacement_parameter_3_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
       ],
       result: {
         mode: 'strict',
@@ -438,7 +525,7 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         description: 'upload ID and maximum decoded bytes per chunk.',
         jsonSchema: {"type":"object","properties":{"uploadId":{"type":"string"},"chunkBytes":{"type":"number"}},"required":["uploadId","chunkBytes"],"additionalProperties":true},
       },
-      sourceLocation: {"file":"knowledge/src/index.ts","line":302,"column":3},
+      sourceLocation: {"file":"knowledge/src/index.ts","line":390,"column":3},
     },
     'productPmKnowledge/cancelUpload': {
       service: 'productPmKnowledge',
@@ -470,7 +557,7 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         description: 'true when an active upload was cancelled.',
         jsonSchema: {"type":"boolean"},
       },
-      sourceLocation: {"file":"knowledge/src/index.ts","line":368,"column":3},
+      sourceLocation: {"file":"knowledge/src/index.ts","line":479,"column":3},
     },
     'productPmKnowledge/createCollection': {
       service: 'productPmKnowledge',
@@ -626,13 +713,30 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
             jsonSchema: {"type":"number"},
           },
         },
+        {
+          name: 'startOffset',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/documentGet:startOffset',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3$schema,
+            jsonSchema: {"type":"number"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/documentGet:startOffset',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_parameter_3_strict$schema,
+            jsonSchema: {"type":"number"},
+          },
+        },
       ],
       result: {
         mode: 'strict',
         typeSymbol: 'dsh-product-workbench/types#KnowledgeExcerpt',
         create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_documentGet_result$schema,
         description: 'source text, citation and next available line.',
-        jsonSchema: {"type":"object","properties":{"lines":{"type":"array","items":{"type":"string"}},"lineCount":{"type":"number"},"nextLine":{"oneOf":[{"type":"null","const":null},{"type":"number"}]},"truncated":{"type":"boolean"},"documentId":{"type":"string"},"fileName":{"type":"string"},"startLine":{"type":"number"},"endLine":{"type":"number"}},"required":["lines","lineCount","nextLine","truncated","documentId","fileName","startLine","endLine"],"additionalProperties":true},
+        jsonSchema: {"type":"object","properties":{"lines":{"type":"array","items":{"type":"string"}},"lineCount":{"type":"number"},"nextLine":{"oneOf":[{"type":"null","const":null},{"type":"number"}]},"truncated":{"type":"boolean"},"documentId":{"type":"string"},"fileName":{"type":"string"},"startLine":{"type":"number"},"endLine":{"type":"number"},"startOffset":{"type":"number"},"nextOffset":{"type":"number"},"sourceVersion":{"type":"string"}},"required":["lines","lineCount","nextLine","truncated","documentId","fileName","startLine","endLine","startOffset","nextOffset","sourceVersion"],"additionalProperties":true},
       },
       sourceLocation: {"file":"knowledge/src/index.ts","line":269,"column":3},
     },
@@ -666,7 +770,76 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         description: 'stored document status and duplicate indicator.',
         jsonSchema: {"type":"object","properties":{"document":{"type":"object","properties":{"documentId":{"type":"string"},"fileName":{"type":"string"},"collectionId":{"oneOf":[{"type":"null","const":null},{"type":"string"}]},"size":{"type":"number"},"lineCount":{"type":"number"},"status":{"type":"string","enum":["indexed","unindexed"]},"issue":{"oneOf":[{"type":"null","const":null},{"type":"string","enum":["empty-text","no-pdf-text","no-office-text","invalid-format","extraction-limit"]}]}},"required":["documentId","fileName","collectionId","size","lineCount","status","issue"],"additionalProperties":true},"deduped":{"type":"boolean"}},"required":["document","deduped"],"additionalProperties":true},
       },
-      sourceLocation: {"file":"knowledge/src/index.ts","line":347,"column":3},
+      sourceLocation: {"file":"knowledge/src/index.ts","line":437,"column":3},
+    },
+    'productPmKnowledge/uploadResult': {
+      service: 'productPmKnowledge',
+      description: 'Recover a recent committed upload receipt without indexing again.',
+      invocation: { kind: 'direct' },
+      parameters: [
+        {
+          name: 'uploadId',
+          description: 'original upload request ID.',
+          source: 'json',
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench/types#UploadId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_finishUpload_parameter_0$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench/types#UploadId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_finishUpload_parameter_0_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
+      ],
+      result: {
+        mode: 'strict',
+        typeSymbol: 'dsh-product-workbench/types#KnowledgeImport',
+        create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_finishUpload_result$schema,
+        description: 'stored document status and duplicate indicator.',
+        jsonSchema: {"type":"object","properties":{"document":{"type":"object","properties":{"documentId":{"type":"string"},"fileName":{"type":"string"},"collectionId":{"oneOf":[{"type":"null","const":null},{"type":"string"}]},"size":{"type":"number"},"lineCount":{"type":"number"},"status":{"type":"string","enum":["indexed","unindexed"]},"issue":{"oneOf":[{"type":"null","const":null},{"type":"string","enum":["empty-text","no-pdf-text","no-office-text","invalid-format","extraction-limit"]}]}},"required":["documentId","fileName","collectionId","size","lineCount","status","issue"],"additionalProperties":true},"deduped":{"type":"boolean"}},"required":["document","deduped"],"additionalProperties":true},
+      },
+      sourceLocation: {"file":"knowledge/src/index.ts","line":465,"column":3},
+    },
+    'productPmKnowledge/deliveryAction': {
+      service: 'productPmKnowledge',
+      description: 'Owner-scoped delivery receipt, preview or explicit self-test.',
+      invocation: { kind: 'direct' },
+      scope: {
+        context: 'agent',
+        wire: 'agentId',
+      },
+      parameters: [
+        {
+          name: 'agent',
+          wire: 'agentId',
+          description: 'live owner session selected through the DSH Agent scope.',
+          source: 'lookup',
+          lookup: 'agent',
+          codec: {
+            mode: 'strict',
+            typeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
+        {
+          name: 'request', source:'json',
+          codec: { mode:'strict', typeSymbol:'dsh-product-workbench#productPmKnowledge/deliveryAction:request',create:()=>z.string().max(4096),jsonSchema:{"type":"string","maxLength":4096} },
+          strictCodec: { mode:'strict', typeSymbol:'dsh-product-workbench#productPmKnowledge/deliveryAction:request',create:()=>z.string().max(4096),jsonSchema:{"type":"string","maxLength":4096} },
+        },
+      ],
+      result: { mode:'strict', typeSymbol:'dsh-product-workbench#productPmKnowledge/deliveryAction:result',create:()=>z.string(),jsonSchema:{"type":"string"} },
+      sourceLocation: {"file":"knowledge/src/index.ts","line":180,"column":3},
     },
     'productPmKnowledge/importWorkspaceFile': {
       service: 'productPmKnowledge',
@@ -806,7 +979,7 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
         typeSymbol: 'dsh-product-workbench/types#KnowledgeListing',
         create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_list_result$schema,
         description: 'collection names, documents and the next offset when more documents exist.',
-        jsonSchema: {"type":"object","properties":{"collections":{"type":"array","items":{"type":"object","properties":{"collectionId":{"type":"string"},"name":{"type":"string"}},"required":["collectionId","name"],"additionalProperties":true}},"documents":{"type":"array","items":{"type":"object","properties":{"documentId":{"type":"string"},"fileName":{"type":"string"},"collectionId":{"oneOf":[{"type":"null","const":null},{"type":"string"}]},"size":{"type":"number"},"lineCount":{"type":"number"},"status":{"type":"string","enum":["indexed","unindexed"]},"issue":{"oneOf":[{"type":"null","const":null},{"type":"string","enum":["empty-text","no-pdf-text","no-office-text","invalid-format","extraction-limit"]}]}},"required":["documentId","fileName","collectionId","size","lineCount","status","issue"],"additionalProperties":true}},"nextOffset":{"oneOf":[{"type":"null","const":null},{"type":"number"}]}},"required":["collections","documents","nextOffset"],"additionalProperties":true},
+        jsonSchema: {"type":"object","properties":{"collections":{"type":"array","items":{"type":"object","properties":{"collectionId":{"type":"string"},"name":{"type":"string"}},"required":["collectionId","name"],"additionalProperties":true}},"documents":{"type":"array","items":{"type":"object","properties":{"documentId":{"type":"string"},"fileName":{"type":"string"},"collectionId":{"oneOf":[{"type":"null","const":null},{"type":"string"}]},"size":{"type":"number"},"lineCount":{"type":"number"},"status":{"type":"string","enum":["indexed","unindexed"]},"issue":{"oneOf":[{"type":"null","const":null},{"type":"string","enum":["empty-text","no-pdf-text","no-office-text","invalid-format","extraction-limit"]}]},"replacementVersion":{"type":"string"}},"required":["documentId","fileName","collectionId","size","lineCount","status","issue","replacementVersion"],"additionalProperties":true}},"nextOffset":{"oneOf":[{"type":"null","const":null},{"type":"number"}]}},"required":["collections","documents","nextOffset"],"additionalProperties":true},
       },
       sourceLocation: {"file":"knowledge/src/index.ts","line":242,"column":3},
     },
@@ -998,13 +1171,81 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
             jsonSchema: {"type":"number"},
           },
         },
+        {
+          name: 'offset',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:offset',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3$schema,
+            jsonSchema: {"type":"number"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:offset',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_3_strict$schema,
+            jsonSchema: {"type":"number"},
+          },
+        },
+        {
+          name: 'includeNotes',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:includeNotes',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4$schema,
+            jsonSchema: {"type":"boolean"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:includeNotes',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_4_strict$schema,
+            jsonSchema: {"type":"boolean"},
+          },
+        },
+        {
+          name: 'sort',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:sort',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:sort',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_5_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
+        {
+          name: 'relaxed',
+          source: 'json',
+          acceptsUndefined: true,
+          codec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:relaxed',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6$schema,
+            jsonSchema: {"type":"boolean"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:relaxed',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_parameter_6_strict$schema,
+            jsonSchema: {"type":"boolean"},
+          },
+        },
       ],
       result: {
         mode: 'strict',
         typeSymbol: 'dsh-product-workbench#productPmKnowledge/search:result',
         create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_search_result$schema,
         description: 'ranked spans with document IDs and line numbers, or an empty list.',
-        jsonSchema: {"type":"array","items":{"type":"object","properties":{"snippet":{"type":"string"},"documentId":{"type":"string"},"fileName":{"type":"string"},"startLine":{"type":"number"},"endLine":{"type":"number"}},"required":["snippet","documentId","fileName","startLine","endLine"],"additionalProperties":true}},
+        jsonSchema: {"type":"array","items":{"type":"object","properties":{"snippet":{"type":"string"},"documentId":{"type":"string"},"fileName":{"type":"string"},"startLine":{"type":"number"},"endLine":{"type":"number"},"startOffset":{"type":"number"},"sourceKind":{"type":"string","enum":["text","notes","filename"]},"matchKind":{"type":"string","enum":["exact","terms","relaxed"]},"matchedTerms":{"type":"string"},"omittedTerms":{"type":"string"}},"required":["snippet","documentId","fileName","startLine","endLine","startOffset","sourceKind","matchKind","matchedTerms","omittedTerms"],"additionalProperties":true}},
       },
       sourceLocation: {"file":"knowledge/src/index.ts","line":255,"column":3},
     },

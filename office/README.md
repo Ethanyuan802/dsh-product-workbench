@@ -1,23 +1,43 @@
-# Office 工具和运行资源
+# Office 文件生成与检查
 
-插件通过官方 DSH 注册 PPTX、DOCX 和 XLSX 生成及另存编辑工具。通用 PPTX 采用联通数科双 Logo 汇报模板。产品落地实施、研发验收、产品进展与规划、产品发布分别采用内置场景模板。PDF 导出通过官方 Web 的 Office 转换服务。
+桌面候选包的 Office 解释器只覆盖 macOS arm64 和 Windows x64，按 DSH 进程架构选择。Windows 实机仍待验。Intel Mac、Linux 等原生进程无匹配组件。使用者无需另装 Python。PDF 导出依赖宿主的 Office 转换能力。
 
-解释器从同一个插件包中按平台选择。当前资源目标为 macOS arm64 和 Windows x64。解释器只运行随包的 Office 引擎，工作区路径与访问权限由 DSH 的文件和沙箱服务控制。工具将生成文件交给官方 `present`。
+## 生成与另存
 
-## PPT 场景模板
+1. 选择可写的项目工作区。生成工具使用当前会话工作目录，输出名称只写文件名，避开现有文件、路径分隔符和 Windows 保留名。
+2. Word 用 `office_create_document`，Excel 先用 `office_list_templates` 确认模板字段，再用 `office_generate_workbook`。竞品比较须写明资料编号、版本、地区和核验日期，来源不足时保留待核实。
+3. PPT 先用 `office_list_presentation_templates` 查询。实施、验收、进展规划、发布四类用 `office_create_template_presentation`，按模板 ID 填写字段。未指定模式时生成讨论稿，只有标题或全是占位词时停止生成。明确选择完整模式时保留页序，缺项查看备注。通用汇报用 `office_create_presentation`，可使用原生表格、流程等页型。模板与标志的授权范围见上级目录的 THIRD_PARTY_NOTICES.md。
+4. 返回成功后检查真实文件，再调用 `present` 交付。可在项目目录用原生应用打开。需修改已有文件时用另存方式，保留原件。
 
+## 通用汇报提交前先拆分
 
-`office_list_presentation_templates` 查询目录，传 `templateId` 查看字段。 `office_create_template_presentation` 按该 ID 和 `fields` 生成新文件。每个字段对应所在页的 `slot:<key>` 文本框或正文表格中的 `{{key}}` 单元格。占位内容使用单段单样式文本，生成时沿用该样式，遗漏选填字段会留空。
+| 输入 | 限制 | 超过上限时的处理 |
+|---|---|---|
+| 单次 slides | 1 至 20 页，含封面和附录 | 21 页可拆成 11 页上篇、10 页下篇，分别使用独立文件名。新增封面计入每篇总数。 |
+| 单张 table | 1 至 6 行数据，表头另列，最多 5 列 | 7 行拆为 4 行与 3 行，第二页注明续表并重复表头。列过多时按主题分表，每表保留相同标识列。 |
+| 列名及数据 | 每个列名最多 16 字符，每格最多 48 字符，同一表各行列数一致 | 保留结论和计量单位，长说明移至后续页面。拆表后再核对页数。 |
 
-## 构建
+提交前先列出拆分后的各篇页数和明细范围，确认没有删行或重复统计。用户需要单个长文件时可先生成分册，再用演示软件按顺序合并并复查页码。
 
-从插件根目录执行。Python 3.12 或更新版本只用于构建和检查，使用者从插件包获得解释器。
+## 工程复核
 
-```sh
-node office/build.mjs
-python3 office/prepare-runtime.py --cache /absolute/path/to/build-cache
-npm pack
-python3 office/tests/verify-archive.py /absolute/path/to/plugin.tgz
-```
+发布构建使用源码外层的 package_desktop.py。先在插件目录执行 `npm ci`，从上级目录用 Python 3.12 运行完整打包命令，见插件 README。仅开发调试可用 `npm run build:office`。不要将单模块输出当作发布包。
 
-运行资源基于 DSH 现有锁定的 CPython 构建和 Office 库。原始地址及 SHA-256 在 `runtime-lock.json`。构建期逐项校验，保留 CPython 和 Python wheel 内的许可证文件。安装与使用时由包管理器安装插件，Office 工具加载已随包交付的资源。
+从包含 package_desktop.py 的目录运行 `python3 -IB dsh-product-workbench/office/tests/verify-archive.py /absolute/path/to/plugin.tgz --require-execution`。核对包内文件摘要、两个平台的资源及许可文件、当前平台的解释器执行结果。资源锁见 runtime-lock.json。构建通过并不证明另一平台的安装或 Office 原生编辑已通过。
+
+## 改稿与复算
+
+- Word 按修改前的正文和表格精确定位。若多项中有一项找不到、选区重叠或指向多处，整批停止并提示操作序号。
+- 幻灯片增页可省略标题或正文。明确填写时须为非空文字，标题和正文位置不能再按对象名重复回填。
+- 工作簿另存后，内置公式支持范围内同步刷新单元格结果及计点图表引用。未知函数、跨表引用、超出计算限制和循环引用不补猜测值，按回执在原生应用中复算核对。只处理能识别的计点图表引用，手工制作的其他图表仍须复核。
+- 验收结果须逐项有对应的实测记录。流程说明和未执行测试的编号不能证明通过。记录定位校验不能确认原件真伪。
+
+## 评审与材料预排
+
+- 先用 `office_preview_presentation` 传入场景、字段及可选首张正文和流程，获取含封面的页数、标题、正文全部留白的页码和未填项数。制作时使用同一份输入。讨论稿的 `lead` 支持要点、表格和带分析的图表，密表可能自动续页。折线和柱形图最多 12 个分类、3 个系列，系列名标清单位。
+- `office_review_files` 每批最多 12 份，传入评审决定和原文关键词。定位结果供人选择，不能代表所有文件都已一致。文件清单里的 version 来自宿主，复查回执的 version 是内容摘要，修改时将该摘要传给 sourceDigest。归档对照、图表和 PDF 不做文字替换。原生图表按系列缓存回读，能定位到嵌入表的普通数值竖列时核对差异，未核部分看原件。
+- `office_review_scenarios` 的 capacity 按人员与周期分组，支持多前置、另列候选项和测算调整成本。表格前置编号仍为单项。容量试算不代表日历排期或批准变更。
+- 支持识别部分分母、基期明确的占比和变幅。发现矛盾时保留原文并在回执中列明复算结果，须核对再定稿。报价、来源和核验记录只按提交内容检查，无法证明原件真实。
+
+- 讨论稿可按已填正文字段名设置 headings 和 labels，分别指定结论标题与每行的小标题。密集图表另附首末值的原生表格。手动更改图表数据后请同步核对表格、标题和解读。
+- 有采购判断的报价比较需逐方提供版本、核验日和生效起止日。报价核验状态与依据在主表，数值及原文在「资料与计价」。两处共用的字段如需变更，请同批提交。手工在其他表格软件改动后，请再复查计价条件和原结论。

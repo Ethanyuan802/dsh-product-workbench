@@ -1,7 +1,7 @@
 /** Version-checked workspace Office conversion with managed, no-overwrite PDF publication. */
 import { extname } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
-import type { OfficeSourceKey } from '@deepseek-ai/dsh-office-to-pdf'
+import type { OfficeSourceKey } from '@deepseek-ai/dsh-office-kit'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { FsInfo, FsTarget } from '@deepseek-ai/dsh-fs'
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
@@ -29,7 +29,7 @@ export async function exportOfficePdf(
   if (extension !== 'docx' && extension !== 'xlsx' && extension !== 'pptx') {
     throw new OfficeError('OFFICE_PDF_FORMAT', '仅支持将工作区中的 DOCX、XLSX、PPTX 导出为新 PDF；不支持 PDF 内容编辑。')
   }
-  const provider = ctx.get('officeToPdf')
+  const provider = ctx.get('officeKit')
   if (!provider) throw new OfficeError('OFFICE_PDF_UNAVAILABLE', 'PDF 转换服务未启用，请启用官方 Office 转换能力后重试。')
   const timeout = new AbortController()
   const signal = AbortSignal.any([exec.signal, timeout.signal])

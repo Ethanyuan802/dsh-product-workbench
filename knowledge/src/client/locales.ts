@@ -1,5 +1,43 @@
+const panelActions = {
+  versionChanged: 'The source version changed from {oldName} to {newName}. Search again before citing it.',
+  legacyCitation: 'Only this passage was verified. The older receipt has no file version.',
+  queued: 'Queued',
+  transferring: 'Uploading',
+  indexing: 'Parsing and indexing…',
+  failed: 'Failed',
+  skipped: 'Skipped',
+  unconfirmed: 'Receipt unavailable. Refresh the library to check.',
+  duplicate: 'Duplicate skipped. Existing file',
+  queueCount: 'Processed {done} of {total}',
+  moveHere: 'Move here',
+  retryFailed: 'Retry failed imports',
+  includeNotes: 'Include slide notes',
+  relax: 'Allow question-word fallback',
+  sort: 'Sort',
+  rank: 'Relevance',
+  byName: 'File name',
+  resultsFor: 'Results for “{term}”',
+  queryChanged: 'Search again to apply your changes.',
+  range: 'Results {start}–{end}',
+  more: 'More results available',
+  filenameMatch: 'File name match',
+  notes: 'Speaker notes',
+  matched: 'Matched terms · {terms}',
+  omitted: 'Relaxed terms · {terms}',
+  confirmReplace: 'Confirm replacement',
+  newFile: 'New file',
+  currentFile: 'Current file',
+  replacementWarning: 'A successful replacement overwrites the source. You cannot undo it here.',
+  previousLines: 'Previous lines',
+  returnHit: 'Back to match',
+  lineNumber: 'Line number',
+  jump: 'Go to line',
+  charOffset: 'From character {offset}',
+} as const
+
 /** Knowledge panel strings. */
 export const en = {
+  ...panelActions,
   answerSources: 'Sources read for this answer',
   sourceUnavailable: 'Source is unavailable or access was denied.',
   sourceChanged: 'Source changed. Search the knowledge library again.',
@@ -60,6 +98,40 @@ export const en = {
 
 /** Simplified Chinese knowledge panel strings. */
 export const zh: Record<keyof typeof en, string> = {
+  versionChanged: '原件版本已变化，原引用为“{oldName}”，当前为“{newName}”。请重新检索核对。',
+  legacyCitation: '旧引用未记录原件版本，仅核对了当前片段。',
+  queued: '排队中',
+  transferring: '正在上传',
+  indexing: '正在解析并建立索引…',
+  failed: '失败',
+  skipped: '已跳过',
+  unconfirmed: '未收到入库回执，请刷新知识库核对',
+  duplicate: '已跳过重复文件，原件位于',
+  queueCount: '已处理 {done} / {total} 份',
+  moveHere: '移到当前文件夹',
+  retryFailed: '只重试失败项',
+  includeNotes: '包含演讲者备注',
+  relax: '无结果时放宽疑问词',
+  sort: '排序',
+  rank: '按相关性',
+  byName: '按文件名',
+  resultsFor: '搜索结果“{term}”',
+  queryChanged: '关键词已更改，请重新搜索',
+  range: '第 {start}–{end} 条',
+  more: '还有更多结果',
+  filenameMatch: '文件名命中',
+  notes: '演讲者备注',
+  matched: '分词命中 · {terms}',
+  omitted: '已放宽 · {terms}',
+  confirmReplace: '确认替换',
+  newFile: '新文件',
+  currentFile: '当前文件',
+  replacementWarning: '索引成功后将覆盖原件，无法在此撤销。请核对文件及所属文件夹。',
+  previousLines: '上一段',
+  returnHit: '回到命中行',
+  lineNumber: '行号',
+  jump: '跳转',
+  charOffset: '从行内第 {offset} 个字符起',
   answerSources: '本轮已读取来源',
   sourceUnavailable: '资料已不可用或当前无权访问。',
   sourceChanged: '资料内容已变化，请重新检索知识库。',
@@ -123,6 +195,7 @@ export type KnowledgeLocaleKey = keyof typeof en
 
 /** Japanese knowledge panel strings. */
 export const ja: Record<KnowledgeLocaleKey, string> = {
+  ...panelActions,
   'replaceSource': '修正したファイルを選択',
   'replacementHint': '修正ファイルの索引作成に成功した後にのみ元のファイルを置き換え、資料と所属コレクションを保持します。',
   'source-changed': '処理中に元のファイルが変更されました。再読み込みして選び直してください。',
@@ -184,6 +257,7 @@ export const ja: Record<KnowledgeLocaleKey, string> = {
 
 /** Spanish knowledge panel strings. */
 export const es: Record<KnowledgeLocaleKey, string> = {
+  ...panelActions,
   'replaceSource': 'Elegir archivo corregido',
   'replacementHint': 'El archivo original se reemplaza solo tras indexar correctamente; se conservan el documento y su colección.',
   'source-changed': 'La fuente cambió durante el proceso. Recargue la biblioteca y vuelva a elegir el archivo.',
@@ -245,6 +319,7 @@ export const es: Record<KnowledgeLocaleKey, string> = {
 
 /** French knowledge panel strings. */
 export const fr: Record<KnowledgeLocaleKey, string> = {
+  ...panelActions,
   'replaceSource': 'Choisir un fichier corrigé',
   'replacementHint': 'Le fichier source est remplacé uniquement après une indexation réussie ; le document et sa collection sont conservés.',
   'source-changed': 'La source a changé pendant le traitement. Rechargez la bibliothèque et sélectionnez à nouveau le fichier.',
@@ -306,6 +381,7 @@ export const fr: Record<KnowledgeLocaleKey, string> = {
 
 /** German knowledge panel strings. */
 export const de: Record<KnowledgeLocaleKey, string> = {
+  ...panelActions,
   'replaceSource': 'Korrigierte Datei wählen',
   'replacementHint': 'Die Quelldatei wird erst nach erfolgreicher Indexierung ersetzt; Dokument und Sammlung bleiben erhalten.',
   'source-changed': 'Die Quelle wurde während der Verarbeitung geändert. Bibliothek neu laden und Datei erneut wählen.',
@@ -367,6 +443,7 @@ export const de: Record<KnowledgeLocaleKey, string> = {
 
 /** Russian knowledge panel strings. */
 export const ru: Record<KnowledgeLocaleKey, string> = {
+  ...panelActions,
   'replaceSource': 'Выбрать исправленный файл',
   'replacementHint': 'Исходный файл заменяется только после успешного индексирования; документ и его коллекция сохраняются.',
   'source-changed': 'Источник изменился во время обработки. Обновите библиотеку и выберите файл заново.',
@@ -428,6 +505,7 @@ export const ru: Record<KnowledgeLocaleKey, string> = {
 
 /** Portuguese knowledge panel strings. */
 export const pt: Record<KnowledgeLocaleKey, string> = {
+  ...panelActions,
   'replaceSource': 'Escolher arquivo corrigido',
   'replacementHint': 'O arquivo original só é substituído após a indexação bem-sucedida; o documento e sua coleção são preservados.',
   'source-changed': 'A fonte mudou durante o processamento. Recarregue a biblioteca e escolha o arquivo novamente.',

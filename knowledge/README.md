@@ -1,11 +1,35 @@
-# 通用知识库
+# 个人知识库的导入、检索与复核
 
-知识库通过官方 DSH Web 的 Typert Remote、文件服务、沙箱策略和界面插槽挂载。存储位于 DSH Home 下的 `product-pm-workbench/knowledge`。所有管理接口仅向当前 DSH owner 开放。模型检索还要求当前会话为由 owner 直接发起的根任务。Windows 按 DSH Home 的继承 ACL 管理文件访问，macOS 使用 owner-only 文件模式。
+资料保存在 DSH Home 下的 `product-pm-workbench/knowledge`。知识库与工作区文件列表分开管理，切换工作区不会自动导入文件。管理操作限当前 DSH 所有者。模型读取还要求所有者本人在活动主会话直接发起本轮消息，并使用获准的非只读模式。子任务、预置会话和未经确认的外部发起轮次受限。不要为试用放宽组织的权限策略。
 
-## 构建
+## 复现一条引用
 
-在插件根目录运行 `node knowledge/build.mjs`。构建依赖 `esbuild` 和与目标 DSH 版本一致的 `@deepseek-ai/dsh-typert-protocol`。若 SDK 装在独立官方环境，可用 `PRODUCT_PM_DSH_NODE_MODULES` 指定该环境的 node_modules。生成 Host、Typert 和 Web 客户端产物到 `knowledge/lib`，运行时无需源码 checkout。
+1. 在新的测试资料夹中准备 UTF-8 纯文本「青松验收.txt」，内容为下面两行。仅用合成资料。
 
-## 验证
+   ```text
+   项目青松，仅作演示。
+   QS406 结果保留期限待确认。
+   ```
 
-`node --test knowledge/tests/stock-smoke.mjs` 通过官方 CLI 在临时配置中安装并启动模块。将 `PRODUCT_PM_DSH_CLI` 设为原版 DSH 的 `lib/bin.js`。测试覆盖 TXT、MD、CSV、PDF、DOCX、XLSX、PPTX 导入、搜索、行级原文、未登录拒绝、重启留存和卸载。设置 `PRODUCT_PM_PLAYWRIGHT` 指向 Playwright 模块后，增加浏览器与回环合成模型的来源卡片验证。Windows 上可用 `PRODUCT_PM_NPM_CLI` 指定打测试包使用的 npm-cli.js。测试仅使用合成文件。
+2. 首先查看「知识库」中是否已有该文件。若未导入，记录“指定文件未导入”，不可写成历史上没有该需求。
+3. 点「导入文件」，选择文本，等待导入完成。在资料夹内搜索 QS406，点「查看原文」核对第 2 行。如果文件名可见而正文不可查，先核对提取状态，必要时修正文件再重建索引。
+4. 在满足上述权限的主会话直接发送下面的请求。不要同时选择排除知识库的资料范围。
+
+   > 只检索知识库测试资料夹内的《青松验收.txt》。查找 QS406，逐字核对结果保留期限，给出文件名、原文行号和引用。未找到资料、未获权限或执行失败时分别说明，不补写天数。
+
+5. 打开引用，确认文件名、原文范围及“待确认”一致。若发生替换或重建，请重新查证。试用后可由所有者在知识库中删除测试资料，卸载插件不会自动清空原有资料。
+
+## 判断结果
+
+| 观察 | 记录与处理 |
+|---|---|
+| 记录可查，模型读到同一条正文 | 记录文件名及行号，用原文核对。命中标题、分词或演示稿备注时，不直接当作正文结论。 |
+| 文件未列出或提取失败 | 记录缺少来源或索引失败，先核对资料夹、文件及状态。 |
+| 检索成功执行，已导入的指定范围内无匹配 | 仅记录本次关键词未命中，可更换关键词，仍不能推断需求不存在。 |
+| 只读、子任务、非所有者或权限拒绝 | 记录未执行检索及实际原因。由所有者在已有授权的主会话重试，或自行查看原文并按授权提供相关片段。 |
+
+## 工程测试
+
+从插件源码根目录执行 `npm ci` 后运行 `node --test knowledge/tests/knowledge.test.mjs`。原件和宿主用例需要特定输入或环境，按日志区分跳过与通过。完整构建按外层 README 运行。
+
+如需单独验证宿主，在隔离配置中将 `PRODUCT_PM_DSH_CLI` 指向匹配宿主的 lib/bin.js，执行 `node --test knowledge/tests/stock-smoke.mjs`。如需浏览器演练，另设置 `PRODUCT_PM_PLAYWRIGHT` 指向可用模块。不要将临时测试指向生产资料目录。工具依次使用 knowledge_list、knowledge_search、knowledge_document_get 核对来源。只读拒绝与未导入需要分别记录。

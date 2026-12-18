@@ -1,0 +1,45 @@
+/* Scope every rule to the workbench. The native composer and hero remain intact. */
+.pm-ui.pm-dock { padding:8px 16px 2px; }
+.pm-ui.pm-dock h2 { font-size:28px; line-height:1.25; font-weight:650; }
+.pm-ui.pm-dock .pm-accent { background:var(--pm-tint); border-radius:6px; padding:3px 8px; font-size:14px; }
+.pm-ui.pm-dock p.pm-muted { margin:6px 0; font-size:14px; }
+.pm-conversation {
+  --pm-note:#485975;
+  --pm-action:#214ca9;
+  --pm-chip:#edf2fc;
+  color:var(--pm-note);
+  font:400 13px/1.5 var(--dsh-font-family-text,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body[data-ds-dark-theme] .pm-conversation {
+  --pm-note:#c3cde2;
+  --pm-action:#b3caff;
+  --pm-chip:#243352;
+}
+.pm-composer-status,.pm-reply-actions {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; box-sizing:border-box;
+}
+.pm-composer-status {
+  width:min(100%,calc(var(--dsh-composer-card-max-width,100%) + 2 * var(--dsh-composer-side-clearance,16px)));
+  margin-inline:auto;
+  padding:2px var(--dsh-composer-side-clearance,16px) 6px;
+}
+.pm-composer-status .pm-permission { color:var(--pm-action); background:var(--pm-chip); padding:2px 8px; border-radius:6px; }
+.pm-composer-status .pm-input-tips { color:var(--pm-note); }
+.pm-conversation.pm-session-title {
+  display:grid; justify-items:start; white-space:normal; text-align:start; width:100%; max-width:min(280px,75vw);
+  height:auto; padding:7px 10px; gap:2px; border:0; border-radius:6px; background:transparent; cursor:pointer;
+}
+.pm-session-title bdi { color:var(--pm-action); overflow-wrap:anywhere; min-width:0; max-width:100%; }
+.pm-reply-actions button {
+  display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; padding:4px 7px;
+  font:inherit; color:var(--pm-action); background:var(--pm-chip); border:0; border-radius:6px; cursor:pointer;
+  white-space:normal; text-align:start; overflow-wrap:anywhere;
+}
+.pm-conversation.pm-session-title:is(:hover,:focus-visible),.pm-reply-actions button:is(:hover,:focus-visible) {
+  outline:2px solid var(--pm-action); outline-offset:-2px;
+}
+.pm-reply-actions button:disabled { cursor:progress; }
+.pm-reply-actions .pm-fork-action { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; max-width:100%; }
+.pm-fork-action:not(:focus-within,:hover) .pm-fork-hint { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

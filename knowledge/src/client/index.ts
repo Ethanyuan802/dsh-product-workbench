@@ -44,9 +44,7 @@ export async function apply(ctx: Context, mountRemote = true): Promise<() => Pro
       yield scope.slots.inject('conversation.chat.turnTail', () => scope.slots.register({
         name: 'conversation.chat.turnTail', id: panelId, locale,
         inject: (sessionId: SessionId): CitationCardsInjected => {
-          const binding = scope.sessions.binding(sessionId)
-          if (binding === undefined) throw new Error('Knowledge citation session is unavailable')
-          const chat = scope.uiConversation.binding(binding).target('chat')
+          const chat = scope.uiConversation.binding(sessionId).target('chat')
           return { api: scope.remote.productPmKnowledge, keyedHooks: {
             sources: (turn) => {
               const snapshot = chat.getSnapshot()
