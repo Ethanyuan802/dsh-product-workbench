@@ -43,7 +43,7 @@ def verify(archive, directory):
         if name in manifest:
             assert hashlib.sha256(archive.extractfile(entry).read()).hexdigest()==manifest[name],name
     meta=json.load(archive.extractfile('package/package.json'))
-    assert meta['name']=='dsh-product-workbench' and meta['engines']['dsh']=='0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3'
+    assert meta['name']=='dsh-product-workbench' and meta['engines']['dsh']=='0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4'
     for path in [*meta['exports'].values(),meta['icon'],meta['dsh']['bundle']['patch'],'./office/lib/workbook-worker.js','./office/lib/workbook-task.js']:
         if '*' not in path: assert 'package/'+path.removeprefix('./') in members,path
     base = "package/office/runtime"

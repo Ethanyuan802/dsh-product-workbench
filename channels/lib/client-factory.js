@@ -32,7 +32,7 @@ module.exports = __toCommonJS(index_exports);
 // src/typert.host.js
 var import_zod = require("zod");
 
-// ../../../../sdk/node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js
+// ../node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js
 function createTypertRemoteInfo(spec, zod) {
   return new RemoteInfo(spec, zod);
 }

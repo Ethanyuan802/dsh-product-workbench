@@ -1,0 +1,63 @@
+/* The project shell owns branding. Only the form workspace uses these compact, table-first controls. */
+.pm-content:has(.pm-ft.pm-fs){width:min(1440px,calc(100% - 4.2cqi));padding:12px 0 0}
+.product-pm-home:has(.pm-ft.pm-fs) .pm-brand{min-height:54px;padding-inline:max(2.1cqi,calc((100% - 1440px)/2));border-bottom:2px solid #c8102e}
+.pm-ft{--pm-button:#c8102e;--pm-brand:#2356b6;--pm-tint:#eaf1ff;container:pm-ft/inline-size;min-width:0;overflow-wrap:anywhere}
+body[data-ds-dark-theme] .pm-ft{--pm-button:#be233e;--pm-brand:#adcbff;--pm-tint:#243c61;color-scheme:dark}
+.pm-ft .pm-primary,.pm-ft .pm-outline{padding:7px 14px;min-height:36px;border-radius:8px;font-weight:550}
+.pm-ft :is(input[type=search],select,textarea){width:100%;min-width:0;border:1px solid var(--pm-line);padding:8px 10px;border-radius:8px;background:var(--pm-base)}
+.pm-ft .pm-ft-nav{color:var(--pm-sub);font-size:13px;margin-bottom:10px}
+.pm-ft .pm-ft-nav button{max-width:65%;overflow-wrap:anywhere}
+.pm-ft .pm-ft-nav button:first-child{margin-right:auto}
+.pm-ft .pm-ft-find{max-width:710px;margin:clamp(30px,10vh,124px) auto 24px}
+.pm-ft .pm-ft-find h1{font-size:28px;margin-bottom:8px}
+.pm-ft-find>p{font-size:15px}
+.pm-ft-find form{display:grid;align-items:center;grid-template-columns:1fr 126px auto;gap:8px;margin:20px 0 8px;padding:6px;border:1px solid var(--pm-line);border-radius:13px;background:var(--pm-base);box-shadow:0 4px 15px #273d5f09}
+.pm-ft-find form:focus-within{border-color:var(--pm-brand)}
+.pm-ft-find form :is(input,select){border:0;font-size:15px;min-height:40px}
+.pm-ft-find form select{font-size:13px;background:var(--pm-soft);color:var(--pm-sub)}
+.pm-ft-find form .pm-primary{min-height:40px;padding-inline:22px}
+.pm-ft-find>.pm-row{font-size:13px;margin-bottom:18px}
+.pm-ft-options{margin-top:12px;display:grid;gap:12px;min-width:0}
+.pm-ui button.pm-ft-option{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;width:100%;gap:12px;border:1px solid var(--pm-line);border-radius:10px;background:var(--pm-base);margin:9px 0;overflow-wrap:anywhere}
+.pm-ft-option small{display:block;font-size:12px;color:var(--pm-sub);margin-top:4px}
+.pm-ft-option span:last-child{flex:none}
+.pm-ft-event{padding:14px 0;border-bottom:1px solid var(--pm-line)}
+.pm-ft-event p{margin-top:6px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.pm-ft-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.pm-ft-intro>div:first-child{flex:1;min-width:0}
+.pm-ft-intro h1{font-size:23px}
+.pm-ft-intro .pm-row:last-child{font-size:13px}
+.pm-ft-intro p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;color:var(--pm-sub);margin-top:5px}
+.pm-ft-record{color:var(--pm-brand);background:var(--pm-tint);border-radius:5px;font-size:12px;padding:2px 7px}
+.pm-ft-note{display:flex;gap:12px;margin-block:12px}
+.pm-ft-note label{flex:1;min-width:0;font-size:13px}
+.pm-ft-note textarea{display:block;resize:vertical;margin-top:4px}
+.pm-ft-columns{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) clamp(246px,24cqi,322px);gap:14px}
+.pm-ft-main,.pm-ft-wide{min-width:0}
+.pm-ft-box{padding:24px;background:var(--pm-base);border:1px solid var(--pm-line);border-radius:12px;min-height:180px}
+.pm-ft-narrow{display:none}
+.pm-ft .pm-ft-links{font-size:12px;color:var(--pm-sub);margin:4px 0}
+.pm-ft .pm-ft-bar{display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:0;z-index:9;min-height:68px;background:var(--pm-base);gap:10px;border:1px solid var(--pm-line);border-bottom:0;border-radius:12px 12px 0 0;padding:9px 16px;margin-top:12px;box-shadow:0 -3px 14px #19234208}
+.pm-ft .pm-ft-bar .pm-primary{flex:none;min-width:150px;min-height:41px}
+.pm-ft .pm-ft-bar button.pm-primary:disabled{background:var(--pm-line);color:var(--pm-sub);opacity:1;border-color:transparent;cursor:not-allowed}
+.pm-ft-status{font-size:14px;min-width:0;line-height:1.55}
+.pm-ft-status .pm-row{gap:4px 12px}
+.pm-ft-status button{font-size:13px;min-height:24px}
+.pm-ft-status small{font-size:12px}
+.pm-ft-error{font-size:13px;color:var(--pm-warning)}
+@container pm-ft (max-width:930px){
+  .pm-ft-columns{display:block}.pm-ft-wide{display:none}.pm-ft-narrow{display:block}
+  .pm-ft-intro{flex-wrap:wrap;gap:6px}.pm-ft-intro h1{font-size:21px}
+  .pm-ft-intro>div:first-child{flex-basis:370px}
+  .pm-ft-intro p{font-size:13px}.pm-ft .pm-ft-bar{padding:8px 12px}
+}
+@container pm-ft (max-width:610px){
+  .pm-ft .pm-ft-find form{grid-template-columns:1fr auto}
+  .pm-ft-find form input{grid-column:1/-1}
+  .pm-ft .pm-ft-intro h1{font-size:18px}.pm-ft-intro>.pm-row{width:100%;justify-content:space-between}
+  .pm-ft-intro>div:first-child{flex-basis:100%}
+  .pm-ft-note,.pm-ft .pm-ft-bar{flex-direction:column;gap:6px;align-items:stretch}
+  .pm-ft-bar .pm-ft-status{font-size:13px}.pm-ft-status small{font-size:11px}
+  .pm-ft .pm-ft-box{padding:16px}
+}
+

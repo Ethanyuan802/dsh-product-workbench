@@ -78,6 +78,34 @@ export function createDeliveries(ctx) {
       catch(error){if(error.name==='TimeoutError')fail('TIMEOUT');throw error}
     },
     canCheck:true, canDownload:true, canPreview:!!ctx.sidebarRight, canReveal:false,
+    async beginFill(workspace, signal) {
+      const stop = deadline(signal)
+      if (scope(workspace).id) return
+      // An empty project needs one blank, unsubmitted session for the official file API.
+      const id = await waitFor(stop, ctx.sessions.create({ workspaceId:workspace.workspaceId, agentPreset:'standard' }))
+      await waitFor(stop, ctx.sessions.using(id, {source:'controllerOperation', signal:stop}, async () => {
+        if (sessions()[id]?.cwd !== workspace.path) fail('WORKSPACE_CHANGED')
+      }))
+    },
+    async fill(action, { workspace, ...input }, signal) {
+      const id = scope(workspace).id || fail('NO_SESSION')
+      const stop = deadline(signal, ['generate','omniGenerate','omniEdit','omniConfirm'].includes(action) ? 245000 :
+        ['discover','tasks','omniSearch','omniRecent','omniReturnPreview','omniReturnConfirm','omniEvidence','omniForms','omniOnline','omniAttachments','omniOpen'].includes(action) ? 95000 : 32000)
+      const api = ctx.remote.productPmKnowledge
+      if (!api?.fillAction) fail('UNAVAILABLE')
+      const invoke = async () => {
+        stop.throwIfAborted()
+        scope(workspace, id)
+        const result = await waitFor(stop, api.fillAction(id, JSON.stringify({ base:workspace.path, action, input })))
+        stop.throwIfAborted()
+        scope(workspace, id)
+        if (!result?.ok) fail(action==='omniConfirm'||action==='omniReturnConfirm'?'UNKNOWN':'ACCESS_DENIED')
+        const response = JSON.parse(result.value)
+        if (response.error) fail(response.error)
+        return response
+      }
+      return waitFor(stop, ctx.sessions.using(id, {source:'controllerOperation', signal:stop}, invoke))
+    },
     async check(workspace) {
       const id=scope(workspace).id||fail('NO_SESSION')
       await listing(workspace,id,deadline())

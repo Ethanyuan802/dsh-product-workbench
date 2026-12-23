@@ -156,3 +156,12 @@ test('A stuck file stat stops waiting on caller timeout',async()=>{
   await assert.rejects(result,/TIMEOUT/)
   pending.resolve({ok:true,value:{version:'v1'}})
 })
+
+test('a lost remote reply after confirmation is uncertain and never retried',async()=>{
+  const {ctx,rpc,controller,A}=harness()
+  ctx.sessions.using=(_,o,run)=>run()
+  let sent=0
+  rpc.fillAction=async()=>{sent++;return {ok:false,error:{code:'gateway/internal'}}}
+  await assert.rejects(controller.fill('omniConfirm',{workspace:A,token:'one'},new AbortController().signal),/UNKNOWN/)
+  assert.equal(sent,1)
+})

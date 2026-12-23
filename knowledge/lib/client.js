@@ -32,7 +32,7 @@ module.exports = __toCommonJS(index_exports);
 // knowledge/src/typert.remote-client.js
 var import_zod = require("zod");
 
-// ../../../sdk/node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js
+// node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js
 function createTypertRemoteInfo(spec, zod) {
   return new RemoteInfo(spec, zod);
 }
@@ -979,6 +979,44 @@ var TYPERT_REMOTE = createTypertRemoteInfo({
         jsonSchema: { "type": "object", "properties": { "document": { "type": "object", "properties": { "documentId": { "type": "string" }, "fileName": { "type": "string" }, "collectionId": { "oneOf": [{ "type": "null", "const": null }, { "type": "string" }] }, "size": { "type": "number" }, "lineCount": { "type": "number" }, "status": { "type": "string", "enum": ["indexed", "unindexed"] }, "issue": { "oneOf": [{ "type": "null", "const": null }, { "type": "string", "enum": ["empty-text", "no-pdf-text", "no-office-text", "invalid-format", "extraction-limit"] }] } }, "required": ["documentId", "fileName", "collectionId", "size", "lineCount", "status", "issue"], "additionalProperties": true }, "deduped": { "type": "boolean" } }, "required": ["document", "deduped"], "additionalProperties": true }
       },
       sourceLocation: { "file": "knowledge/src/index.ts", "line": 465, "column": 3 }
+    },
+    "productPmKnowledge/fillAction": {
+      service: "productPmKnowledge",
+      description: "Owner-scoped manual notice search, sheet review and export.",
+      invocation: { kind: "direct" },
+      scope: {
+        context: "agent",
+        wire: "agentId"
+      },
+      parameters: [
+        {
+          name: "agent",
+          wire: "agentId",
+          description: "live owner session selected through the DSH Agent scope.",
+          source: "lookup",
+          lookup: "agent",
+          codec: {
+            mode: "strict",
+            typeSymbol: "@deepseek-ai/dsh-session/types#SessionId",
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0$schema,
+            jsonSchema: { "type": "string" }
+          },
+          strictCodec: {
+            mode: "strict",
+            typeSymbol: "@deepseek-ai/dsh-session/types#SessionId",
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0_strict$schema,
+            jsonSchema: { "type": "string" }
+          }
+        },
+        {
+          name: "request",
+          source: "json",
+          codec: { mode: "strict", typeSymbol: "dsh-product-workbench#productPmKnowledge/fillAction:request", create: () => import_zod.z.string().max(1e6), jsonSchema: { "type": "string", "maxLength": 1e6 } },
+          strictCodec: { mode: "strict", typeSymbol: "dsh-product-workbench#productPmKnowledge/fillAction:request", create: () => import_zod.z.string().max(1e6), jsonSchema: { "type": "string", "maxLength": 1e6 } }
+        }
+      ],
+      result: { mode: "strict", typeSymbol: "dsh-product-workbench#productPmKnowledge/fillAction:result", create: () => import_zod.z.string(), jsonSchema: { "type": "string" } },
+      sourceLocation: { "file": "knowledge/src/index.ts", "line": 180, "column": 3 }
     },
     "productPmKnowledge/deliveryAction": {
       service: "productPmKnowledge",

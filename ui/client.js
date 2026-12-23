@@ -2983,10 +2983,10 @@ var english = {
 };
 function applyCatalog(words, index) {
   for (const template of catalog_default.templates) {
-    const id = "material-" + template.id;
+    const id2 = "material-" + template.id;
     const outline = index ? english[template.id] : template.slides.map((slide) => slide.title);
-    words[id + ".outline"] = outline.join("\n");
-    words[id + ".format"] = (index ? "PPTX \xB7 Full template " : "PPTX \xB7 \u5B8C\u6574\u6A21\u677F ") + template.slides.length + (index ? " slides" : " \u9875");
+    words[id2 + ".outline"] = outline.join("\n");
+    words[id2 + ".format"] = (index ? "PPTX \xB7 Full template " : "PPTX \xB7 \u5B8C\u6574\u6A21\u677F ") + template.slides.length + (index ? " slides" : " \u9875");
   }
   words["material-rd-acceptance.recommendedFields"] = index ? "Prior decisions\nBudget execution\nExpert review\nTest report\nEvidence of results\nCapitalization assessment" : "\u524D\u7F6E\u51B3\u8BAE\n\u9884\u7B97\u6267\u884C\n\u4E13\u5BB6\u9884\u5BA1\u610F\u89C1\n\u6D4B\u8BD5\u62A5\u544A\n\u6210\u679C\u8BC1\u660E\n\u8D44\u672C\u5316\u6761\u4EF6\u8BBA\u8BC1";
   words["material-general-report.format"] = index ? "PPTX \xB7 Flexible length" : "PPTX \xB7 \u6309\u9700\u5B9A\u9875";
@@ -3351,10 +3351,10 @@ function errorKey(error, fallback = "UNAVAILABLE") {
 // workflows.js
 function shortLocation(path) {
   const parts = path.split(/[\\/]/u).filter(Boolean);
-  const leaf = parts.at(-1) || path;
+  const leaf2 = parts.at(-1) || path;
   const parent = parts.at(-2);
   const privateParent = /^(?:Users|home)$/iu.test(parts.at(-3)) || /^[a-z]:$/iu.test(parent);
-  return { leaf, parent: !privateParent && parent ? parent : "" };
+  return { leaf: leaf2, parent: !privateParent && parent ? parent : "" };
 }
 function projectName(workspace) {
   return workspace.title?.trim() || workspace.path.split(/[\\/]/).filter(Boolean).at(-1) || workspace.path;
@@ -3362,9 +3362,9 @@ function projectName(workspace) {
 function projectSession(workspace, sessions, archived) {
   const hidden = new Set(archived);
   let latest;
-  for (const id of workspace.sessionIds) {
-    const row = sessions.byId[id];
-    if (!row || row.blank || hidden.has(id) || row.cwd !== workspace.path) continue;
+  for (const id2 of workspace.sessionIds) {
+    const row = sessions.byId[id2];
+    if (!row || row.blank || hidden.has(id2) || row.cwd !== workspace.path) continue;
     if (!latest || row.updatedAt > latest.updatedAt) latest = row;
   }
   return latest;
@@ -3417,12 +3417,12 @@ async function readBaseline(remote, signal) {
 function validRelativePath(path) {
   return typeof path === "string" && !!path && !/^(?:[a-z]:|[\\/])|[\u0000-\u001f\u007f]/i.test(path) && !path.split(/[\\/]/).some((part) => !part || part === ".." || part === ".");
 }
-function preparePrompt(t, { scope, files = [], draft = "", review = false }) {
-  if (!["input", "files", "project"].includes(scope)) throw new Error("INVALID_FILE");
-  if (scope === "files" && (!Array.isArray(files) || !files.length || files.some((f) => !validRelativePath(f?.path)))) throw new Error("INVALID_FILE");
-  if (review && (scope !== "files" || files.length < 2)) throw new Error("INVALID_FILE");
-  const scopeText = t("scope." + scope + "Text");
-  if (scope !== "files") return [draft.trim(), scopeText].filter(Boolean).join("\n\n");
+function preparePrompt(t, { scope: scope2, files = [], draft = "", review = false }) {
+  if (!["input", "files", "project"].includes(scope2)) throw new Error("INVALID_FILE");
+  if (scope2 === "files" && (!Array.isArray(files) || !files.length || files.some((f) => !validRelativePath(f?.path)))) throw new Error("INVALID_FILE");
+  if (review && (scope2 !== "files" || files.length < 2)) throw new Error("INVALID_FILE");
+  const scopeText = t("scope." + scope2 + "Text");
+  if (scope2 !== "files") return [draft.trim(), scopeText].filter(Boolean).join("\n\n");
   const selection = files.map(({ path, version: version2, archived }) => ({
     path,
     ...version2 ? { version: version2 } : {},
@@ -3436,10 +3436,10 @@ function preparePrompt(t, { scope, files = [], draft = "", review = false }) {
   if (Array.from(decision).length > 800) throw new Error("REVIEW_TOO_LONG");
   const batches = [];
   for (let i = 1; i < selection.length; i += 11) {
-    const group = [selection[0], ...selection.slice(i, i + 11)];
-    const type = group[0].path.split(".").at(-1).toLowerCase();
-    const compare = group.length === 2 && type !== "pdf" && group[1].path.toLowerCase().endsWith("." + type);
-    batches.push({ files: group, ...decision ? { decision } : {}, ...compare ? { compare: true } : {} });
+    const group2 = [selection[0], ...selection.slice(i, i + 11)];
+    const type = group2[0].path.split(".").at(-1).toLowerCase();
+    const compare = group2.length === 2 && type !== "pdf" && group2[1].path.toLowerCase().endsWith("." + type);
+    batches.push({ files: group2, ...decision ? { decision } : {}, ...compare ? { compare: true } : {} });
   }
   return [
     t("compareText"),
@@ -3454,21 +3454,21 @@ function prepareTaskPrompt(t, options) {
   if (options.scope === "input" && !options.review) return options.draft ?? "";
   return preparePrompt(t, options);
 }
-function initialize(ctx, id, prompt) {
-  const binding = ctx.sessions.binding(id);
+function initialize(ctx, id2, prompt) {
+  const binding = ctx.sessions.binding(id2);
   if (!binding) throw new Error("NO_SESSION");
   const result = ctx.conversation.input.requestDraftInitialization(binding, { prompt, whenDraftExists: "keep" });
   if (result !== "applied") throw new Error("DRAFT_EXISTS");
 }
-async function guidance(ctx, id, preset, enabled, base, signal = AbortSignal.timeout(8e3)) {
+async function guidance(ctx, id2, preset, enabled, base, signal = AbortSignal.timeout(8e3)) {
   if (!entries.some((entry) => entry.id === preset)) throw new Error("GUIDE_FAILED");
   const invoke = async () => {
     signal.throwIfAborted();
-    const cwd = ctx.sessions.list.getSnapshot().byId[id]?.cwd;
+    const cwd = ctx.sessions.list.getSnapshot().byId[id2]?.cwd;
     if (cwd && base && base !== cwd) throw new Error("WORKSPACE_CHANGED");
     if (!(base || cwd)) throw new Error("GUIDE_FAILED");
     const result = await waitFor(signal, ctx.remote.productPmKnowledge.deliveryAction(
-      id,
+      id2,
       JSON.stringify({ base: base || cwd, action: "guidance", preset, enabled })
     ));
     signal.throwIfAborted();
@@ -3478,18 +3478,18 @@ async function guidance(ctx, id, preset, enabled, base, signal = AbortSignal.tim
     return value.enabled;
   };
   try {
-    return await waitFor(signal, ctx.sessions.using ? ctx.sessions.using(id, { source: "controllerOperation", signal }, invoke) : invoke());
+    return await waitFor(signal, ctx.sessions.using ? ctx.sessions.using(id2, { source: "controllerOperation", signal }, invoke) : invoke());
   } catch (error) {
     signal.throwIfAborted();
     throw new Error("GUIDE_FAILED", { cause: error });
   }
 }
-function attachToDraft(ctx, id, binding, files) {
+function attachToDraft(ctx, id2, binding, files) {
   const controller = ctx.conversation;
   const input = controller.input.for(binding.ctx);
   if (!controller.createDrafts || !controller.releaseDraftAttachment || !input.addAttachments || !input.removeAttachment || binding.session.getSnapshot().subagent !== null) throw new Error("ATTACH_FAILED");
   let allowed = false;
-  const off = ctx.uiSession.whenAccess(id, "fileUploads/upload", () => {
+  const off = ctx.uiSession.whenAccess(id2, "fileUploads/upload", () => {
     allowed = true;
     return () => {
       allowed = false;
@@ -3504,7 +3504,7 @@ function attachToDraft(ctx, id, binding, files) {
   };
   try {
     if (!allowed) throw new Error("ATTACH_FAILED");
-    for (const file of files) drafts.push(...controller.createDrafts(id, [file], true));
+    for (const file of files) drafts.push(...controller.createDrafts(id2, [file], true));
     if (drafts.length !== files.length || !input.addAttachments(drafts.map((draft) => draft.id))) throw new Error("ATTACH_FAILED");
     added = true;
     return rollback;
@@ -3524,8 +3524,8 @@ function checkImages(files, limits) {
 }
 function preflight(ctx, workspace, files) {
   if (!files.some((file) => /^image\//i.test(file.type))) return;
-  for (const id of workspace.sessionIds ?? []) {
-    const limits = ctx.sessions.binding(id)?.session?.projections?.faceOf("imageLimits").getSnapshot();
+  for (const id2 of workspace.sessionIds ?? []) {
+    const limits = ctx.sessions.binding(id2)?.session?.projections?.faceOf("imageLimits").getSnapshot();
     if (limits) {
       knownLimits.set(ctx, limits);
       break;
@@ -3537,7 +3537,7 @@ async function launch(ctx, workspace, agentPreset, prompt, signal, guided = fals
   if (!entries.some((entry) => entry.id === agentPreset) && agentPreset !== "standard") throw new Error("UNAVAILABLE");
   const navigation = AbortSignal.any([signal, ctx.layout.beginNavigation()]);
   const key = JSON.stringify([workspace.workspaceId, workspace.path, agentPreset, guided]);
-  let reference, rollback, id, initialized;
+  let reference, rollback, id2, initialized;
   try {
     navigation.throwIfAborted();
     preflight(ctx, workspace, attachments);
@@ -3548,14 +3548,14 @@ async function launch(ctx, workspace, agentPreset, prompt, signal, guided = fals
       if (candidate?.blank && candidate.cwd === workspace.path) options.sessionId = retry.id;
       retries.delete(ctx);
     }
-    id = await waitFor(navigation, ctx.sessions.create(options));
+    id2 = await waitFor(navigation, ctx.sessions.create(options));
     navigation.throwIfAborted();
-    reference = ctx.sessions.retain(id, { source: "workspaceOperation", signal: navigation });
+    reference = ctx.sessions.retain(id2, { source: "workspaceOperation", signal: navigation });
     const binding = attachments.length ? await waitFor(navigation, reference.ready) : null;
     navigation.throwIfAborted();
     const checkTarget = () => {
-      const row = ctx.sessions.list.getSnapshot().byId[id];
-      if (attachments.length && (!binding || binding !== ctx.sessions.binding(id) || row?.cwd !== workspace.path) || row?.cwd && row.cwd !== workspace.path) throw new Error("WORKSPACE_CHANGED");
+      const row = ctx.sessions.list.getSnapshot().byId[id2];
+      if (attachments.length && (!binding || binding !== ctx.sessions.binding(id2) || row?.cwd !== workspace.path) || row?.cwd && row.cwd !== workspace.path) throw new Error("WORKSPACE_CHANGED");
     };
     checkTarget();
     if (attachments.some((file) => /^image\//i.test(file.type))) {
@@ -3563,34 +3563,34 @@ async function launch(ctx, workspace, agentPreset, prompt, signal, guided = fals
       if (limits) knownLimits.set(ctx, limits);
       checkImages(attachments, limits);
     }
-    if (guided) await guidance(ctx, id, agentPreset, true, workspace.path, navigation);
+    if (guided) await guidance(ctx, id2, agentPreset, true, workspace.path, navigation);
     navigation.throwIfAborted();
     if (beforeOpen) await waitFor(navigation, beforeOpen());
     navigation.throwIfAborted();
     checkTarget();
-    initialize(ctx, id, prompt);
+    initialize(ctx, id2, prompt);
     initialized = true;
     navigation.throwIfAborted();
     if (attachments.length) {
       try {
-        rollback = attachToDraft(ctx, id, binding, attachments);
+        rollback = attachToDraft(ctx, id2, binding, attachments);
       } catch (error) {
         throw new Error("ATTACH_FAILED", { cause: error });
       }
       navigation.throwIfAborted();
     }
-    ctx.uiWorkspace.openSession(id);
+    ctx.uiWorkspace.openSession(id2);
   } catch (error) {
     rollback?.();
-    if (id && error?.message !== "DRAFT_EXISTS" && error?.message !== "WORKSPACE_CHANGED") {
+    if (id2 && error?.message !== "DRAFT_EXISTS" && error?.message !== "WORKSPACE_CHANGED") {
       if (initialized) {
-        const binding = ctx.sessions.binding(id);
+        const binding = ctx.sessions.binding(id2);
         const input = binding && ctx.conversation.input.for?.(binding.ctx);
         const state = input?.state?.getSnapshot();
         if (state?.phase === "plain" && state.draft === prompt && !state.attachmentIds.length && !state.occurrences?.length)
           input.setDraft("");
       }
-      retries.set(ctx, { key, id });
+      retries.set(ctx, { key, id: id2 });
     }
     if (error?.name === "TimeoutError" || navigation.reason?.name === "TimeoutError")
       throw new Error("TIMEOUT", { cause: error });
@@ -3604,23 +3604,23 @@ function draftStore() {
   const key = (project) => JSON.stringify([project.workspaceId, project.path]);
   return {
     forProject(project) {
-      const id = key(project);
+      const id2 = key(project);
       return {
-        get: (task) => projects.get(id)?.get(task),
-        set(task, text) {
-          if (!projects.has(id)) projects.set(id, /* @__PURE__ */ new Map());
-          projects.get(id).set(task, text);
+        get: (task) => projects.get(id2)?.get(task),
+        set(task, text2) {
+          if (!projects.has(id2)) projects.set(id2, /* @__PURE__ */ new Map());
+          projects.get(id2).set(task, text2);
         },
         delete(task) {
-          const items = projects.get(id);
+          const items = projects.get(id2);
           items?.delete(task);
-          if (!items?.size) projects.delete(id);
+          if (!items?.size) projects.delete(id2);
         }
       };
     },
     retain(items) {
       const keep = new Set(items.map(key));
-      for (const id of projects.keys()) if (!keep.has(id)) projects.delete(id);
+      for (const id2 of projects.keys()) if (!keep.has(id2)) projects.delete(id2);
     }
   };
 }
@@ -3649,15 +3649,15 @@ function webParts(line) {
   parts.push(line.slice(start));
   return parts;
 }
-function containsLocation(text) {
+function containsLocation(text2) {
   for (let pass = 0; pass < 3; pass++) {
-    if (/(?:file:\/\/|\b[a-z]:[\\/]|\\\\|\/(?:Users|home|root|private|tmp|Volumes|mnt|var|opt|data|srv)\/|[~～][\\/])/iu.test(text)) return true;
-    if (/(?:^|[\s=:：,，;；(（【["'“<\x60])\/(?![\/\s])[^/\s]+(?:\/|\.[a-z0-9]{1,10}\b)/iu.test(text)) return true;
-    const decoded2 = text.replace(/%(?:25|2f|5c|3a|7e)/giu, (code) => decodeURIComponent(code));
-    if (decoded2 === text) return false;
-    text = decoded2;
+    if (/(?:file:\/\/|\b[a-z]:[\\/]|\\\\|\/(?:Users|home|root|private|tmp|Volumes|mnt|var|opt|data|srv)\/|[~～][\\/])/iu.test(text2)) return true;
+    if (/(?:^|[\s=:：,，;；(（【["'“<\x60])\/(?![\/\s])[^/\s]+(?:\/|\.[a-z0-9]{1,10}\b)/iu.test(text2)) return true;
+    const decoded2 = text2.replace(/%(?:25|2f|5c|3a|7e)/giu, (code) => decodeURIComponent(code));
+    if (decoded2 === text2) return false;
+    text2 = decoded2;
   }
-  return /%(?:25)*(?:2f|5c)/iu.test(text);
+  return /%(?:25)*(?:2f|5c)/iu.test(text2);
 }
 function calendarIssue(start, end) {
   const rollover = start.month === 12 && end?.month === 1 ? 1 : 0;
@@ -3678,8 +3678,8 @@ function weeklyPeriod(body) {
   const range = new RegExp(String.raw`(?:^|[^a-z0-9.])(${date})${sep}(${date}|\d{1,2}日)(?![\d.])`, "iu");
   const labelled = new RegExp(String.raw`(?:报告周期|统计周期|汇报周期|周报|截止日期|截至|week of|weekly report)[ \t:：|｜·（(]*(${date})[）)]?[ \t]*$`, "imu");
   const heading = new RegExp(String.raw`^[ \t]*((?:\d{4}年)?\d{1,2}月\d{1,2}日?|\d{4}[./-]\d{1,2}[./-]\d{1,2})[ \t]*(?:工作周报|周报)?[ \t]*$`, "imu");
-  const parse = (text, first) => {
-    const parts = text.match(/\d+/gu).map(Number);
+  const parse = (text2, first) => {
+    const parts = text2.match(/\d+/gu).map(Number);
     return { year: parts.length === 3 ? parts[0] : void 0, month: parts.at(-2) ?? first.month, day: parts.at(-1) };
   };
   const match = range.exec(body) ?? labelled.exec(body) ?? heading.exec(body);
@@ -3788,31 +3788,31 @@ function fitCaption(display, width, ellipsis, measure) {
   const head = parts[maxFit((n) => measure(0, parts[n]) <= remaining)];
   return display.slice(0, head) + "\u2026" + display.slice(cut);
 }
-function watchCaption(caption, text, display) {
+function watchCaption(caption, text2, display) {
   const view = caption.ownerDocument?.defaultView;
   if (!view?.ResizeObserver) return;
   let rendered = display;
   const resize = () => {
-    if (text.data !== rendered || text.parentNode !== caption) return;
+    if (text2.data !== rendered || text2.parentNode !== caption) return;
     const width = caption.getBoundingClientRect().width;
     if (!width) return;
-    if (text.data !== display) text.data = display;
+    if (text2.data !== display) text2.data = display;
     const range = caption.ownerDocument.createRange();
     const measure = (start, end) => {
       if (start === end) return 0;
-      range.setStart(text, start);
-      range.setEnd(text, end);
+      range.setStart(text2, start);
+      range.setEnd(text2, end);
       return range.getBoundingClientRect().width;
     };
     const em = parseFloat(view.getComputedStyle(caption).fontSize);
     rendered = fitCaption(display, width, em + 1, measure);
-    if (rendered !== display) text.data = rendered;
+    if (rendered !== display) text2.data = rendered;
   };
   const observer = new view.ResizeObserver(resize);
   observer.observe(caption);
   return () => {
     observer.disconnect();
-    if (text.data === rendered) text.data = display;
+    if (text2.data === rendered) text2.data = display;
   };
 }
 function watchSummary(info, onChange) {
@@ -3902,8 +3902,8 @@ function labelCard(marker, { name: name2, path, display }, t, onSummary) {
   const button = card.querySelector(':scope > button[type="button"]:first-child');
   const info = card.querySelector("[data-presented-description]");
   const caption = info?.previousElementSibling;
-  const text = caption?.firstChild;
-  if (!button || !caption?.matches("span") || caption.childNodes.length !== 1 || text.nodeType !== 3 || text.data !== name2 || button.children.length !== 0) return;
+  const text2 = caption?.firstChild;
+  if (!button || !caption?.matches("span") || caption.childNodes.length !== 1 || text2.nodeType !== 3 || text2.data !== name2 || button.children.length !== 0) return;
   let title = button.getAttribute("title");
   if (title?.split(/[\\/]/u).at(-1) !== name2) return;
   let before, after;
@@ -3920,11 +3920,11 @@ function labelCard(marker, { name: name2, path, display }, t, onSummary) {
     before = expected;
     after = t("presented.previewCard", { name: display });
     if (label !== after) button.setAttribute("aria-label", after);
-    if (display !== name2 && text.data === name2) text.data = display;
+    if (display !== name2 && text2.data === name2) text2.data = display;
   };
   refresh();
   if (!after) return;
-  const stopCaption = watchCaption(caption, text, display);
+  const stopCaption = watchCaption(caption, text2, display);
   const stopSummary = watchSummary(info, onSummary);
   const observer = new MutationObserver(refresh);
   observer.observe(button, { attributes: true, attributeFilter: ["aria-label", "title"] });
@@ -3934,20 +3934,20 @@ function labelCard(marker, { name: name2, path, display }, t, onSummary) {
     stopSummary?.();
     if (button.getAttribute("aria-label") === after) button.setAttribute("aria-label", before);
     if (!button.hasAttribute("title")) button.setAttribute("title", title);
-    if (text.data === display && display !== name2) text.data = name2;
+    if (text2.data === display && display !== name2) text2.data = name2;
   };
 }
 function PresentedFileLabel({ actionUrl, sessionId, useProjection, useChat, t }) {
-  const active = presets.has(useProjection("agentPreset"));
+  const active2 = presets.has(useProjection("agentPreset"));
   const [summary, setSummary] = React.useState("");
   const [marker, setMarker] = React.useState(null);
   const turn = Number(marker?.closest("[data-turn-tail]")?.getAttribute("data-turn-tail"));
-  const files = useChat((snapshot) => active && turn > 0 ? snapshot.timeline.turns.get(turn)?.data.get("deliverables")?.presented : void 0);
+  const files = useChat((snapshot) => active2 && turn > 0 ? snapshot.timeline.turns.get(turn)?.data.get("deliverables")?.presented : void 0);
   const label = React.useMemo(() => fileLabel(files, actionUrl, sessionId), [files, actionUrl, sessionId]);
   React.useLayoutEffect(() => {
-    if (marker && label && active) return labelCard(marker, label, t, setSummary);
-  }, [marker, label, active, t]);
-  return active ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+    if (marker && label && active2) return labelCard(marker, label, t, setSummary);
+  }, [marker, label, active2, t]);
+  return active2 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { ref: setMarker, children: summaryCss }),
     label && summary && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       SummaryAction,
@@ -4011,8 +4011,8 @@ function TitlePreview({ sessionId, title }) {
       view.removeEventListener("scroll", position, true);
     }
     function show() {
-      const active = row.ownerDocument.activeElement;
-      if (!row.contains(active) || !active.matches(":focus-visible") || row.matches(":hover")) return;
+      const active2 = row.ownerDocument.activeElement;
+      if (!row.contains(active2) || !active2.matches(":focus-visible") || row.matches(":hover")) return;
       if (!tip.matches(":popover-open")) tip.showPopover();
       if (!observer && view.IntersectionObserver) {
         observer = new view.IntersectionObserver(([change]) => {
@@ -4162,14 +4162,14 @@ function SessionTitle({ t, displayTitle, sessionId, useSessionAccess, useSession
   );
 }
 var documentName = /\.(?:docx|xlsx|pptx|pdf)$/iu;
-function decoded(text) {
+function decoded(text2) {
   try {
-    return decodeURIComponent(text);
+    return decodeURIComponent(text2);
   } catch {
-    return text;
+    return text2;
   }
 }
-function shareReply(text, cwd) {
+function shareReply(text2, cwd) {
   const files = /* @__PURE__ */ new Map();
   const root = cwd?.replaceAll("\\", "/").replace(/\/+$/, "");
   function file(path) {
@@ -4197,7 +4197,7 @@ function shareReply(text, cwd) {
     }
     return result;
   }
-  const clean = text.split(/\r?\n/u).map((line) => webParts(line).map((part, index) => {
+  const clean = text2.split(/\r?\n/u).map((line) => webParts(line).map((part, index) => {
     if (index % 2 === 0) return cleanLocal(part);
     const location = decoded(part);
     if (/(?:file:\/\/|\\\\|\b[a-z]:[\\/])/iu.test(location.slice(location.indexOf("://") + 3)) || root && location.includes(root + "/") || containsLocation(location.split(/[?#]/u).slice(1).join("?"))) return "\u2026";
@@ -4239,13 +4239,13 @@ function ReplyActions({ t, turn, seq, sessionId, useProjection, useSessions, use
   }, []);
   const share = React3.useMemo(() => {
     if (!tail || preset === "task-weekly") return null;
-    const text = tail.closing.blocks.filter((block) => block.kind === "text").map((block) => block.text).join("");
-    const output = shareReply(text, cwd);
+    const text2 = tail.closing.blocks.filter((block) => block.kind === "text").map((block) => block.text).join("");
+    const output = shareReply(text2, cwd);
     const names = new Set(output.files.map((file) => file.name.normalize("NFC").toLowerCase()));
     if (names.size !== output.files.length) {
       output.files = output.files.map((file, i) => ({ ...file, name: i + 1 + " \xB7 " + file.name }));
     }
-    return text !== output.clean && output.clean.replace(/[\s…]/gu, "") ? output : null;
+    return text2 !== output.clean && output.clean.replace(/[\s…]/gu, "") ? output : null;
   }, [tail, cwd, preset]);
   if (!tail || !canBranch && !share) return null;
   async function branch() {
@@ -4289,15 +4289,15 @@ function ReplyActions({ t, turn, seq, sessionId, useProjection, useSessions, use
 }
 function apply3(ctx) {
   ctx.effect(() => ctx.locale.register(locale2, { zh: dictionary2(0), en: dictionary2(1) }));
-  function register(name2, id, component, options = {}) {
-    ctx.slots.inject(name2, () => ctx.slots.register({ name: name2, id, locale: locale2, ...options }, component));
+  function register(name2, id2, component, options = {}) {
+    ctx.slots.inject(name2, () => ctx.slots.register({ name: name2, id: id2, locale: locale2, ...options }, component));
   }
   register("conversation.input.dock", "product-pm-permission", ComposerStatus, { order: 800 });
   register("sidebar.workspaces.session.menu.item", "product-pm-full-title", SessionTitle);
   register("conversation.chat.turnTail", "product-pm-reply-actions", ReplyActions, {
     inject: (sessionId) => ({
       fork: (atSeq) => ctx.sessions.fork({ sessionId, atSeq, increaseTitle: true }),
-      open: (id) => ctx.uiWorkspace.openSession(id)
+      open: (id2) => ctx.uiWorkspace.openSession(id2)
     })
   });
 }
@@ -4309,7 +4309,7 @@ __export(branding_exports, {
   apply: () => apply4,
   inject: () => inject4
 });
-var React9 = __toESM(require("react"), 1);
+var React20 = __toESM(require("react"), 1);
 
 // reading.jsx
 var React5 = __toESM(require("react"), 1);
@@ -4362,15 +4362,15 @@ function FileName({ file }) {
 }
 function Modal({ title, close, closeLabel, children }) {
   const dialog = React4.useRef(null);
-  const id = React4.useId();
+  const id2 = React4.useId();
   React4.useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
     return () => element.close();
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("dialog", { ref: dialog, className: "pm-dialog", "aria-labelledby": id, onCancel: close, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("dialog", { ref: dialog, className: "pm-dialog", "aria-labelledby": id2, onCancel: close, children: [
     /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "pm-row pm-spread", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { id, children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { id: id2, children: title }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "pm-link", onClick: close, children: closeLabel })
     ] }),
     children
@@ -4385,36 +4385,36 @@ function readingGroups(lines) {
     const slide = /^【第(\d+)页·(正文|备注)】(.*)$/u.exec(line);
     const key = sheet ? sheet[1] : slide ? "P" + slide[1] : "";
     if (!groups.has(key)) groups.set(key, { name: key, rows: [], lines: [], notes: [] });
-    const group = groups.get(key);
+    const group2 = groups.get(key);
     if (sheet) {
       const values = /* @__PURE__ */ Object.create(null);
       for (const cell of sheet[3].split("	")) {
         const match = /^([A-Z]+)\d+=(.*)$/u.exec(cell);
         if (match) values[match[1]] = match[2];
       }
-      group.rows.push({ num: Number(sheet[2]), values });
-    } else if (slide?.[2] === "\u5907\u6CE8") group.notes.push(slide[3]);
-    else group.lines.push(slide ? slide[3] : line);
+      group2.rows.push({ num: Number(sheet[2]), values });
+    } else if (slide?.[2] === "\u5907\u6CE8") group2.notes.push(slide[3]);
+    else group2.lines.push(slide ? slide[3] : line);
   }
   return [...groups.values()];
 }
 function visible(value) {
   return value?.replace(/（原值 [0-9.]+）$/u, "").replace(/（缓存值） \[=.*$/u, "") ?? "";
 }
-function tableHighlight(group) {
-  const head = group.rows.find((r) => r.num === 4)?.values;
-  const after = group.rows.filter((r) => r.num > 4);
+function tableHighlight(group2) {
+  const head = group2.rows.find((r) => r.num === 4)?.values;
+  const after = group2.rows.filter((r) => r.num > 4);
   if (head?.E === "\u5355\u6A21\u5F0F\u70B9\u6570" && head.A === "\u4F7F\u7528\u65B9\u5F0F") {
-    const rule = group.rows.find((r) => r.num === 2)?.values.A;
+    const rule = group2.rows.find((r) => r.num === 2)?.values.A;
     if (!rule || !/互斥|不合计|不作跨方式合计/u.test(rule)) return;
     return { kind: "usage", rule, rows: after.filter((r) => r.num === 5 || r.num === 6).map(({ num, values: v }) => ({ num, label: v.A, value: visible(v.E) })) };
   }
   if (head?.F === "\u8BA1\u5212\u5F00\u59CB" && head.G === "\u8BA1\u5212\u7ED3\u675F" && head.H === "\u6267\u884C\u72B6\u6001") {
-    const id = Object.keys(head).find((c) => ["\u4EFB\u52A1\u7F16\u53F7", "\u5173\u8054\u9700\u6C42", "\u9700\u6C42\u7F16\u53F7"].includes(head[c]));
-    if (!id) return;
-    return { kind: "plan", rows: after.filter(({ values: v }) => v[id] && !v[id].startsWith("\u5168\u8868")).map(({ num, values: v }) => ({
+    const id2 = Object.keys(head).find((c) => ["\u4EFB\u52A1\u7F16\u53F7", "\u5173\u8054\u9700\u6C42", "\u9700\u6C42\u7F16\u53F7"].includes(head[c]));
+    if (!id2) return;
+    return { kind: "plan", rows: after.filter(({ values: v }) => v[id2] && !v[id2].startsWith("\u5168\u8868")).map(({ num, values: v }) => ({
       num,
-      id: v[id],
+      id: v[id2],
       item: v.B,
       start: visible(v.F),
       end: visible(v.G),
@@ -4429,8 +4429,8 @@ var reading_default = ".pm-ui .pm-dialog:has(.pm-reading){width:min(820px,94vw);
 
 // reading.jsx
 var import_jsx_runtime5 = require("react/jsx-runtime");
-function Highlights({ group, t }) {
-  const summary = tableHighlight(group);
+function Highlights({ group: group2, t }) {
+  const summary = tableHighlight(group2);
   if (!summary?.rows.length) return null;
   if (summary.kind === "usage") return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "pm-points", children: [
     /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("strong", { children: summary.rule }),
@@ -4461,12 +4461,12 @@ function Highlights({ group, t }) {
     ] })
   ] }, row.num)) });
 }
-function ReadingBody({ group, t }) {
+function ReadingBody({ group: group2, t }) {
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Highlights, { group, t }),
-    group.rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { open: !tableHighlight(group), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Highlights, { group: group2, t }),
+    group2.rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { open: !tableHighlight(group2), children: [
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("summary", { children: t("cellText") }),
-      group.rows.map(({ num, values }) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "pm-record", children: Object.entries(values).map(([col, v]) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
+      group2.rows.map(({ num, values }) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "pm-record", children: Object.entries(values).map(([col, v]) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("b", { children: [
           col,
           num
@@ -4474,10 +4474,10 @@ function ReadingBody({ group, t }) {
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: v })
       ] }, col)) }, num))
     ] }),
-    group.lines.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: line }, i)),
-    group.notes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { children: [
+    group2.lines.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: line }, i)),
+    group2.notes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { children: [
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("summary", { children: t("slideNotes") }),
-      group.notes.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: line }, i))
+      group2.notes.map((line, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: line }, i))
     ] })
   ] });
 }
@@ -4511,7 +4511,7 @@ function Reading({ workspace, file, service, t, close }) {
       notify(errorKey(error, "READ_FAILED"));
     }
   }
-  const group = state.groups?.[index];
+  const group2 = state.groups?.[index];
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Modal, { title: file.name, close, closeLabel: t("close"), children: [
     /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("style", { children: reading_default }),
     /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "pm-reading", children: [
@@ -4541,13 +4541,13 @@ function Reading({ workspace, file, service, t, close }) {
         t(state.error),
         " ",
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "pm-link", type: "button", onClick: retry, children: t("retry") })
-      ] }) : !state.groups ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { role: "status", children: t("filesLoading") }) : !group ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { role: "status", children: t("summaryEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      ] }) : !state.groups ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { role: "status", children: t("filesLoading") }) : !group2 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { role: "status", children: t("summaryEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
         state.truncated && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "pm-warning", children: t("readingLimit") }),
         state.groups.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "pm-row pm-read-nav", children: state.groups.map((g, i) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", "aria-pressed": i === index, onClick: () => {
           select(i);
           body.current.scrollTop = 0;
         }, children: g.name || t("mainText") }, i)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { ref: body, role: "region", tabIndex: 0, "aria-label": group.name || t("mainText"), className: "pm-read-text", style: { fontSize: zoom * 0.15 + "px" }, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ReadingBody, { group, t }) })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { ref: body, role: "region", tabIndex: 0, "aria-label": group2.name || t("mainText"), className: "pm-read-text", style: { fontSize: zoom * 0.15 + "px" }, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ReadingBody, { group: group2, t }) })
       ] })
     ] })
   ] });
@@ -4555,7 +4555,7 @@ function Reading({ workspace, file, service, t, close }) {
 
 // ../package.json
 var name = "dsh-product-workbench";
-var version = "0.1.0-alpha.80";
+var version = "0.1.0-alpha.94";
 
 // ../node_modules/@deepseek-ai/dsh-util-workspace-path/lib/index.js
 var FILE_ADDRESS_PREFIX = "dsh-resource://file/";
@@ -4605,54 +4605,54 @@ function createDeliveries(ctx) {
     recovery = void 0;
     return host;
   }
-  function scope(workspace, explicit) {
+  function scope2(workspace, explicit) {
     const snapshot = snapshotForFiles();
     const current = snapshot.items.find((row) => row.workspaceId === workspace.workspaceId);
     if (!current || !workspace.path || workspace.path !== current.path) fail("WORKSPACE_CHANGED");
     const byId = sessions();
-    const ids = current.sessionIds.filter((id) => byId[id]?.cwd === current.path && !snapshot.archivedSessionIds?.includes(id));
+    const ids = current.sessionIds.filter((id2) => byId[id2]?.cwd === current.path && !snapshot.archivedSessionIds?.includes(id2));
     if (explicit && !ids.includes(explicit)) fail("WORKSPACE_CHANGED");
     return { ids, id: explicit ?? ids[0] };
   }
   function bound(workspace, file) {
     if (!valid(file.name) || file.path !== file.name || file.workspaceId !== workspace.workspaceId || file.workspacePath !== workspace.path) fail("INVALID_FILE");
-    return scope(workspace, file.sessionId).id || fail("NO_SESSION");
+    return scope2(workspace, file.sessionId).id || fail("NO_SESSION");
   }
-  async function call(workspace, id, action, path, signal, version2) {
-    if (!id) fail("NO_SESSION");
-    scope(workspace, id);
+  async function call(workspace, id2, action, path, signal, version2) {
+    if (!id2) fail("NO_SESSION");
+    scope2(workspace, id2);
     const api = ctx.remote.productPmKnowledge;
     if (!api?.deliveryAction) fail("UNAVAILABLE");
     const send = async () => {
       signal.throwIfAborted();
-      const result = await waitFor(signal, api.deliveryAction(id, JSON.stringify({ base: workspace.path, action, path, version: version2 })));
+      const result = await waitFor(signal, api.deliveryAction(id2, JSON.stringify({ base: workspace.path, action, path, version: version2 })));
       signal.throwIfAborted();
-      scope(workspace, id);
+      scope2(workspace, id2);
       if (!result?.ok) fail("ACCESS_DENIED");
       const info = JSON.parse(result.value);
       if (info.error) fail(info.error);
       return info;
     };
-    return waitFor(signal, ctx.sessions.using ? ctx.sessions.using(id, { source: "controllerOperation", signal }, send) : send());
+    return waitFor(signal, ctx.sessions.using ? ctx.sessions.using(id2, { source: "controllerOperation", signal }, send) : send());
   }
-  const listing = async (workspace, id, signal) => {
+  const listing = async (workspace, id2, signal) => {
     if (!ctx.remote.workspaceFiles?.list) fail("UNAVAILABLE");
-    const data = unpack(await waitFor(signal, ctx.remote.workspaceFiles.list(id, ".", signal)));
+    const data = unpack(await waitFor(signal, ctx.remote.workspaceFiles.list(id2, ".", signal)));
     signal.throwIfAborted();
-    scope(workspace, id);
+    scope2(workspace, id2);
     if (data.path !== "" && data.path !== ".") fail("WORKSPACE_CHANGED");
     return data;
   };
-  async function verify(workspace, file, signal) {
-    const id = bound(workspace, file);
+  async function verify2(workspace, file, signal) {
+    const id2 = bound(workspace, file);
     signal.throwIfAborted();
     if (typeof file.version !== "string" || !file.version.trim() || !ctx.remote.workspaceFiles?.stat) fail("VERSION_UNKNOWN");
-    const current = unpack(await waitFor(signal, ctx.remote.workspaceFiles.stat(id, file.name, signal)));
+    const current = unpack(await waitFor(signal, ctx.remote.workspaceFiles.stat(id2, file.name, signal)));
     signal.throwIfAborted();
     if (!current?.version) fail("VERSION_UNKNOWN");
     if (current.version !== file.version) fail("WORKSPACE_CHANGED");
     bound(workspace, file);
-    return { ...current, id };
+    return { ...current, id: id2 };
   }
   return {
     recover(base, value) {
@@ -4660,7 +4660,7 @@ function createDeliveries(ctx) {
     },
     verify: async (workspace, file, signal) => {
       try {
-        return await verify(workspace, file, deadline(signal));
+        return await verify2(workspace, file, deadline(signal));
       } catch (error) {
         if (error.name === "TimeoutError") fail("TIMEOUT");
         throw error;
@@ -4670,24 +4670,50 @@ function createDeliveries(ctx) {
     canDownload: true,
     canPreview: !!ctx.sidebarRight,
     canReveal: false,
+    async beginFill(workspace, signal) {
+      const stop = deadline(signal);
+      if (scope2(workspace).id) return;
+      const id2 = await waitFor(stop, ctx.sessions.create({ workspaceId: workspace.workspaceId, agentPreset: "standard" }));
+      await waitFor(stop, ctx.sessions.using(id2, { source: "controllerOperation", signal: stop }, async () => {
+        if (sessions()[id2]?.cwd !== workspace.path) fail("WORKSPACE_CHANGED");
+      }));
+    },
+    async fill(action, { workspace, ...input }, signal) {
+      const id2 = scope2(workspace).id || fail("NO_SESSION");
+      const stop = deadline(signal, ["generate", "omniGenerate", "omniEdit", "omniConfirm"].includes(action) ? 245e3 : ["discover", "tasks", "omniSearch", "omniRecent", "omniReturnPreview", "omniReturnConfirm", "omniEvidence", "omniForms", "omniOnline", "omniAttachments", "omniOpen"].includes(action) ? 95e3 : 32e3);
+      const api = ctx.remote.productPmKnowledge;
+      if (!api?.fillAction) fail("UNAVAILABLE");
+      const invoke = async () => {
+        stop.throwIfAborted();
+        scope2(workspace, id2);
+        const result = await waitFor(stop, api.fillAction(id2, JSON.stringify({ base: workspace.path, action, input })));
+        stop.throwIfAborted();
+        scope2(workspace, id2);
+        if (!result?.ok) fail(action === "omniConfirm" || action === "omniReturnConfirm" ? "UNKNOWN" : "ACCESS_DENIED");
+        const response = JSON.parse(result.value);
+        if (response.error) fail(response.error);
+        return response;
+      };
+      return waitFor(stop, ctx.sessions.using(id2, { source: "controllerOperation", signal: stop }, invoke));
+    },
     async check(workspace) {
-      const id = scope(workspace).id || fail("NO_SESSION");
-      await listing(workspace, id, deadline());
+      const id2 = scope2(workspace).id || fail("NO_SESSION");
+      await listing(workspace, id2, deadline());
     },
     async list(workspace, signal) {
-      const { id, ids } = scope(workspace);
-      if (!id) return [];
+      const { id: id2, ids } = scope2(workspace);
+      if (!id2) return [];
       const stop = deadline(signal);
-      const data = await listing(workspace, id, stop);
+      const data = await listing(workspace, id2, stop);
       const rows = data.entries.filter((e) => e.type === "file" && valid(e.name) && !/^工作台自检-[0-9a-f]{8}\.docx$/u.test(e.name));
       const files = rows.map(({ name: name2, size }) => ({ name: name2, path: name2, size, workspaceId: workspace.workspaceId, workspacePath: workspace.path, origin: "unknown" }));
       if (rows.length) {
         let receipts = [];
         try {
-          receipts = (await call(workspace, id, "receipts", void 0, stop)).receipts;
+          receipts = (await call(workspace, id2, "receipts", void 0, stop)).receipts;
         } catch {
           stop.throwIfAborted();
-          scope(workspace, id);
+          scope2(workspace, id2);
         }
         const byKey = new Map(receipts.map((r) => [r.token, r]));
         const byName = /* @__PURE__ */ new Map();
@@ -4700,7 +4726,7 @@ function createDeliveries(ctx) {
               const file = files[next++];
               let result;
               try {
-                result = await waitFor(stop, ctx.remote.workspaceFiles.stat(id, file.path, stop));
+                result = await waitFor(stop, ctx.remote.workspaceFiles.stat(id2, file.path, stop));
               } catch {
                 stop.throwIfAborted();
                 continue;
@@ -4729,41 +4755,41 @@ function createDeliveries(ctx) {
         }
       }
       stop.throwIfAborted();
-      scope(workspace, id);
+      scope2(workspace, id2);
       files.sort((a, b) => (b.updatedAt ?? b.lastGeneratedAt ?? 0) - (a.updatedAt ?? a.lastGeneratedAt ?? 0) || a.name.localeCompare(b.name, "zh", { numeric: true }));
       files.truncated = !!data.truncated;
       return files;
     },
     async reading(workspace, file, signal) {
       const stop = deadline(signal, 22e3);
-      const { id } = await verify(workspace, file, stop);
-      const data = await call(workspace, id, "reading", file.path, stop, file.version);
-      await verify(workspace, file, stop);
+      const { id: id2 } = await verify2(workspace, file, stop);
+      const data = await call(workspace, id2, "reading", file.path, stop, file.version);
+      await verify2(workspace, file, stop);
       return data;
     },
     async loadSummary(workspace, file, signal) {
       const stop = deadline(signal, 2e4);
-      const { id } = await verify(workspace, file, stop);
-      const data = await call(workspace, id, "summary", file.path, stop, file.version);
-      await verify(workspace, file, stop);
+      const { id: id2 } = await verify2(workspace, file, stop);
+      const data = await call(workspace, id2, "summary", file.path, stop, file.version);
+      await verify2(workspace, file, stop);
       return data.summary ?? "";
     },
     async smokeTest(workspace) {
-      const id = scope(workspace).id || fail("NO_SESSION");
-      const { name: name2 } = await call(workspace, id, "smoke", void 0, deadline(null, 7e4));
+      const id2 = scope2(workspace).id || fail("NO_SESSION");
+      const { name: name2 } = await call(workspace, id2, "smoke", void 0, deadline(null, 7e4));
       return name2;
     },
     async preview(workspace, file) {
-      const { id } = await verify(workspace, file, deadline());
+      const { id: id2 } = await verify2(workspace, file, deadline());
       const sidebar = ctx.sidebarRight;
       if (!sidebar) fail("UNAVAILABLE");
-      ctx.uiWorkspace.openSession(id);
+      ctx.uiWorkspace.openSession(id2);
       for (let n = 0; n < 100; n++) {
         await new Promise((resolve) => setTimeout(resolve, 30));
         const mounted = sidebar.mounted.getSnapshot();
-        if (mounted === id) {
-          await verify(workspace, file, deadline());
-          sidebar.openResource(fileAddressFor(id, workspace.path, file.path));
+        if (mounted === id2) {
+          await verify2(workspace, file, deadline());
+          sidebar.openResource(fileAddressFor(id2, workspace.path, file.path));
           return;
         }
         if (mounted !== void 0 && n > 5) fail("WORKSPACE_CHANGED");
@@ -4772,7 +4798,7 @@ function createDeliveries(ctx) {
     },
     openProjectSession(workspace, row) {
       if (!row?.id || row.cwd !== workspace.path) fail("WORKSPACE_CHANGED");
-      ctx.uiWorkspace.openSession(scope(workspace, row.id).id);
+      ctx.uiWorkspace.openSession(scope2(workspace, row.id).id);
     },
     openSession(workspace, file) {
       if (!file.sessionId) fail("NO_SESSION");
@@ -4780,19 +4806,19 @@ function createDeliveries(ctx) {
     },
     async download(workspace, file) {
       const stop = deadline(null, 6e4);
-      const { id, version: version2, bytes } = await verify(workspace, file, stop);
+      const { id: id2, version: version2, bytes } = await verify2(workspace, file, stop);
       if (!Number.isSafeInteger(bytes) || bytes < 1 || bytes > 50 * 1024 * 1024) fail("INVALID_FILE");
       const buffers = [];
       let offset = 0;
       while (offset < bytes) {
         bound(workspace, file);
-        const chunk = unpack(await waitFor(stop, ctx.remote.workspaceFiles.readBytes(id, file.path, { range: { offset, length: Math.min(bytes - offset, 512 * 1024) } }, stop)));
+        const chunk = unpack(await waitFor(stop, ctx.remote.workspaceFiles.readBytes(id2, file.path, { range: { offset, length: Math.min(bytes - offset, 512 * 1024) } }, stop)));
         if (chunk.version !== version2 || chunk.offset !== offset || !chunk.data?.byteLength || chunk.bytes !== bytes) fail("WORKSPACE_CHANGED");
         buffers.push(chunk.data);
         offset += chunk.data.byteLength;
       }
       if (offset !== bytes) fail("INVALID_FILE");
-      await verify(workspace, file, stop);
+      await verify2(workspace, file, stop);
       const url = URL.createObjectURL(new Blob(buffers, { type: "application/octet-stream" }));
       try {
         const a = document.createElement("a");
@@ -4829,8 +4855,8 @@ function moveFile(files, from, to) {
   next.splice(to, 0, ...next.splice(from, 1));
   return next;
 }
-function draftKey(id, file) {
-  return JSON.stringify([id, file?.path || ""]);
+function draftKey(id2, file) {
+  return JSON.stringify([id2, file?.path || ""]);
 }
 async function sameContent(a, b) {
   if (a.size !== b.size) return false;
@@ -4943,48 +4969,7 @@ var workbench_default = '.pm-ui {\n  --pm-base:#fff;\n  --pm-ink:#1a2538;\n  --p
 
 // tasks.jsx
 var import_jsx_runtime7 = require("react/jsx-runtime");
-function Entry({ id, t, reason, start, general = false }) {
-  const description = React7.useId();
-  const name2 = t(id + ".name");
-  const format = t(id + ".format");
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
-    "button",
-    {
-      type: "button",
-      className: general ? "pm-link pm-general" : "product-pm-card",
-      disabled: !!reason,
-      "data-pm-task": id,
-      "aria-label": name2,
-      "aria-describedby": description + (reason ? " pm-reason" : ""),
-      onClick: () => start(id),
-      children: [
-        !general && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "pm-symbol", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: id, size: 19 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "pm-words", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { children: name2 }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { id: description, className: general ? "pm-sr" : "pm-muted", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "pm-sr", children: [
-              t(id + ".detail"),
-              " \xB7 "
-            ] }),
-            format
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: general ? "right" : "open", size: 15 })
-      ]
-    }
-  );
-}
-function TaskRail({ t, reason, start }) {
-  const general = materials.find((item) => item.id === "material-general-report");
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "pm-rail", children: [["tasks", tasks], ["materials", materials.filter((entry) => entry !== general)]].map(([name2, rows]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { "aria-labelledby": "pm-" + name2, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row pm-spread pm-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { tabIndex: -1, id: "pm-" + name2, "aria-describedby": reason ? "pm-reason" : void 0, children: t(name2 + ".title") }),
-      name2 === "materials" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Entry, { general: true, id: general.id, ...{ t, reason, start } })
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "pm-entries", children: rows.map(({ id }) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Entry, { ...{ id, t, reason, start } }, id)) })
-  ] }, name2)) });
-}
-function Suggestions({ t, id, fill, guided, onGuide, pending = false, disabled = false, showExample }) {
+function Suggestions({ t, id: id2, fill, guided, onGuide, pending = false, disabled = false, showExample }) {
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row pm-starters", children: [
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
       "button",
@@ -5001,11 +4986,11 @@ function Suggestions({ t, id, fill, guided, onGuide, pending = false, disabled =
         ]
       }
     ),
-    showExample && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", disabled, className: "pm-link", onClick: () => fill(t(id + ".example")), children: t("example") })
+    showExample && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", disabled, className: "pm-link", onClick: () => fill(t(id2 + ".example")), children: t("example") })
   ] });
 }
-function resolveDraft(drafts, id, file, resume = false) {
-  const saved = drafts.get(draftKey(id, file));
+function resolveDraft(drafts, id2, file, resume = false) {
+  const saved = drafts.get(draftKey(id2, file));
   if (saved) {
     const sameFile = file && saved.scope === "files" && saved.selected.length === 1 && saved.selected[0].path === file.path;
     const needsChoice = !resume && !sameFile && (file || saved.scope === "files" || saved.attachments.length);
@@ -5027,11 +5012,11 @@ function resolveDraft(drafts, id, file, resume = false) {
   };
 }
 function Compose({ t, initial, files, start, back, reason, drafts, workspace, data, canList, project, refresh }) {
-  const [id, setId] = React7.useState(initial.id);
-  const source = id === initial.id ? initial.file : void 0;
-  const key = draftKey(id, source);
-  const [editor, edit] = React7.useState(() => resolveDraft(drafts, id, source, initial.resume));
-  const { draft, scope, selected, guided, attachments, mode, plan, reconfirm } = editor;
+  const [id2, setId] = React7.useState(initial.id);
+  const source = id2 === initial.id ? initial.file : void 0;
+  const key = draftKey(id2, source);
+  const [editor, edit] = React7.useState(() => resolveDraft(drafts, id2, source, initial.resume));
+  const { draft, scope: scope2, selected, guided, attachments, mode, plan, reconfirm } = editor;
   const [busy, setBusy] = React7.useState(false);
   const [checking, setChecking] = React7.useState(false);
   const [failure, setFailure] = React7.useState("");
@@ -5041,7 +5026,7 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
   const heading = React7.useRef(null);
   const field = React7.useRef(null);
   const pending = React7.useRef();
-  const locked = busy || checking;
+  const locked2 = busy || checking;
   React7.useLayoutEffect(() => {
     heading.current.focus();
     return () => pending.current?.abort();
@@ -5071,7 +5056,7 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
   async function addFiles(event) {
     const batch = Array.from(event.currentTarget.files || []);
     event.currentTarget.value = "";
-    if (!batch.length || locked) return;
+    if (!batch.length || locked2) return;
     const controller = new AbortController();
     pending.current = controller;
     setChecking(true);
@@ -5087,13 +5072,13 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
       setChecking(false);
     }
   }
-  const outline = t(id + ".outline").split("\n").filter(Boolean);
-  const fields = t(id + ".recommendedFields").split("\n").filter(Boolean);
-  const template = materials.find((item) => item.id === id)?.templateId;
+  const outline = t(id2 + ".outline").split("\n").filter(Boolean);
+  const fields2 = t(id2 + ".recommendedFields").split("\n").filter(Boolean);
+  const template = materials.find((item) => item.id === id2)?.templateId;
   const changes = data.loading ? [] : changedFiles(selected, files);
-  const missing = scope === "files" && (!selected.length && !attachments.length || changes.length > 0 || data.loading && selected.length > 0);
+  const missing = scope2 === "files" && (!selected.length && !attachments.length || changes.length > 0 || data.loading && selected.length > 0);
   async function enter() {
-    if (locked || missing || reason || unavailable || editor.needsChoice) return;
+    if (locked2 || missing || reason || unavailable || editor.needsChoice) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -5105,14 +5090,14 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
         markUnavailable(bad);
         return;
       }
-      const sources = scope === "files" ? selected : [];
+      const sources = scope2 === "files" ? selected : [];
       const notes = [template && mode !== "auto" && t("deck." + mode + "Text"), template && plan && t("deck.planText")].filter(Boolean);
       const prompt = prepareTaskPrompt(t, {
-        scope: scope === "files" && !sources.length ? "input" : scope,
+        scope: scope2 === "files" && !sources.length ? "input" : scope2,
         files: sources,
         draft: notes.length ? [draft, ...notes].filter(Boolean).join("\n\n") : draft
       });
-      await start(workspace, id, prompt, controller.signal, sources, guided, attachments);
+      await start(workspace, id2, prompt, controller.signal, sources, guided, attachments);
       if (!controller.signal.aborted) {
         drafts.delete(key);
         const last = drafts.get("lastDraft");
@@ -5129,21 +5114,21 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
   }
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "pm-compose", children: [
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row pm-spread", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "pm-link", onClick: () => back(drafts.get(key) ? { id, file: source, resume: true, displayFile: scope === "files" ? selected[0] : null } : null), disabled: locked, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "pm-link", onClick: () => back(drafts.get(key) ? { id: id2, file: source, resume: true, displayFile: scope2 === "files" ? selected[0] : null } : null), disabled: locked2, children: [
         "\u2039 ",
         t("back")
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("select", { "aria-label": t("task.switch"), value: id, disabled: locked, onChange: (event) => switchTask(event.target.value), children: entries.map((item) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: item.id, children: t(item.id + ".name") }, item.id)) })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("select", { "aria-label": t("task.switch"), value: id2, disabled: locked2, onChange: (event) => switchTask(event.target.value), children: entries.map((item) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: item.id, children: t(item.id + ".name") }, item.id)) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row pm-title", "aria-live": "polite", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { tabIndex: -1, ref: heading, children: t(id + ".name") }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "pm-accent", children: t(id + ".format") })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { tabIndex: -1, ref: heading, children: t(id2 + ".name") }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "pm-accent", children: t(id2 + ".format") })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: t(id + ".detail") }),
-    !!fields.length && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "pm-muted", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: t(id2 + ".detail") }),
+    !!fields2.length && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "pm-muted", children: [
       t("task.fields"),
       " \xB7 ",
-      fields.join(" / ")
+      fields2.join(" / ")
     ] }),
     outline.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("details", { className: "pm-outline-list", children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("summary", { children: [
@@ -5152,22 +5137,22 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
         outline.length
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("ol", { children: outline.map((line, index) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("li", { children: line }, index)) })
-    ] }, id),
+    ] }, id2),
     template && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-deck", children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { children: [
         t("deck.mode"),
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("select", { value: mode, disabled: locked, onChange: (event) => update({ mode: event.target.value }), children: ["auto", "discussion", "full"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value, children: t("deck." + value) }, value)) })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("select", { value: mode, disabled: locked2, onChange: (event) => update({ mode: event.target.value }), children: ["auto", "discussion", "full"].map((value) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value, children: t("deck." + value) }, value)) })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "pm-muted", children: t("deck." + mode + "Hint") }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: plan, disabled: locked, onChange: (event) => update({ plan: event.target.checked }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", checked: plan, disabled: locked2, onChange: (event) => update({ plan: event.target.checked }) }),
         " ",
         t("deck.plan")
       ] })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-editor", children: [
-      scope === "files" && selected.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "pm-source-tags", children: selected.map((file) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { title: file.version, children: [
+      scope2 === "files" && selected.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "pm-source-tags", children: selected.map((file) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { title: file.version, children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("bdi", { children: file.name }),
         " \xB7 ",
         versionLabel(file) || t("unknown")
@@ -5178,7 +5163,7 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
           ref: field,
           "aria-label": t("task.prompt"),
           value: draft,
-          disabled: locked,
+          disabled: locked2,
           rows: draft.length > 200 ? 9 : draft.length > 90 ? 6 : 4,
           placeholder: t("task.placeholder"),
           onChange: (event) => update({ draft: event.target.value })
@@ -5188,9 +5173,9 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
         Suggestions,
         {
           t,
-          id,
+          id: id2,
           guided,
-          disabled: locked,
+          disabled: locked2,
           showExample: !draft.trim(),
           onGuide: (value) => update({ guided: value }),
           fill: (value) => {
@@ -5211,7 +5196,7 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
           "button",
           {
             type: "button",
-            disabled: locked,
+            disabled: locked2,
             "aria-label": t("scope.remove") + " " + file.name + " " + (index + 1),
             title: file.name,
             onClick: () => {
@@ -5247,13 +5232,13 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
       editor.needsChoice && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-warning pm-changes", role: "status", children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { children: t("scope.prior") }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "pm-link", disabled: locked, onClick: () => update({ needsChoice: false }), children: t("scope.keep") }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "pm-link", disabled: locked2, onClick: () => update({ needsChoice: false }), children: t("scope.keep") }),
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
             "button",
             {
               type: "button",
               className: "pm-link",
-              disabled: locked,
+              disabled: locked2,
               onClick: () => update({ needsChoice: false, attachments: [], selected: source ? [pin(source)] : [], scope: source ? "files" : "input" }),
               children: t(source ? "scope.baseOnly" : "scope.inputOnly")
             }
@@ -5270,15 +5255,15 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
               "select",
               {
                 "aria-label": t("scope.title"),
-                value: scope,
-                disabled: locked,
+                value: scope2,
+                disabled: locked2,
                 onChange: (event) => update({ scope: event.target.value, reconfirm: false }),
                 children: ["input", "files", "project"].map((key2) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { value: key2, children: t("scope." + key2) }, key2))
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { ref: picker, hidden: true, type: "file", multiple: true, disabled: locked, onChange: addFiles }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "pm-link", disabled: locked, onClick: () => picker.current.click(), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { ref: picker, hidden: true, type: "file", multiple: true, disabled: locked2, onChange: addFiles }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "pm-link", disabled: locked2, onClick: () => picker.current.click(), children: [
             /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "file" }),
             t("scope.choose")
           ] })
@@ -5287,20 +5272,20 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
           pending.current?.abort();
           setBusy(false);
         }, children: t("cancel") }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "pm-primary", disabled: locked || !!reason || missing || !!unavailable || !!editor.needsChoice, onClick: enter, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "pm-primary", disabled: locked2 || !!reason || missing || !!unavailable || !!editor.needsChoice, onClick: enter, children: [
           t(busy ? "task.wait" : "task.next"),
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { name: "right" })
         ] })
       ] }),
-      scope === "project" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { role: "status", className: "pm-source-hint", children: [
+      scope2 === "project" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { role: "status", className: "pm-source-hint", children: [
         t("scope.allow"),
         " \xB7 ",
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("bdi", { children: project })
       ] }),
-      scope === "files" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(VersionChanges, { ...{ t, changes, selected }, disabled: locked, onSelect: (value) => update({ selected: value }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("fieldset", { className: "pm-checks", "aria-label": t("scope.list"), disabled: locked, children: [
+      scope2 === "files" && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(VersionChanges, { ...{ t, changes, selected }, disabled: locked2, onSelect: (value) => update({ selected: value }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("fieldset", { className: "pm-checks", "aria-label": t("scope.list"), disabled: locked2, children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row pm-spread", children: [
             /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("strong", { children: [
               t("scope.list"),
@@ -5325,11 +5310,11 @@ function Compose({ t, initial, files, start, back, reason, drafts, workspace, da
   ] });
 }
 function TaskDock({ t, session, input, useProjection, fillDraft, sessionKey, syncGuide }) {
-  const id = useProjection("agentPreset");
-  if (!session.blank || !entries.some((item) => item.id === id)) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(BlankTask, { ...{ t, id, input, fillDraft, syncGuide } }, sessionKey + "/" + id);
+  const id2 = useProjection("agentPreset");
+  if (!session.blank || !entries.some((item) => item.id === id2)) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(BlankTask, { ...{ t, id: id2, input, fillDraft, syncGuide } }, sessionKey + "/" + id2);
 }
-function BlankTask({ t, id, input, fillDraft, syncGuide }) {
+function BlankTask({ t, id: id2, input, fillDraft, syncGuide }) {
   const [failed, setFailed] = React7.useState(false);
   const [state, setState] = React7.useState({ enabled: false, pending: true });
   const request = React7.useRef(0);
@@ -5337,7 +5322,7 @@ function BlankTask({ t, id, input, fillDraft, syncGuide }) {
     const current = ++request.current;
     setState((old) => ({ enabled: old.enabled, pending: true }));
     try {
-      const value = await syncGuide(id, enabled);
+      const value = await syncGuide(id2, enabled);
       if (current === request.current) setState({ enabled: value });
     } catch {
       if (current === request.current) setState((old) => ({ enabled: old.enabled, error: true }));
@@ -5348,25 +5333,25 @@ function BlankTask({ t, id, input, fillDraft, syncGuide }) {
     return () => {
       ++request.current;
     };
-  }, [id]);
-  const empty = input.phase === "plain" && input.draft === "" && !input.attachmentIds.length;
+  }, [id2]);
+  const empty2 = input.phase === "plain" && input.draft === "" && !input.attachmentIds.length;
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "pm-ui pm-dock", children: [
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("style", { children: workbench_default }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-row", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: t(id + ".name") }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "pm-accent", children: t(id + ".format") })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: t(id2 + ".name") }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "pm-accent", children: t(id2 + ".format") })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "pm-muted", children: t(id + ".detail") }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "pm-muted", children: t(id2 + ".detail") }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
       Suggestions,
       {
         t,
-        id,
+        id: id2,
         guided: state.enabled,
         pending: state.pending,
         disabled: !!state.error,
         onGuide: sync,
-        showExample: empty,
+        showExample: empty2,
         fill: (value) => {
           try {
             fillDraft(value);
@@ -5390,14 +5375,14 @@ function BlankTask({ t, id, input, fillDraft, syncGuide }) {
         }
       )
     ] }),
-    failed && empty && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { role: "alert", children: t("task.keep") })
+    failed && empty2 && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { role: "alert", children: t("task.keep") })
   ] });
 }
 function WeeklyCopy({ t, useProjection, useChat, turn, seq }) {
-  const id = useProjection("agentPreset");
-  const body = useChat((snapshot) => id === "task-weekly" ? weeklyBody(snapshot, turn.turn ?? turn, seq) : "");
+  const id2 = useProjection("agentPreset");
+  const body = useChat((snapshot) => id2 === "task-weekly" ? weeklyBody(snapshot, turn.turn ?? turn, seq) : "");
   const [result, setResult] = React7.useState("");
-  const issue = useChat((snapshot) => id === "task-weekly" && !body ? weeklyIssue(snapshot, turn.turn ?? turn, seq) : "");
+  const issue = useChat((snapshot) => id2 === "task-weekly" && !body ? weeklyIssue(snapshot, turn.turn ?? turn, seq) : "");
   if (!body) return issue ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "pm-ui", children: [
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("style", { children: workbench_default }),
     /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "pm-warning", children: t(issue) })
@@ -5437,14 +5422,17 @@ function registerTaskExtensions(ctx, locale3) {
   }, WeeklyCopy));
 }
 
+// project-home.jsx
+var React10 = __toESM(require("react"), 1);
+
 // recent.jsx
 var React8 = __toESM(require("react"), 1);
 var import_jsx_runtime8 = require("react/jsx-runtime");
-function useFiles(service, workspace, active, revision, eligible) {
+function useFiles(service, workspace, active2, revision, eligible) {
   const [state, setState] = React8.useState({ files: [], loading: false });
   const sessionKey = JSON.stringify(eligible);
   React8.useEffect(() => {
-    if (!active || !workspace) {
+    if (!active2 || !workspace) {
       setState({ files: [], loading: false });
       return;
     }
@@ -5460,20 +5448,11 @@ function useFiles(service, workspace, active, revision, eligible) {
       if (!signal.aborted) setState({ files: [], error: errorKey(error, "READ_FAILED") });
     });
     return () => controller.abort();
-  }, [active, workspace?.workspaceId, workspace?.path, sessionKey, revision, service]);
+  }, [active2, workspace?.workspaceId, workspace?.path, sessionKey, revision, service]);
   return state;
 }
-function Time({ file }) {
-  const date = new Date(file.updatedAt);
-  if (file.updatedAt == null || !Number.isFinite(date.valueOf())) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("time", { className: "pm-muted", dateTime: date.toISOString(), title: date.toLocaleString(), children: new Intl.DateTimeFormat(void 0, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date) });
-}
-function FileMark({ file }) {
-  const type = file.name.split(".").at(-1).toLowerCase();
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "pm-symbol pm-" + type, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: type === "xlsx" ? "sheet" : type === "pptx" ? "material-product-launch-plan" : "file", size: 18 }) });
-}
 function Summary({ file, t, service, workspace }) {
-  const [text, setText] = React8.useState(file.summary);
+  const [text2, setText] = React8.useState(file.summary);
   const [busy, setBusy] = React8.useState(false);
   const [error, setError] = React8.useState("");
   const request = React8.useRef();
@@ -5492,7 +5471,7 @@ function Summary({ file, t, service, workspace }) {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
-  if (text) return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "pm-summary", children: text });
+  if (text2) return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "pm-summary", children: text2 });
   return service.loadSummary && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row", children: [
     /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-link", disabled: busy, onClick: load, children: t(busy ? "filesLoading" : "summary") }),
     error && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { role: "alert", children: t(error) })
@@ -5638,250 +5617,4012 @@ function Review({ t, workspace, data, start, refresh, close, review, setReview }
     ] })
   ] }) });
 }
-function Recent({ t, workspace, service, data, refresh, reason, choose, run, start, preview, focusPath, setFocusPath, lastDraft, canList, drafts }) {
-  const [all, setAll] = React8.useState(false);
-  const [search, setSearch] = React8.useState("");
-  const [mode, setMode] = React8.useState("");
-  const [review, changeReview] = React8.useState(() => drafts?.get("review") ?? null);
+
+// project-home-icons.jsx
+var React9 = __toESM(require("react"), 1);
+var import_jsx_runtime9 = require("react/jsx-runtime");
+function Illustration() {
+  const prefix = "ph-" + React9.useId().replace(/:/g, "") + "-";
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 360 222", width: "360", height: "222", fill: "none", "aria-hidden": "true", className: "ph-illustration", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("defs", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("linearGradient", { id: prefix + "card", x1: ".15", y1: "0", x2: ".9", y2: "1", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { stopColor: "#fcfdff" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { offset: "1", stopColor: "#eeefff" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("linearGradient", { id: prefix + "lav", x1: ".12", y1: "0", x2: ".6", y2: "1", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { stopColor: "#b4a8ff" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { offset: ".68", stopColor: "#8b78ef" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { offset: "1", stopColor: "#7060e1" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("linearGradient", { id: prefix + "mint", x1: ".15", y1: ".1", x2: ".85", y2: "1", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { stopColor: "#50e8bd" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { offset: "1", stopColor: "#11ab89" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("linearGradient", { id: prefix + "wing", x1: ".12", y1: "0", x2: ".7", y2: "1", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { stopColor: "#71c4ff" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { offset: "1", stopColor: "#2674f9" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("linearGradient", { id: prefix + "rowhead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { stopColor: "#8576f7" }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("stop", { offset: "1", stopColor: "#a999ff" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("filter", { id: prefix + "sh", x: "-55%", y: "-65%", width: "220%", height: "240%", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("feDropShadow", { dx: "1", dy: "10", stdDeviation: "10", floodColor: "#5752ae", floodOpacity: ".18" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("filter", { id: prefix + "shadow", x: "-40%", y: "-60%", width: "190%", height: "250%", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("feDropShadow", { dx: "0", dy: "4", stdDeviation: "3", floodColor: "#4839aa", floodOpacity: ".17" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("pattern", { id: prefix + "dots", width: "11", height: "11", patternUnits: "userSpaceOnUse", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "2", cy: "2", r: "1.05", fill: "#a49dfb", opacity: ".42" }) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ellipse", { cx: "209", cy: "121", rx: "123", ry: "83", transform: "rotate(-22 209 121)", fill: "#dfdcff", opacity: ".58" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M25 174 286 23M34 208 340 30M140 215 347 94", stroke: "white", strokeWidth: "1", opacity: ".48" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "249", y: "34", width: "83", height: "73", fill: "url(#" + prefix + "dots)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "57", y: "139", width: "77", height: "56", fill: "url(#" + prefix + "dots)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { transform: "rotate(12 202 111)", filter: "url(#" + prefix + "sh)", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "130", y: "39", width: "151", height: "143", rx: "15", fill: "#7162d6" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "130", y: "35", width: "151", height: "143", rx: "15", fill: "url(#" + prefix + "lav)", stroke: "#b5a9fa", strokeWidth: "1.5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M155 55h62M155 65h78", stroke: "#d4cdff", strokeWidth: "4", strokeLinecap: "round" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { transform: "rotate(-10 185 115)", filter: "url(#" + prefix + "sh)", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "106", y: "41", width: "151", height: "146", rx: "15", fill: "#b4aaf3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "105", y: "37", width: "151", height: "146", rx: "15", fill: "url(#" + prefix + "card)", stroke: "#fff", strokeWidth: "2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "121", y: "55", width: "47", height: "6", rx: "3", fill: "#7564e9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "121", y: "68", width: "79", height: "4", rx: "2", fill: "#d7d3f8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "230", cy: "59", r: "3", fill: "#b3abfb" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "220", cy: "59", r: "3", fill: "#d2ccfd" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "120", y: "85", width: "120", height: "80", rx: "5", fill: "#fff", stroke: "#d7d5f9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M120 90a5 5 0 0 1 5-5h110a5 5 0 0 1 5 5v12H120Z", fill: "url(#" + prefix + "rowhead)" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M120 118h120m-120 16h120m-120 16h120M143 102v63m55-63v63", stroke: "#d6d5fa", strokeWidth: "1.4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M143 85v17m55-17v17", stroke: "#ffffff", opacity: ".45" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "144", y: "119", width: "53", height: "14", fill: "#e9e6ff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m128 109 2.3 2.5 4.8-5m-7.1 18.5 2.3 2.5 4.8-5m-7.1 18.5 2.3 2.5 4.8-5", stroke: "#7b6af6", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M153 110h23m-23 16h32m-32 16h19m-19 16h26m28-48h17m-17 16h13", stroke: "#c1bafd", strokeLinecap: "round", strokeWidth: "3.5" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M20 121c33 23 65 9 55-8-11-19-42 4-15 25 22 17 54-15 49-51", stroke: "#8a82ee", strokeDasharray: "4.2 5.4", strokeWidth: "2.1", strokeLinecap: "round" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { filter: "url(#" + prefix + "shadow)", transform: "rotate(-6 80 70)", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m40 60 83-29-38 76-10-31Z", fill: "url(#" + prefix + "wing)" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m75 76 48-45-37 76Z", fill: "#4364e3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m75 76 48-45-40 52-2 17Z", fill: "#a2d5ff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M40 60 123 31 75 76Z", fill: "url(#" + prefix + "wing)" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M83 83 123 31 103 101Z", fill: "#72baff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M43 60 122 31", stroke: "#aedbff", strokeWidth: "1.6", strokeLinecap: "round" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { filter: "url(#" + prefix + "shadow)", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "253", cy: "153", r: "30", fill: "#218e85" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "253", cy: "150", r: "30", fill: "url(#" + prefix + "mint)", stroke: "#ecfffa", strokeWidth: "3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m240 151 8 8 17-18", stroke: "#fff", strokeWidth: "6", strokeLinecap: "round", strokeLinejoin: "round" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M301 87q1 11 12 12-11 1-12 12-1-11-12-12 11-1 12-12Z", fill: "#877af2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M103 161q1 10 11 11-10 1-11 11-1-10-11-11 10-1 11-11Z", fill: "#b6a6ff" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "164", cy: "19", r: "3", fill: "#a69dfa" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "316", cy: "140", r: "3.4", fill: "#9a93ed" })
+  ] });
+}
+function DingIcon() {
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 24 24", className: "ph-ding", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { fill: "#168bff", d: "M2 4.5C2 2.85 3.4 1.5 5 1.5h14c1.7 0 3 1.35 3 3V19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m5.6 5.3 12.1 3.2c.7.2.9.6.5 1.4l-2.8 4.5h2.1l-5.2 5.9 1-4.1h-2.6l1-2.1-2.7-.5q-1-.2-1.7-2l5.6.7-5.2-2q-.7-.3-1.3-2.1l7 1.7-6.2-2.5Q6 7 5.6 5.3", fill: "#fff" })
+  ] });
+}
+function FileIcon({ file }) {
+  const extension = file.name.split(".").pop().toLowerCase();
+  const type = { xlsx: "xls", xlsm: "xls", docx: "doc", pptx: "ppt", pdf: "pdf" }[extension] || extension.slice(0, 3);
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "ph-file-type", "data-type": type, "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 31 36", fill: "none", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M7 1h12l9 9v21c0 2-1.7 3.5-3.5 3.5H7c-2 0-3.5-1.5-3.5-3.5V4.5C3.5 2.5 5 1 7 1Z", fill: "currentColor", opacity: ".11" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M7 1h12l9 9v21c0 2-1.7 3.5-3.5 3.5H7c-2 0-3.5-1.5-3.5-3.5V4.5C3.5 2.5 5 1 7 1Z", stroke: "currentColor", strokeWidth: "1.3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M19 1v6a3 3 0 0 0 3 3h6", fill: "currentColor", opacity: ".75" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M9 14h13M9 18h9", stroke: "currentColor", strokeWidth: "1.4", strokeLinecap: "round", opacity: ".6" })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { "data-label": type.toUpperCase() })
+  ] });
+}
+var marks = {
+  fill: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "3", y: "3", width: "18", height: "18", rx: "2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M3 9h18M3 15h18M9 9v12m6-12v12" })
+  ] }),
+  "task-weekly": /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M12 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M13 2v5h5M13 2l5 5M6 18h3m3-4 6-6q2-1 3 1t-1 3l-5 5-4 1Z" }),
+  "task-requirements": /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m3 7 2 2 4-4M13 6h8M13 12h8M3 16l2 2 4-4m4 4h8" }),
+  "task-roadmap": /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "3", y: "5", width: "18", height: "16", rx: "2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M3 10h18M8 2v5M16 2v5M8 14h.2m3.8 0h.2m3.8 0h.2M8 17h.2m3.8 0h.2m3.8 0h.2" })
+  ] }),
+  "task-competition": /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m3 14 7-8 3 4 8-7M5 18v3m5-7v7m5-5v5m5-11v11" }),
+  search: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "10.5", cy: "10.5", r: "8" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "m16.5 16.5 5 5" })
+  ] }),
+  arrow: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M4 12h16m-7-7 7 7-7 7" })
+};
+function HomeIcon({ name: name2, size = 18 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true",
+      children: marks[name2]
+    }
+  );
+}
+
+// project-home.css
+var project_home_default = "/* The host owns the frame, theme and sidebar. Scope the home palette to the visible panel. */\n.product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) {\n  --pm-ink:#202335; --pm-sub:#61677e; --pm-line:#e6e8f0; --pm-soft:#f6f7fb;\n  --pm-brand:#604ce5; --pm-button:#5d49e3; --pm-tint:#f0eeff; --pm-on:#fff;\n  --ph-dim:#6e758d; --ph-hover:#f6f6fe; --ph-pad:clamp(15px,3.7cqi,60px);\n  --ph-radius:18px; --ph-shadow:0 2px 4px #1a1f3d05;\n  background:var(--pm-soft);\n}\nbody[data-ds-dark-theme] .product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) {\n  --pm-ink:#f4f3ff; --pm-sub:#bdc1d9; --pm-line:#353849; --pm-soft:#161823;\n  --pm-on:#fff; --pm-base:#202232; --pm-brand:#b1a7fe; --pm-button:#6b56e7; --pm-tint:#312c54;\n  --ph-dim:#a7afc6; --ph-hover:#2a2d42;\n}\n.product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) .pm-brand {\n  padding-inline:max(var(--ph-pad),calc((100% - 1180px) / 2)); min-height:68px;\n  background:var(--pm-base); font-size:17px; gap:11px;\n}\n.product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) .pm-brand img { width:32px; height:32px }\n.pm-content:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) {\n  width:min(1180px,calc(100% - 2 * var(--ph-pad))); max-width:none; padding:22px 0 26px;\n}\n.pm-project-home { --ph-gap:22px; --ph-inset:24px; --ph-head:72px; letter-spacing:.01em }\n.pm-project-home .ph-top,.pm-project-home .ph-heading,.pm-project-home .ph-actions,.pm-project-home .ph-tools,\n.pm-project-home .ph-status,.pm-project-home .ph-status span,.pm-project-home .ph-status strong {\n  display:flex; align-items:center; min-width:0; gap:10px;\n}\n.pm-project-home .ph-top,.pm-project-home .ph-heading { justify-content:space-between }\n.pm-project-home .ph-top { margin-bottom:17px; gap:20px }\n.ph-top .pm-project { flex:1; min-width:0; margin:0; border:0; padding:0 }\n.ph-top .pm-project h1 { font-size:28px; letter-spacing:-.025em }\n.ph-top .pm-project h1 button { letter-spacing:inherit }\n.ph-top .pm-project h1 svg { color:var(--pm-sub) }\n.ph-top .pm-project .pm-path { font-size:12px; min-height:18px; margin-top:0 }\n.ph-top .pm-last { max-width:38% }\n.ph-top .pm-last button { min-height:24px }\n.ph-top .ph-actions { flex:none }\n.ph-actions :is(.pm-outline,.pm-primary) {\n  min-height:40px; border-radius:10px; font-size:14px; font-weight:550;\n  padding:7px 17px; gap:8px; box-shadow:0 2px 4px #3f2bb513;\n}\n.ph-actions .pm-outline { background:var(--pm-base); border-color:var(--pm-line); box-shadow:var(--ph-shadow) }\n.ph-ding { width:19px; height:19px }\n.ph-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(270px,30.3%); gap:var(--ph-gap) }\n.ph-left { display:flex; flex-direction:column; min-width:0; gap:var(--ph-gap) }\n.ph-panel { border-radius:var(--ph-radius); border:1px solid var(--pm-line); background:var(--pm-base); box-shadow:var(--ph-shadow); min-width:0 }\n.ph-feature {\n  position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center;\n  padding:29px 4.1%; min-height:241px; border-radius:var(--ph-radius);\n  background:linear-gradient(111deg,#f0efff,#eeedff 48%,#e6e7ff); border:1px solid #e0ddff;\n  --ph-title:#222044; --ph-note:#605b7e; --ph-state:#604cca;\n}\nbody[data-ds-dark-theme] .ph-feature {\n  background:linear-gradient(105deg,#2e294d,#35305f); border-color:#4f4774;\n  --ph-title:#f1efff; --ph-note:#d1cdee; --ph-state:#c5bdff;\n}\n.ph-feature .ph-illustration { position:absolute; z-index:-1; width:46%; max-width:370px; height:95%; right:1.75%; top:2.5% }\nbody[data-ds-dark-theme] .ph-illustration { opacity:.92 }\n.ph-copy { min-width:0; max-width:54% }\n.ph-feature .ph-status { font-size:13px; color:var(--ph-note); margin-bottom:12px; flex-wrap:wrap; gap:5px 10px }\n.ph-feature .ph-status strong { font-weight:550; color:var(--ph-state); gap:6px }\n.ph-status strong::before { content:''; background:#7969f0; width:6px; height:6px; border-radius:50% }\n.ph-status span { padding-inline-start:10px; border-inline-start:1px solid #aca4da88; gap:6px }\n.ph-status .ph-ding { height:16px; width:16px }\n.ph-feature h2 { color:var(--ph-title); font-size:clamp(23px,2cqi,29px); font-weight:650; letter-spacing:-.025em; margin-bottom:6px }\n.ph-feature h2>span:not(.pm-filename) { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }\n.ph-feature p { font-size:14.5px; color:var(--ph-note); margin-bottom:24px }\n.ph-feature b { color:var(--ph-title); font-weight:600 }\n.ph-feature .ph-actions { flex-wrap:wrap; gap:6px 18px }\n.ph-feature .pm-primary { padding-inline:19px; min-height:41px }\n.pm-project-home .ph-sub { color:var(--pm-sub); gap:4px; font-size:13px; line-height:1.4; font-weight:400 }\n.ph-feature .ph-sub { color:var(--ph-note); font-weight:500 }\n.pm-project-home .ph-sub:enabled:hover { color:var(--pm-brand); text-decoration:underline; text-underline-offset:4px; background:none }\n.ph-heading { min-height:var(--ph-head); flex-wrap:wrap }\n.ph-heading h2 { font-size:17px; letter-spacing:-.01em }\n.ph-panel .ph-tools { gap:3px; flex-wrap:wrap }\n.ph-tools .ph-sub { margin-inline-start:5px }\n.ph-tools .ph-sub::before { content:''; width:1px; height:16px; margin-inline-end:5px; background:var(--pm-line) }\n.ph-files { padding:0 var(--ph-inset) 10px; flex:1; display:flex; flex-direction:column }\n.ph-files .ph-search { margin:0 0 9px }\n.ph-search input { flex:1 }\n.ph-list { display:flex; flex-direction:column; flex:1 }\n.ph-list[data-all=true] { max-height:480px; overflow-y:auto; scrollbar-width:thin; scroll-padding:6px }\n.ph-row { display:flex; flex-direction:column; flex:0 0 auto; min-width:0 }\n.ph-files:has(.ph-row):not(:has(.ph-row:nth-child(3))) { flex:none }\n.ph-row+.ph-row { border-top:1px solid var(--pm-line) }\n.ph-row .pm-file-choice { width:100%; gap:14px; min-height:67px; padding:10px 1px; justify-content:flex-start }\n.ph-row .pm-filename { margin-inline-end:auto }\n@container pm-home (min-width:551px) { .ph-row .pm-filename:has(+.ph-flag) { margin-inline-end:0 } }\n.ph-row .ph-flag { flex:none; margin-inline-end:auto; font-size:12px; color:var(--pm-warning); background:var(--pm-wash); border-radius:6px; padding:4px 8px }\n.ph-row time { flex:none; white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; font-weight:400; color:var(--ph-dim) }\n.ph-list .pm-file-choice:focus-visible { outline-offset:-2px }\n.ph-row .ph-details { margin-bottom:12px; min-width:0 }\n.ph-details .pm-summary { user-select:text; max-width:100% }\n.ph-file-type { position:relative; width:31px; height:36px; flex:none; color:#3180f0 }\n.ph-file-type svg { width:100%; height:100% }\n.ph-file-type[data-type=xls] { color:#149d71 }\n.ph-file-type[data-type=ppt] { color:#eb6f42 }\n.ph-file-type[data-type=pdf] { color:#db5361 }\n.ph-file-type>b {\n  position:absolute; bottom:3px; left:0; background:currentColor; border-radius:4px;\n  padding:1px 4px; font:700 9px/13px Arial,sans-serif; letter-spacing:0;\n}\n.ph-file-type>b::before { color:white; content:attr(data-label) }\n.ph-empty { display:grid; justify-items:center; align-content:center; gap:8px; text-align:center; flex:1; padding:34px 4px; color:var(--pm-sub) }\n.ph-side { padding:0 var(--ph-inset) 18px; display:flex; flex-direction:column; align-self:start; width:100%; min-height:100% }\n.ph-side>section:first-child { flex:1; display:flex; flex-direction:column }\n.ph-tasks { display:grid; gap:5px; flex:1; grid-template-columns:minmax(0,1fr) }\n.pm-project-home :is(.ph-task,.ph-template) { width:100%; border-radius:11px; gap:13px; padding:8px 0; min-height:65px; justify-content:flex-start }\n.pm-project-home :is(.ph-task,.ph-template,.pm-file-choice):enabled:hover { background:var(--ph-hover); color:var(--pm-brand) }\n.ph-task>span:nth-child(2) { display:flex; flex-direction:column; gap:3px; min-width:0 }\n.ph-task strong { font-size:15px; font-weight:600 }\n.ph-task small { font-size:12.5px; color:var(--pm-sub) }\n.ph-task>svg:last-child,.ph-template>svg:last-child,.ph-row .pm-file-choice>svg { color:var(--ph-dim) }\n.ph-task>svg:last-child,.ph-template>svg:last-child { margin-inline-start:auto }\n.ph-chip { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:13px; color:#3979ed; background:#e7f0ff }\n[data-pm-task=fill] .ph-chip { color:#119869; background:#e0f8f0 }\n[data-pm-task=task-requirements] .ph-chip { color:#7960ee; background:#f0ebff }\n[data-pm-task=task-roadmap] .ph-chip { color:#e57232; background:#fff0e3 }\nbody[data-ds-dark-theme] .ph-chip { background:#ffffff12; color:#83b5ff }\nbody[data-ds-dark-theme] [data-pm-task=fill] .ph-chip { color:#55d6a1 }\nbody[data-ds-dark-theme] [data-pm-task=task-requirements] .ph-chip { color:#b59bfc }\nbody[data-ds-dark-theme] [data-pm-task=task-roadmap] .ph-chip { color:#ffab74 }\n.ph-templates .ph-heading { min-height:0; border-top:1px solid var(--pm-line); padding-top:20px; margin-top:20px; margin-bottom:9px }\n.ph-templates h2 { font-size:16px }\n.pm-project-home .ph-template { min-height:43px; gap:12px }\n.ph-template>svg:first-child { color:#ea7441 }\n.pm-project-home .pm-dialog:has(.ph-choices) { width:min(580px,93vw) }\n.ph-choices .ph-heading { min-height:34px; margin-bottom:9px }\n.ph-choices .ph-heading h2 { font-size:15px }\n.ph-choices .ph-tasks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }\n.ph-choices .ph-task { padding:10px; border:1px solid var(--pm-line); gap:9px }\n.ph-choices .ph-task>svg { display:none }\n@container pm-home (max-width:1060px) {\n  .pm-project-home { --ph-gap:17px; --ph-inset:19px; --ph-head:60px; --ph-radius:15px }\n  .ph-top .pm-project h1 { font-size:25px }\n  .ph-feature { min-height:222px; padding:24px }\n  .ph-feature .ph-illustration { right:0 }\n  .ph-feature .ph-actions { gap:8px 12px }\n  .ph-feature p { font-size:14px; margin-bottom:20px }\n  .ph-side .ph-task { min-height:58px; gap:10px }\n  .ph-templates .ph-heading { margin-top:16px; padding-top:17px }\n  .pm-project-home .ph-template { min-height:40px }\n  .ph-row .pm-file-choice { gap:10px; min-height:65px }\n}\n@container pm-home (max-width:890px) {\n  .pm-project-home { --ph-gap:14px; --ph-inset:16px }\n  .ph-grid { grid-template-columns:minmax(0,1fr) 236px }\n  .ph-feature { padding:20px; min-height:210px }\n  .ph-feature h2 { font-size:21px }\n  .ph-feature .ph-illustration { width:40%; right:0 }\n  .ph-feature .ph-copy { max-width:60% }\n  .ph-feature .pm-primary { min-height:37px; padding-inline:13px; font-size:13px }\n  .ph-feature p,.ph-row .pm-file-choice,.ph-side .ph-template { font-size:13px }\n  .ph-heading h2 { font-size:16px }\n  .ph-top .ph-actions button { padding-inline:12px }\n  .ph-chip { width:37px; height:37px; border-radius:11px }\n  .ph-task strong { font-size:14px }\n  .ph-task small,.ph-row time { font-size:12px }\n}\n@media (max-height:790px) {\n  @container pm-home (min-width:736px) {\n    .pm-ui.product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) .pm-brand { min-height:55px; padding-block:8px }\n    .pm-content:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) { padding-top:14px }\n    .pm-project-home { --ph-head:57px; --ph-gap:16px }\n    .ph-feature { min-height:210px; padding-block:20px }\n    .ph-feature .ph-status { margin-bottom:8px }\n    .ph-feature p { margin-bottom:18px }\n    .ph-row .pm-file-choice { min-height:59px; padding-block:8px }\n    .ph-side .ph-task { min-height:56px; padding-block:5px }\n    .ph-side .ph-template { min-height:36px; padding-block:6px }\n    .ph-templates .ph-heading { margin-top:14px; padding-top:14px }\n    .ph-side { padding-bottom:14px }\n  }\n}\n@container pm-home (max-width:735px) {\n  .pm-ui.product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) .pm-brand { min-height:56px; font-size:15px; padding-block:9px }\n  .pm-ui.product-pm-home:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) .pm-brand img { width:26px; height:26px }\n  .pm-content:has(:where(.pm-home-body:not([hidden]) .pm-project-home,.pm-fs,.pm-fill-review)) { padding-top:16px }\n  .pm-project-home { --ph-head:54px; --ph-gap:16px; --ph-radius:14px }\n  .pm-project-home .ph-top { gap:8px; margin-bottom:14px }\n  .ph-top .pm-project h1 { font-size:22px }\n  .ph-top .ph-actions { gap:7px }\n  .ph-top .ph-actions button { font-size:13px; min-height:36px; padding-inline:10px }\n  .ph-grid { display:flex; flex-direction:column }\n  .ph-left { display:contents }\n  .ph-feature { order:0; min-height:212px }\n  .ph-side { order:1; padding-bottom:15px; min-height:0 }\n  .ph-files { order:2 }\n  .ph-side .ph-tasks { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px }\n  .ph-side .ph-task { flex-direction:column; justify-content:flex-start; gap:8px; text-align:center; padding:6px 0 }\n  .ph-side .ph-task strong { font-size:13px }\n  .ph-side .ph-templates,.ph-side .ph-task>svg,.ph-side .ph-task small { display:none }\n  .ph-top .pm-project { display:grid; grid-template-columns:minmax(0,1fr); gap:2px }\n  .ph-top .pm-last { display:flex; max-width:100%; gap:6px; align-items:center }\n  .ph-top .pm-last>.pm-muted { flex:none }\n}\n@container pm-home (max-width:550px) {\n  .pm-project-home .ph-top { align-items:flex-start }\n  .ph-top .pm-project h1 { font-size:20px; line-height:1.75 }\n  .ph-top .ph-actions button { padding:0; width:35px; min-height:35px }\n  .ph-top .ph-actions .ph-find { width:auto; padding-inline:9px; gap:5px; font-size:12px }\n  .ph-top .pm-new span { display:none }\n\n  .ph-ding { width:16px; height:16px }\n  .ph-feature { min-height:197px; padding:18px 16px }\n  .ph-feature .ph-illustration { width:38%; height:76%; top:8%; right:0 }\n  .ph-feature .ph-copy { max-width:63% }\n  .ph-feature h2 { font-size:19px }\n  .ph-feature .ph-status { gap:7px; font-size:11.5px; margin-bottom:11px }\n  .ph-feature .pm-primary { min-height:35px; padding-inline:12px }\n  .ph-feature p,.ph-feature .ph-sub,.ph-heading .ph-sub { font-size:12px }\n  .ph-feature p { line-height:1.7; margin-bottom:16px }\n  .ph-row .pm-file-choice>svg { display:none }\n  .ph-side .ph-heading { min-height:48px }\n  .ph-row .ph-flag { display:none }\n  .pm-project-home[lang=en] .ph-side .ph-tasks { grid-template-columns:repeat(2,minmax(0,1fr)) }\n  .pm-project-home[lang=en] .ph-side .ph-task { flex-direction:row; text-align:left }\n  .pm-project-home[lang=en] .ph-side .ph-task strong { font-size:12px }\n  .pm-project-home[lang=en] .ph-side .ph-chip { width:30px; height:30px }\n  .pm-project-home[lang=en] .ph-side .ph-chip svg { width:18px }\n  .ph-files .ph-heading { min-height:66px; gap:5px }\n  .ph-row .pm-file-choice { gap:9px }\n  .ph-choices .ph-tasks { grid-template-columns:minmax(0,1fr) }\n}\n@container pm-home (max-width:420px) {\n  .pm-project-home .ph-top { flex-wrap:wrap }\n  .ph-top .pm-project { flex-basis:100% }\n  .ph-top .ph-actions { width:100% }\n  .ph-top .ph-actions .ph-find { flex:auto }\n}\n@container pm-home (max-width:340px) {\n  .pm-ui.product-pm-home:has(.pm-project-home[lang=en]) .pm-brand .pm-muted { display:none }\n  .ph-feature .ph-illustration { display:none }\n  .ph-feature .ph-copy { max-width:100% }\n  .ph-files,.ph-side { padding-inline:11px }\n  .ph-row time { display:none }\n}\n";
+
+// project-home.jsx
+var import_jsx_runtime10 = require("react/jsx-runtime");
+var shortcuts = [
+  ["fill", "\u586B\u8868\u683C", "Fill a sheet", "\u4ECE\u901A\u77E5\u6216\u539F\u8868\u5F00\u59CB", "Start with a notice or a spreadsheet"],
+  ["task-weekly", "\u5199\u5468\u62A5", "Weekly report", "\u6C47\u603B\u8FDB\u5C55\u548C\u4E0B\u5468\u8BA1\u5212", "Summarize progress and next steps"],
+  ["task-requirements", "\u6574\u7406\u9700\u6C42", "Requirements", "\u628A\u53CD\u9988\u6574\u7406\u6210\u9700\u6C42\u6E05\u5355", "Turn feedback into requirements"],
+  ["task-roadmap", "\u7248\u672C\u6392\u671F", "Release plan", "\u5B89\u6392\u91CC\u7A0B\u7891\u548C\u4EA4\u4ED8\u65F6\u95F4", "Plan milestones and delivery dates"],
+  ["task-competition", "\u7ADE\u54C1\u7814\u7A76", "Competitor research", "\u5BF9\u6BD4\u4EA7\u54C1\u80FD\u529B\u4E0E\u5DEE\u5F02", "Compare product capabilities"]
+];
+var templates = [
+  "material-product-progress-roadmap",
+  "material-product-delivery-plan",
+  "material-rd-acceptance",
+  "material-product-launch-plan"
+];
+var general = "material-general-report";
+function Tasks({ t, label, reason, open, showAll, menu, withFile }) {
+  const list = withFile ? shortcuts.slice(1) : menu ? shortcuts : shortcuts.slice(0, 4);
+  const action = (id2) => ({
+    type: "button",
+    disabled: !!reason,
+    "data-pm-task": id2,
+    onClick: () => open(id2),
+    "aria-describedby": reason ? "pm-reason" : void 0
+  });
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: t("tasks.title") }),
+        !menu && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "ph-sub", onClick: showAll, "aria-haspopup": "dialog", disabled: !!reason, children: [
+          label("\u5168\u90E8\u4EFB\u52A1", "All tasks"),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "right", size: 14 })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "ph-tasks", children: list.map(([id2, name2, english2, description, englishDescription]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { ...action(id2), className: "ph-task", title: id2 === "fill" ? label(description, englishDescription) : t(id2 + ".name") + " \xB7 " + t(id2 + ".format"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "ph-chip", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(HomeIcon, { name: id2, size: 22 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: label(name2, english2) }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: label(description, englishDescription) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "right", size: 15 })
+      ] }, id2)) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "ph-templates", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-heading", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: label("\u6C47\u62A5\u6A21\u677F", "Presentations") }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { ...action(general), className: "ph-sub pm-general", title: t(general + ".name"), children: [
+          label("\u901A\u7528\u6C47\u62A5", "General report"),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "open", size: 14 })
+        ] })
+      ] }),
+      templates.map((id2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { ...action(id2), className: "ph-template", title: t(id2 + ".format"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "material-product-launch-plan", size: 18 }),
+        t(id2 + ".name"),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "right", size: 15 })
+      ] }, id2))
+    ] })
+  ] });
+}
+function FileDate({ file, english: english2 }) {
+  const date = new Date(file.updatedAt);
+  if (file.updatedAt == null || !Number.isFinite(date.valueOf())) return null;
+  const format = { month: "short", day: "numeric" };
+  if (date.getFullYear() !== (/* @__PURE__ */ new Date()).getFullYear()) format.year = "numeric";
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("time", { dateTime: date.toISOString(), title: date.toLocaleString(), children: date.toLocaleDateString(english2 ? "en" : "zh-CN", format) });
+}
+function FileDetails({ t, workspace, file, service, run, preview, next, compare, reason, review, canCompare }) {
+  const known = knownVersion(file);
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("article", { className: "pm-brief ph-details", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-row pm-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: t("origin." + (file.origin || "unknown")) }),
+      Number.isFinite(file.size) && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: sizeLabel(file.size) }),
+      known && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { title: file.version, children: [
+        t("plugin.version"),
+        " ",
+        versionLabel(file)
+      ] }),
+      file.sessionId && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+        "button",
+        {
+          type: "button",
+          className: "pm-link",
+          title: file.sessionTitle || t("original"),
+          onClick: () => run(() => service.openSession(workspace, file)),
+          children: [
+            t("original"),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "open" })
+          ]
+        }
+      )
+    ] }),
+    !known ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "pm-warning", role: "alert", children: t("VERSION_UNKNOWN") }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-row pm-access", children: [
+        service.canPreview && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-link", onClick: () => preview(file), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "eye" }),
+          t("preview")
+        ] }),
+        service.canDownload && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-link", onClick: () => run(() => service.download(workspace, file)), children: t("download") }),
+        service.canReveal && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-link", onClick: () => run(() => service.reveal(workspace, file)), children: t("reveal") }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Summary, { ...{ t, file, workspace, service } }, file.version)
+      ] }),
+      !reason && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-primary", onClick: () => next(file), children: [
+          t("resume"),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "right" })
+        ] }),
+        canCompare && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-outline pm-compare", onClick: () => compare(file), children: t(!review ? "compare" : review.selected[0]?.path === file.path ? "reviewResume" : "asBase") })
+      ] })
+    ] })
+  ] });
+}
+function Feature({ tag, title, detail, action, onAction, secondary, onSecondary, fromDing }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "ph-feature", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-copy", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: tag }),
+        fromDing && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(DingIcon, {}),
+          fromDing
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: title }),
+      detail && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: detail }),
+      onAction && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-primary", onClick: onAction, children: [
+          action,
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(HomeIcon, { name: "arrow", size: 17 })
+        ] }),
+        onSecondary && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "ph-sub", onClick: onSecondary, children: secondary })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Illustration, {})
+  ] });
+}
+function ProjectHome({
+  projectHeader,
+  t,
+  workspace,
+  service,
+  data,
+  refresh,
+  reason,
+  choose,
+  run,
+  start,
+  preview,
+  focusPath,
+  setFocusPath,
+  lastDraft,
+  drafts,
+  canList,
+  onFill,
+  onDing,
+  onResume,
+  reviewSummary
+}) {
+  const english2 = t("workspace.choose") === en["workspace.choose"];
+  const label = (zh2, en2) => english2 ? en2 : zh2;
+  const [mode, setMode] = React10.useState("");
+  const [pinned, setPinned] = React10.useState(null);
+  const [all, setAll] = React10.useState(false);
+  const [query, setQuery] = React10.useState("");
+  const [review, changeReview] = React10.useState(() => drafts?.get("review") ?? null);
+  const search = React10.useRef(null);
+  const { files, loading, error, limited } = data;
+  const rows = all ? files.filter((file) => file.path.toLowerCase().includes(query.trim().toLowerCase())) : files.slice(0, 4);
+  const canRead = workspace && (!reason || reason === "workspace.noAccess");
+  const latest = files[0];
+  const newTask = label("\u65B0\u5EFA\u4EFB\u52A1", "New task");
+  const dingTask = label("\u4ECE\u9489\u9489\u627E\u4EFB\u52A1", "Find tasks in DingTalk");
+  const activeSheet = !reason && reviewSummary && onResume;
   function setReview(next2) {
     changeReview(next2);
     if (next2?.edited && (next2.selected.length || next2.draft.trim())) drafts?.set("review", next2);
     else drafts?.delete("review");
   }
-  const [pinned, setPinned] = React8.useState(null);
-  const { files, loading, error, limited } = data;
-  const rows = all ? filterFiles(files, search) : files.slice(0, 4);
-  const file = rows.find((item) => item.path === focusPath) || rows[0];
   function close() {
     if (mode === "compare" && (!review?.edited || !review.selected.length && !review.draft.trim())) setReview(null);
     setMode("");
   }
-  const canRead = !!workspace && (!reason || reason === "workspace.noAccess");
-  function compare() {
+  function compare(file) {
     const others = review?.selected.filter((item) => item.path !== file.path) ?? [];
     const current = review?.selected.find((item) => item.path === file.path);
-    if (!review || review.selected[0]?.path !== file.path)
-      setReview({ ...review, selected: [current ?? pin(file), ...others], search, draft: review?.draft ?? "" });
+    if (review?.selected[0]?.path !== file.path)
+      setReview({ ...review, selected: [current ?? pin(file), ...others], search: query, draft: review?.draft ?? "" });
     setMode("compare");
   }
-  function next() {
-    setPinned(pin(file));
-    setMode("next");
+  function next(file) {
+    setPinned(file ? pin(file) : null);
+    setMode("tasks");
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("section", { className: "pm-recent", "aria-labelledby": "pm-recent", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-spread pm-heading", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h2", { tabIndex: -1, id: "pm-recent", children: t("current") }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { type: "button", className: "pm-link pm-new", disabled: !!reason, onClick: () => {
-        setPinned(null);
-        setMode("next");
-      }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "add" }),
-        t("newTask")
-      ] })
-    ] }),
-    !reason && lastDraft && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { type: "button", className: "pm-link pm-resume-draft", onClick: () => choose(lastDraft), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("strong", { children: t("resumeDraft") }),
-      " \xB7 ",
-      t(lastDraft.id + ".name"),
-      " ",
-      lastDraft.displayFile && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileName, { file: lastDraft.displayFile }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { title: lastDraft.displayFile.version, children: [
-          "\xB7 ",
-          versionLabel(lastDraft.displayFile)
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "right" })
-    ] }),
-    !reason && review && !mode && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-spread pm-pending", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { type: "button", className: "pm-link", onClick: () => setMode("compare"), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("strong", { children: [
-          t("reviewPending"),
-          " \xB7 ",
-          review.selected.length
-        ] }),
-        review.selected[0] && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileName, { file: review.selected[0] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "right" })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-link", onClick: () => setReview(null), children: t("remove") })
-    ] }),
-    canRead && (loading ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { role: "status", children: t("filesLoading") }) : error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "pm-warning", role: "alert", children: [
-      t(error),
-      " ",
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-link", onClick: refresh, children: t("retry") })
-    ] }) : !files.length ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-brief pm-empty", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { children: t(reason && !canList ? "scope.noSession" : reason ? "noFiles" : workspace.sessionIds.length ? "noFiles" : "newProject") }),
-      !reason && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "pm-muted", children: t("firstHint") }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { className: "pm-link", type: "button", onClick: refresh, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "refresh" }),
-        t("refresh")
-      ] })
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-      file && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("article", { className: "pm-brief", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-spread", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-head-file", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileMark, { file }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h3", { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileName, { file }) })
-          ] }),
-          file.sessionId && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
-            "button",
-            {
-              type: "button",
-              className: "pm-link",
-              title: file.sessionTitle || t("original"),
-              onClick: () => run(() => service.openSession(workspace, file)),
-              children: [
-                t("original"),
-                " ",
-                /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "open" })
-              ]
-            }
-          )
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-muted", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: t("origin." + (file.origin || "unknown")) }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Time, { file }),
-          Number.isFinite(file.size) && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: sizeLabel(file.size) }),
-          knownVersion(file) && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { title: file.version, children: [
-            t("plugin.version"),
-            " ",
-            versionLabel(file)
-          ] })
-        ] }),
-        !knownVersion(file) ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { role: "alert", className: "pm-warning", children: t("VERSION_UNKNOWN") }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-access", children: [
-            service.canPreview && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { type: "button", className: "pm-link", "aria-label": t("preview") + " " + file.name, onClick: () => preview(file), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "eye" }),
-              t("preview")
-            ] }),
-            service.canDownload && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-link", onClick: () => run(() => service.download(workspace, file)), children: t("download") }),
-            service.canReveal && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-link", onClick: () => run(() => service.reveal(workspace, file)), children: t("reveal") }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Summary, { ...{ t, file, workspace, service } }, JSON.stringify([file.path, file.version]))
-          ] }),
-          !reason && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-action-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { type: "button", className: "pm-primary", onClick: next, children: [
-              t("resume"),
-              " ",
-              /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "right" })
-            ] }),
-            files.length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-outline pm-compare", onClick: compare, children: t(!review ? "compare" : review.selected[0]?.path === file.path ? "reviewResume" : "asBase") })
-          ] })
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row pm-spread pm-ledger-heading", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("h3", { children: [
-          t("recent"),
-          " ",
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: "pm-muted", children: [
-            "\xB7 ",
-            t("rootOnly")
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("button", { type: "button", className: "pm-link", onClick: () => {
-            setAll(!all);
-            setSearch("");
-          }, children: [
-            t(all ? "fewer" : "all"),
-            " ",
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "right", size: 13 })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: "pm-icon", disabled: loading, title: t("refresh"), "aria-label": t("refresh"), onClick: refresh, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "refresh" }) })
-        ] })
-      ] }),
-      all && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-        "input",
+  function open(id2) {
+    if (reason) return;
+    close();
+    if (id2 === "fill") onFill();
+    else choose({ id: id2, file: mode === "tasks" ? pinned : null });
+  }
+  function feature() {
+    if (activeSheet) {
+      const { name: name2, count, pending, fromDing, onView } = reviewSummary;
+      const checked = pending === 0;
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        Feature,
         {
-          className: "pm-search",
-          type: "search",
-          value: search,
-          "aria-label": t("search"),
-          placeholder: t("search"),
-          onChange: (event) => setSearch(event.target.value)
+          tag: checked ? label("\u5DF2\u6838\u5BF9", "Reviewed") : label("\u5F85\u6838\u5BF9", "Ready for review"),
+          fromDing: fromDing && label("\u6765\u81EA\u9489\u9489", "From DingTalk"),
+          title: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { title: name2, children: name2 }),
+          detail: checked ? label(count + " \u884C\u5185\u5BB9\u5DF2\u6838\u5BF9", count + " rows reviewed") : label(/* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            "\u5171 ",
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: count }),
+            " \u884C\uFF0C",
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: pending }),
+            " \u5904\u5EFA\u8BAE\u6838\u5BF9"
+          ] }), /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            count,
+            " rows \xB7 ",
+            pending,
+            " to review"
+          ] })),
+          action: checked ? label("\u67E5\u770B\u7ED3\u679C", "View results") : label("\u7EE7\u7EED\u6838\u5BF9", "Continue review"),
+          onAction: onResume,
+          secondary: label("\u67E5\u770B\u901A\u77E5", "View notice"),
+          onSecondary: fromDing && onView
         }
-      ),
-      limited && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "pm-muted", children: t("limited") }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-ledger", children: [
-        !rows.length && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { role: "status", children: t("findEmpty") }),
-        rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "pm-file", "data-selected": file === row, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
-            "button",
-            {
-              type: "button",
-              className: "pm-file-choice",
-              "aria-pressed": file === row,
-              "aria-label": row.name,
-              title: row.path,
-              onClick: () => setFocusPath(row.path),
-              children: [
-                /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileMark, { file: row }),
-                /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileName, { file: row })
-              ]
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "pm-muted pm-origin", children: t("origin." + (row.origin || "unknown")) }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Time, { file: row }),
-          service.canPreview && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "pm-icon",
-              title: t("preview") + " " + row.name,
-              disabled: !knownVersion(row),
-              "aria-label": t("preview") + " " + row.name,
-              onClick: () => preview(row),
-              children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Icon, { name: "eye" })
-            }
-          )
-        ] }, row.path))
+      );
+    }
+    if (!reason && lastDraft) return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+      Feature,
+      {
+        tag: label("\u4E0A\u6B21\u8349\u7A3F", "Last draft"),
+        title: t(lastDraft.id + ".name"),
+        detail: lastDraft.displayFile ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileName, { file: lastDraft.displayFile }) : t(lastDraft.id + ".detail"),
+        action: t("resumeDraft"),
+        onAction: () => choose(lastDraft)
+      }
+    );
+    if (canRead && latest) {
+      const resume = !reason && knownVersion(latest);
+      const canPreview = service.canPreview && knownVersion(latest);
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        Feature,
+        {
+          tag: label("\u6700\u8FD1\u6587\u4EF6", "Latest file"),
+          title: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileName, { file: latest }),
+          detail: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            t("origin." + (latest.origin || "unknown")),
+            " ",
+            Number.isFinite(latest.size) && " \xB7 " + sizeLabel(latest.size)
+          ] }),
+          action: resume ? label(t("resume"), "Continue") : t("preview"),
+          onAction: resume ? () => next(latest) : canPreview && (() => preview(latest)),
+          secondary: t("preview"),
+          onSecondary: resume && canPreview && (() => preview(latest))
+        }
+      );
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+      Feature,
+      {
+        tag: label("\u5F53\u524D\u9879\u76EE", "Current project"),
+        title: reason ? t("workspace.title") : loading ? t("filesLoading") : error || workspace?.sessionIds?.length ? t("current") : label("\u5F00\u59CB\u7B2C\u4E00\u9879\u5DE5\u4F5C", "Start your first task"),
+        detail: !reason && !loading && label("\u9009\u62E9\u4EFB\u52A1\uFF0C\u6216\u76F4\u63A5\u5199\u4E0B\u4F60\u7684\u60F3\u6CD5\u3002", "Choose a task and describe what you need."),
+        action: newTask,
+        onAction: !reason && (() => next())
+      }
+    );
+  }
+  const taskProps = { t, label, reason, open };
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-project-home", lang: english2 ? "en" : "zh-CN", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("style", { children: project_home_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-top", children: [
+      projectHeader,
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-outline ph-find", "aria-label": dingTask, onClick: onDing, disabled: !!reason || !onDing, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(DingIcon, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: dingTask })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-primary pm-new", "aria-label": newTask, disabled: !!reason, onClick: () => next(), "aria-haspopup": "dialog", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "add", size: 19 }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: newTask })
+        ] })
       ] })
-    ] })),
-    mode === "next" && !reason && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Modal, { title: t(pinned ? "next" : "newTask"), close, closeLabel: t("close"), children: [
-      pinned && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "pm-muted", children: [
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-grid", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-left", children: [
+        feature(),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "ph-panel ph-files", "aria-labelledby": "pm-recent", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-heading", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { tabIndex: -1, id: "pm-recent", children: label("\u6700\u8FD1\u6587\u4EF6", "Recent files") }),
+            canRead && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-tools", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-icon", "aria-label": t("refresh"), title: t("refresh"), disabled: loading, onClick: refresh, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "refresh" }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+                "button",
+                {
+                  type: "button",
+                  className: "pm-icon",
+                  "aria-label": t("search"),
+                  title: t("search"),
+                  onClick: () => {
+                    setAll(true);
+                    requestAnimationFrame(() => search.current?.focus());
+                  },
+                  children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(HomeIcon, { name: "search" })
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "ph-sub", "aria-expanded": all, onClick: () => {
+                setAll(!all);
+                setQuery("");
+              }, children: [
+                t(all ? "fewer" : "all"),
+                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: all ? "down" : "right", size: 14 })
+              ] })
+            ] })
+          ] }),
+          activeSheet && lastDraft && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-link pm-resume-draft", onClick: () => choose(lastDraft), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: t("resumeDraft") }),
+            " \xB7 ",
+            t(lastDraft.id + ".name"),
+            " ",
+            lastDraft.displayFile && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileName, { file: lastDraft.displayFile }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "right" })
+          ] }),
+          !reason && review && mode !== "compare" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-row pm-pending", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "pm-link", onClick: () => setMode("compare"), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
+                t("reviewPending"),
+                " \xB7 ",
+                review.selected.length
+              ] }),
+              review.selected[0] && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileName, { file: review.selected[0] }),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: "right" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-link", onClick: () => setReview(null), children: t("remove") })
+          ] }),
+          canRead && all && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-row ph-search", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "search", ref: search, value: query, "aria-label": t("search"), placeholder: t("search"), onChange: (event) => setQuery(event.target.value) }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "pm-muted", children: t("rootOnly") })
+          ] }),
+          limited && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "pm-muted", children: t("limited") }),
+          !canRead ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "ph-empty", children: t("firstHint") }) : loading ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "ph-empty", role: "status", children: t("filesLoading") }) : error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "pm-warning", role: "alert", children: [
+            t(error),
+            " ",
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-link", onClick: refresh, children: t("retry") })
+          ] }) : !files.length ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-empty", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: t(reason && !canList ? "scope.noSession" : "noFiles") }),
+            !reason && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "pm-muted", children: t("firstHint") })
+          ] }) : !rows.length ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { role: "status", className: "ph-empty", children: t("findEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "ph-list", "data-all": all, children: rows.map((file) => {
+            const expanded = focusPath === file.path;
+            return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ph-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+                "button",
+                {
+                  type: "button",
+                  className: "pm-file-choice",
+                  "aria-label": file.name,
+                  title: file.path,
+                  "aria-pressed": expanded,
+                  "aria-expanded": expanded,
+                  onClick: () => setFocusPath(expanded ? "" : file.path),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileIcon, { file }),
+                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileName, { file }),
+                    activeSheet && reviewSummary.pending > 0 && knownVersion(file) && reviewSummary.name === file.path && reviewSummary.version === file.version && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "ph-flag", children: label("\u5F85\u6838\u5BF9", "To review") }),
+                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileDate, { ...{ file, english: english2 } }),
+                    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Icon, { name: expanded ? "down" : "right", size: 15 })
+                  ]
+                }
+              ),
+              expanded && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(FileDetails, { ...{ t, workspace, file, service, run, preview, next, compare, reason, review }, canCompare: files.length > 1 })
+            ] }, file.path);
+          }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("aside", { className: "ph-panel ph-side", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tasks, { ...taskProps, showAll: () => next() }) })
+    ] }),
+    mode === "tasks" && !reason && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(Modal, { title: pinned ? t("next") : label("\u5168\u90E8\u4EFB\u52A1", "All tasks"), close, closeLabel: t("close"), children: [
+      pinned && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "pm-muted", children: [
         pinned.name,
         " \xB7 ",
         versionLabel(pinned)
       ] }),
-      entries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "ph-choices", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Tasks, { ...taskProps, menu: true, withFile: !!pinned }) })
+    ] }),
+    mode === "compare" && review && !reason && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Review, { ...{ t, workspace, data, start, refresh, close, review, setReview } })
+  ] });
+}
+
+// fill-flow.jsx
+var React19 = __toESM(require("react"), 1);
+
+// ding-flow.jsx
+var React14 = __toESM(require("react"), 1);
+
+// ding-task.jsx
+var React13 = __toESM(require("react"), 1);
+
+// ding-result.jsx
+var React12 = __toESM(require("react"), 1);
+
+// ding-return.jsx
+var React11 = __toESM(require("react"), 1);
+
+// ding-return.css
+var ding_return_default = ".pm-dt .dt-buttons .dt-return-trigger { background:#2151cc; border-color:#2151cc; color:white }\n.pm-dt .dt-return-note { flex:1 1 100%; overflow-wrap:anywhere; font-size:13px; line-height:1.55; color:var(--pm-warning) }\n.pm-dt .dt-return-note[data-status=sent] { color:var(--dt-excel) }\n.pm-dt .dt-return-dialog {\n  position:fixed; inset:0; margin:auto; padding:0; width:min(510px,calc(100vw - 24px));\n  max-width:none; max-height:calc(100dvh - 30px); overflow:auto; overscroll-behavior:contain;\n  color:var(--pm-ink); background:var(--pm-base); font:inherit; line-height:1.55;\n  border:1px solid var(--pm-line); border-radius:15px; box-shadow:0 16px 64px #13244932;\n  overflow-wrap:anywhere; text-align:start;\n}\n.pm-dt .dt-return-dialog[open] { display:flex; flex-direction:column }\n.pm-dt .dt-return-dialog::backdrop { background:rgb(12 25 50 / 38%) }\n.pm-dt .dt-return-dialog>h2 { font-size:19px; padding:18px 20px 10px }\n.dt-return-body { padding:4px 20px 16px; overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-width:thin }\n.dt-return-body fieldset { min-inline-size:0; margin:0 0 14px; border:0; padding:0 }\n.dt-return-body legend { padding:0; font-weight:550 }\n.dt-return-body label {\n  display:flex; gap:11px; align-items:flex-start; border:1px solid var(--pm-line);\n  border-radius:9px; padding:9px 12px; margin-top:8px; cursor:pointer;\n}\n.dt-return-body label[data-selected=true] { background:var(--pm-tint); border-color:var(--pm-brand) }\n.pm-dt .dt-return-body input[type=radio] {\n  flex:none; width:16px; height:16px; padding:0; margin:3px 0 0; accent-color:var(--pm-brand); cursor:inherit;\n}\n.dt-return-body small { margin-top:2px }\n.dt-return-body dl {\n  display:grid; grid-template-columns:minmax(0,5.8em) minmax(0,1fr); gap:8px 12px;\n  padding:14px; border-radius:10px; background:var(--pm-soft); margin:0; user-select:text;\n}\n.dt-return-body dt { color:var(--pm-sub); font-weight:400; margin:0 }\n.dt-return-body dd { min-width:0; margin:0; text-align:start; overflow-wrap:anywhere }\n.pm-dt .dt-return-warning { background:var(--pm-wash); color:var(--pm-warning); font-size:13px; margin-top:12px; padding:9px 12px; border-radius:9px }\n.dt-return-actions { display:flex; justify-content:flex-end; gap:9px; border-top:1px solid var(--pm-line); padding:13px 20px; flex:none }\n.pm-dt .dt-return-dialog .dt-return-actions button { min-width:0; white-space:normal; overflow-wrap:anywhere; flex:0 1 auto; text-align:center; padding:8px 18px }\n@media (max-width:440px) {\n  .pm-dt .dt-return-dialog>h2 { padding:14px 13px 7px; font-size:17px }\n  .dt-return-body { padding:4px 13px 12px; font-size:13px }\n  .dt-return-body dl { grid-template-columns:4.3em minmax(0,1fr); gap:7px; padding:10px }\n  .dt-return-actions { padding:10px 13px }\n  .pm-dt .dt-return-dialog .dt-return-actions button { flex:auto; padding:8px 10px }\n}\n@media (max-height:360px) {\n  .pm-dt .dt-return-dialog>h2,.pm-dt .dt-return-actions { padding-block:5px }\n}\n";
+
+// ding-return.jsx
+var import_jsx_runtime11 = require("react/jsx-runtime");
+var text = (value) => typeof value === "string" && !!value.trim() && !/[\p{Cc}\p{Cf}]/u.test(value);
+var id = (value) => text(value) && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value);
+var outcomes = ["sent", "failed", "unknown", "checking", "blocked"];
+var chatType = (source, t) => source.type === "group" ? t("\u7FA4\u804A", "Group chat") : t("\u5355\u804A", "Direct chat");
+var attempts = /* @__PURE__ */ new WeakMap();
+function DingReturn(props) {
+  const { receipt, call, fileName, changes, unresolved, online } = props;
+  if (!id(receipt) || !text(fileName) || typeof call !== "function" || !Array.isArray(changes) || !changes.length || changes.some((row) => row?.status !== "done") || unresolved?.length) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ReturnAction, { ...props }, JSON.stringify([receipt, fileName, online]));
+}
+function validTicket(ticket, fileName, online) {
+  if (!id(ticket?.token) || ticket.fileName !== fileName || ticket.kind !== (online ? "online" : "local") || !text(ticket.version) || !text(ticket.account) || !Number.isSafeInteger(ticket.expiresAt) || !Array.isArray(ticket.sources) || !ticket.sources.length) return false;
+  if (online && (!text(ticket.link) || !/^https:\/\/(?:alidocs|docs)\.dingtalk\.com\/[\w/-]+$/i.test(ticket.link))) return false;
+  const ids = /* @__PURE__ */ new Set(), labels3 = /* @__PURE__ */ new Set();
+  return ticket.sources.every((s) => {
+    if (!id(s?.id) || !["group", "private"].includes(s.type) || !text(s.name) || !text(s.source)) return false;
+    const label = s.type + " " + s.name.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
+    if (ids.has(s.id) || labels3.has(label)) return false;
+    ids.add(s.id);
+    labels3.add(label);
+    return true;
+  });
+}
+function ReturnAction({ receipt, call, fileName, online, busy, changes, t }) {
+  const [view, set] = React11.useState(() => {
+    const saved = attempts.get(changes);
+    return { status: saved?.receipt === receipt ? saved.status : "idle" };
+  });
+  const request = React11.useRef(null);
+  const active2 = React11.useRef(null);
+  const { status, ticket, message } = view;
+  const title = online ? t("\u901A\u77E5\u539F\u4F1A\u8BDD", "Notify original chat") : t("\u53D1\u56DE\u9489\u9489", "Send back to DingTalk");
+  const reviewing = status === "preview" || status === "ready" || status === "sending";
+  const checking = status === "unknown" || status === "checking" || status === "query";
+  const expired = t("\u6838\u5BF9\u5355\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u6838\u5BF9\u3002", "This review expired. Review again.");
+  const unavailable = t("\u672A\u80FD\u6838\u5B9E\u53D1\u9001\u8EAB\u4EFD\u3001\u539F\u4F1A\u8BDD\u6216\u6587\u4EF6\u7248\u672C\u3002\u8BF7\u91CD\u65B0\u67E5\u627E\u539F\u4EF6\u5E76\u6838\u5BF9\u3002", "Could not verify the account, chat or file version. Find and review the original again.");
+  const unknown = t("\u53D1\u9001\u7ED3\u679C\u4E0D\u660E\uFF0C\u8BF7\u5230\u9489\u9489\u539F\u4F1A\u8BDD\u6838\u5B9E\u3002\u4E0D\u4F1A\u81EA\u52A8\u91CD\u53D1\u3002", "Delivery unknown. Check the original DingTalk chat. No automatic resend.");
+  function invalidate() {
+    active2.current = null;
+    request.current?.abort();
+    request.current = null;
+  }
+  React11.useLayoutEffect(() => invalidate, []);
+  function close() {
+    if (status === "sending") return;
+    invalidate();
+    set({ status: "idle" });
+  }
+  async function run(action, input) {
+    const ctl = new AbortController();
+    request.current = ctl;
+    const preview = action === "omniReturnPreview";
+    const query = action === "omniReturnStatus";
+    if (!preview && !query) attempts.set(changes, { receipt, status: "unknown" });
+    set(preview ? { status: "preview" } : query ? { status: "query" } : { status: "sending", ticket });
+    try {
+      const data = await call(action, input, ctl.signal);
+      if (ctl.signal.aborted) return;
+      if (preview && data?.status == null) {
+        if (!validTicket(data, fileName, online)) return set({ status: "blocked", message: unavailable });
+        if (data.expiresAt <= Date.now()) return set({ status: "blocked", message: expired });
+        active2.current = data;
+        return set({ status: "ready", ticket: data });
+      }
+      if (!outcomes.includes(data?.status) || query && data.status === "blocked") throw new Error("UNKNOWN");
+      if (data.status === "blocked") attempts.delete(changes);
+      else attempts.set(changes, { receipt, status: data.status });
+      set({ status: data.status, message: text(data.message) ? data.message : "" });
+    } catch {
+      if (!ctl.signal.aborted) set(preview ? { status: "blocked", message: unavailable } : { status: "unknown" });
+    } finally {
+      if (request.current === ctl) request.current = null;
+    }
+  }
+  function confirm(source) {
+    if (busy || request.current || status !== "ready" || !ticket || active2.current !== ticket || !ticket.sources.includes(source)) return;
+    active2.current = null;
+    if (Date.now() >= ticket.expiresAt) return set({ status: "blocked", message: expired });
+    void run("omniReturnConfirm", { token: ticket.token, sourceId: source.id, confirmed: true });
+  }
+  const note = status === "sent" ? message || t("\u5DF2\u53D1\u56DE\u9489\u9489\u3002", "Sent to DingTalk.") : status === "failed" ? message || t("\u53D1\u9001\u5931\u8D25\uFF0C\u8BF7\u524D\u5F80\u9489\u9489\u6838\u5BF9\u3002", "Delivery failed. Check DingTalk.") : status === "blocked" ? message || unavailable : status === "query" ? t("\u6B63\u5728\u67E5\u8BE2\u53D1\u9001\u72B6\u6001\u2026", "Checking delivery\u2026") : checking ? unknown : "";
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("style", { children: ding_return_default }),
+    (status === "idle" || status === "blocked" || reviewing) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      "button",
+      {
+        type: "button",
+        className: "pm-primary dt-return-trigger",
+        "data-ding": "return-preview",
+        "aria-haspopup": "dialog",
+        disabled: busy || reviewing,
+        onClick: () => {
+          if (!busy && !request.current && !reviewing) void run("omniReturnPreview", { receipt });
+        },
+        children: title
+      }
+    ),
+    checking && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      "button",
+      {
+        type: "button",
+        className: "pm-outline",
+        "data-ding": "return-status",
+        disabled: busy || status === "query",
+        onClick: () => {
+          if (!busy && !request.current) void run("omniReturnStatus", { receipt });
+        },
+        children: t("\u67E5\u8BE2\u53D1\u9001\u72B6\u6001", "Check delivery")
+      }
+    ),
+    note && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { "data-ding": "return-result", className: "dt-return-note", "data-status": status, role: status === "sent" ? "status" : "alert", children: note }),
+    reviewing && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ReturnDialog, { ...{ t, title, online, ticket, close, confirm, busy }, count: changes.length, sending: status === "sending" })
+  ] });
+}
+function ReturnDialog({ t, title, online, ticket, close, confirm, busy, count, sending }) {
+  const dialog = React11.useRef(null);
+  const cancel = React11.useRef(null);
+  const label = React11.useId();
+  const [choice, select] = React11.useState(null);
+  const [expired, expire] = React11.useState(false);
+  React11.useLayoutEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    cancel.current.focus({ preventScroll: true });
+    return () => node.close();
+  }, []);
+  React11.useEffect(() => {
+    if (!ticket || sending) return;
+    const timer = setTimeout(() => expire(true), Math.max(0, ticket.expiresAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [ticket, sending]);
+  const multi = ticket?.sources.length > 1;
+  const source = multi ? choice : ticket?.sources[0];
+  const notice = sending ? t("\u6B63\u5728\u6838\u5B9E\u53D1\u9001\u7ED3\u679C\uFF0C\u8BF7\u52FF\u91CD\u590D\u64CD\u4F5C\u3002", "Checking delivery. Please wait.") : expired ? t("\u6838\u5BF9\u5355\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u53D6\u6D88\u540E\u91CD\u65B0\u6838\u5BF9\u3002", "Review expired. Cancel and open a new review.") : !source ? t("\u8BF7\u5148\u9009\u62E9\u4E00\u4E2A\u539F\u4F1A\u8BDD\u3002", "Choose one original chat.") : (source.type === "group" ? t("\u7FA4\u5185\u6240\u6709\u6210\u5458\u53EF\u89C1\u3002", "Visible to all group members. ") : t("\u4EC5\u53D1\u7ED9\u539F\u5355\u804A\u8054\u7CFB\u4EBA\u3002", "Only the original contact will receive this. ")) + (online ? t("\u53EA\u53D1\u9001\u539F\u94FE\u63A5\uFF0C\u4E0D\u6539\u53D8\u8BBF\u95EE\u6743\u9650\u3002", "Only the original link is sent. Access is unchanged.") : t("\u4EE5\u65B0\u6587\u4EF6\u6D88\u606F\u53D1\u51FA\uFF0C\u539F\u4EF6\u4E0D\u53D8\u3002", "Sends a new file message. The original stays unchanged."));
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+    "dialog",
+    {
+      className: "dt-return-dialog",
+      "data-ding": "return-dialog",
+      ref: dialog,
+      "aria-labelledby": label,
+      "aria-busy": sending || !ticket,
+      onCancel: (e) => {
+        e.preventDefault();
+        close();
+      },
+      onKeyDownCapture: (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h2", { id: label, children: title }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "dt-return-body", children: !ticket ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: "status", children: t("\u6B63\u5728\u6838\u5BF9\u539F\u4F1A\u8BDD\u4E0E\u6587\u4EF6\u2026", "Checking the original chat and file\u2026") }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+          multi && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("fieldset", { disabled: sending || expired, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("legend", { children: t("\u8FD9\u4EFD\u6587\u4EF6\u6765\u81EA\u591A\u4E2A\u4F1A\u8BDD\uFF0C\u8BF7\u9009\u4E00\u4E2A", "Choose one of the original chats") }),
+            ticket.sources.map((s, index) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { "data-selected": s === source, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "radio", "data-ding": "return-source", name: label, value: index, checked: s === source, onChange: () => select(s) }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
+                chatType(s, t),
+                " \xB7 ",
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("bdi", { children: s.name }),
+                /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("small", { dir: "auto", children: s.source })
+              ] })
+            ] }, s.id))
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("dl", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: t("\u53D1\u9001\u8EAB\u4EFD", "Sender") }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { dir: "auto", children: ticket.account }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: t("\u539F\u4F1A\u8BDD", "Original chat") }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: source ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+              chatType(source, t),
+              " \xB7 ",
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("bdi", { children: source.name })
+            ] }) : t("\u5C1A\u672A\u9009\u62E9", "Not selected") }) }),
+            source && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: t("\u539F\u6D88\u606F", "Shared by") }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { dir: "auto", children: source.source })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: online ? t("\u5728\u7EBF\u6587\u6863", "Document") : t("\u53D1\u9001\u526F\u672C", "Edited copy") }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { dir: "auto", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: ticket.fileName }) }),
+            online && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: t("\u539F\u94FE\u63A5", "Original link") }),
+              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { dir: "ltr", children: ticket.link })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: t("\u6587\u4EF6\u7248\u672C", "Version") }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { dir: "auto", children: ticket.version }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dt", { children: t("\u4FEE\u6539\u7ED3\u679C", "Edits") }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("dd", { children: online ? t("\u5DF2\u56DE\u8BFB\u6838\u5B9E " + count + " \u5904", count + " edits verified") : t("\u5DF2\u4FEE\u6539 " + count + " \u5904", count + " edits saved") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { id: label + "-notice", role: "status", className: "dt-return-warning", children: notice })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "dt-return-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", "data-ding": "return-cancel", className: "pm-outline", ref: cancel, disabled: sending, onClick: close, children: t("\u53D6\u6D88", "Cancel") }),
+          ticket && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+            "button",
+            {
+              type: "button",
+              "data-ding": "return-confirm",
+              className: "pm-primary",
+              "aria-describedby": label + "-notice",
+              disabled: !source || sending || busy || expired,
+              onClick: (e) => {
+                if (e.nativeEvent.isTrusted && e.detail <= 1 && !expired) confirm(source);
+              },
+              children: sending ? t("\u53D1\u9001\u4E2D\u2026", "Sending\u2026") : online ? t("\u786E\u8BA4\u901A\u77E5", "Confirm notification") : t("\u786E\u8BA4\u53D1\u9001", "Confirm send")
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
+
+// ding-result.jsx
+var import_jsx_runtime12 = require("react/jsx-runtime");
+function Changes({ v, t, onChange, onCompare }) {
+  const result = v.result;
+  const labels3 = {
+    pending: t("\u5F85\u786E\u8BA4", "Pending confirmation"),
+    done: t("\u5DF2\u4FEE\u6539", "Changed"),
+    conflict: t("\u51B2\u7A81", "Conflict"),
+    failed: t("\u672A\u4FEE\u6539", "Failed"),
+    unknown: t("\u7ED3\u679C\u4E0D\u660E", "Unknown")
+  };
+  const groups = Object.entries(labels3).map(([key, label]) => ({
+    key,
+    label,
+    items: result.changes.filter((c) => (Object.hasOwn(labels3, c.status) ? c.status : "unknown") === key)
+  })).filter((g) => g.items.length);
+  const display = (text2) => text2 == null || text2 === "" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: "pm-muted", children: t("\u7A7A\u767D", "Blank") }) : text2;
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { className: "dt-changes dt-panel", "data-ding": "details", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-grouphead", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h2", { children: t("\u4FEE\u6539\u660E\u7EC6", "Change details") }),
+      result.sheet && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: result.sheet }),
+      result.comparison && result.compareColumns && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "button",
         {
           type: "button",
-          className: "pm-menu",
-          onClick: () => {
-            close();
-            choose({ id: entry.id, file: pinned });
-          },
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("strong", { children: t(entry.id + ".name") }),
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "pm-muted", children: t(entry.id + ".format") })
-          ]
-        },
-        entry.id
-      ))
+          "data-ding": "compare",
+          className: "pm-link",
+          disabled: !!v.busy,
+          onClick: () => v.submitted ? onChange({ submitted: null }) : onCompare(),
+          children: v.comparing ? t("\u6B63\u5728\u8BFB\u53D6\u4EA4\u7A3F\u2026", "Opening submission\u2026") : v.submitted ? t("\u6536\u8D77\u5BF9\u7167", "Hide comparison") : t("\u5BF9\u7167\u672C\u4EBA\u4EA4\u7A3F", "Compare my submission")
+        }
+      ),
+      result.model && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: result.model })
     ] }),
-    mode === "compare" && review && !reason && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Review, { ...{ t, workspace, data, start, refresh, close, review, setReview } })
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-counts", role: "status", children: [
+      groups.map((g) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { "data-status": g.key, children: [
+        g.label,
+        " ",
+        g.items.length
+      ] }, g.key)),
+      !!result.unresolved?.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { children: [
+        t("\u5F85\u5B9A\u4F4D", "Unresolved"),
+        " ",
+        result.unresolved.length
+      ] })
+    ] }),
+    !!result.unresolved?.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-unresolved", "data-ding": "unresolved", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h3", { children: t("\u5F85\u5B9A\u4F4D", "Unresolved") }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("ul", { children: result.unresolved.map((reason, i) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("li", { children: reason }, i)) })
+    ] }),
+    !groups.length && !result.unresolved?.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { children: t("\u6682\u65E0\u53EF\u6267\u884C\u7684\u4FEE\u6539\uFF0C\u8BF7\u8865\u5145\u5177\u4F53\u4F4D\u7F6E\u548C\u5185\u5BB9\u3002", "Specify the location and content to change.") }),
+    !!groups.length && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-review-row dt-review-head", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: t("\u4F4D\u7F6E\u4E0E\u72B6\u6001", "Location and status") }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: t("\u4FEE\u6539\u524D", "Before") }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { children: groups.length === 1 ? groups[0].key === "done" ? t("\u4FEE\u6539\u540E", "After") : t("\u62DF\u4FEE\u6539", "Proposed") : t("\u4FEE\u6539\u540E / \u62DF\u4FEE\u6539", "After / Proposed") })
+    ] }),
+    groups.map(({ key, label, items }) => items.map((c, i) => {
+      const after = key === "done" ? t("\u4FEE\u6539\u540E", "After") : t("\u62DF\u4FEE\u6539", "Proposed");
+      return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { "data-ding": "change", "data-status": key, className: "dt-review-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("strong", { dir: "auto", children: c.location || c.address }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("small", { children: label })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-value", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("small", { children: t("\u4FEE\u6539\u524D", "Before") }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("bdi", { children: display(c.before) }),
+          v.submitted && c.address && Object.hasOwn(v.submitted, c.address) && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-compared", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("b", { children: t("\u672C\u4EBA\u4EA4\u7A3F", "My submission") }),
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { children: display(v.submitted[c.address]) })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-value", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("small", { children: after }),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("bdi", { children: display(c.after) })
+        ] }),
+        (c.reason || c.ref) && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-note", children: [
+          c.reason && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { children: c.reason }),
+          c.ref && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("small", { children: [
+            t("\u4F9D\u636E", "Source"),
+            " \xB7 ",
+            c.ref
+          ] })
+        ] })
+      ] }, key + i);
+    }))
   ] });
+}
+function DingResult({ t, value: v, onChange, onReturn, onConfirm, onCompare, onOpen, call, english: english2 }) {
+  const r = v.result;
+  const busy = !!v.busy;
+  const online = v.kind === "online";
+  const pending = online && r.changes.filter((c) => c.status === "pending").length;
+  const ready = !!(pending && r.token);
+  const done = r.changes.some((c) => c.status === "done");
+  const unknown = r.changes.some((c) => c.status === "unknown");
+  const canReturn = !!r.receipt && !r.unresolved?.length && done && r.changes.every((c) => c.status === "done") && (online ? !v.task.documentOnly && !v.confirming : !!r.copyToken);
+  const title = v.confirming ? t("\u6B63\u5728\u5199\u5165\u5728\u7EBF\u6587\u6863\u2026", "Writing changes\u2026") : ready ? t("\u6838\u5BF9\u5728\u7EBF\u4FEE\u6539", "Review online changes") : online ? t("\u5728\u7EBF\u4FEE\u6539\u7ED3\u679C", "Online edit results") : r.copyToken ? t("\u5DF2\u53E6\u5B58\u526F\u672C", "Edited copy saved") : t("\u4FEE\u6539\u7ED3\u679C", "Edit results");
+  const tab = v.online?.tabs?.[r.tab ?? v.tab ?? v.autoTab];
+  const tabName = typeof tab === "string" ? tab : tab?.name;
+  const status = v.comparing ? t("\u6B63\u5728\u5BF9\u7167\u672C\u4EBA\u4EA4\u7A3F\u2026", "Comparing your submission\u2026") : v.confirming ? t("\u6B63\u5728\u5199\u5165\uFF0C\u8BF7\u52FF\u91CD\u590D\u64CD\u4F5C\u3002", "Writing changes. Please wait.") : ready ? t(
+    "\u5C1A\u672A\u5199\u5165\u3002\u786E\u8BA4\u540E\u4EC5\u5C06 " + pending + " \u9879\u5199\u5165" + (tabName ? "\u201C" + tabName + "\u201D\u9875\u7B7E" : "\u539F\u4EF6") + "\u3002",
+    "Nothing written yet. Confirm to apply " + pending + " changes to " + (tabName ? "\u201C" + tabName + "\u201D" : "the original") + "."
+  ) : online ? unknown ? t("\u8BF7\u6253\u5F00\u539F\u4EF6\u6838\u5B9E\u7ED3\u679C\uFF0C\u907F\u514D\u91CD\u590D\u5199\u5165\u3002", "Check the original before editing again.") : done ? t("\u53EF\u6253\u5F00\u539F\u4EF6\u6838\u5B9E\u5DF2\u5199\u5165\u7684\u5185\u5BB9\u3002", "Open the original to check saved edits.") : t("\u6CA1\u6709\u786E\u8BA4\u5199\u5165\u7684\u4FEE\u6539\uFF0C\u8BF7\u6838\u5BF9\u539F\u4EF6\u3002", "No edits confirmed. Check the original.") : r.copyToken ? t("\u539F\u4EF6\u5DF2\u4FDD\u7559\uFF0C\u53EF\u5728\u6700\u65B0\u526F\u672C\u4E0A\u7EE7\u7EED\u4FEE\u6539\u3002", "Continue from this copy. The original is unchanged.") : t("\u672A\u751F\u6210\u65B0\u526F\u672C\uFF0C\u8BF7\u8865\u5145\u4FEE\u6539\u8981\u6C42\u3002", "No new copy was created. Adjust your request.");
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("section", { "data-ding": "review", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("header", { className: "dt-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("h2", { children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "pm-muted", dir: "auto", children: [r.name, online && tabName].filter(Boolean).join(" \xB7 ") }),
+      r.message && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("p", { className: "dt-message", role: "status", children: r.message })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Changes, { ...{ v, t, onChange, onCompare } }),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("footer", { className: "dt-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-status", id: "dt-result-hint", children: [
+        v.error && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { role: "alert", className: "dt-problem", children: v.error }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { role: "status", children: status }),
+        v.openStatus && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("small", { role: "status", children: v.openStatus })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: "dt-buttons", children: [
+        !v.confirming && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+          "button",
+          {
+            type: "button",
+            className: r.copyToken || ready ? "pm-outline" : "pm-primary",
+            "data-ding": ready ? "return" : "continue",
+            disabled: busy,
+            onClick: () => onReturn(),
+            children: r.copyToken ? t("\u7EE7\u7EED\u4FEE\u6539\u526F\u672C", "Continue editing") : t("\u8C03\u6574\u8981\u6C42", "Adjust request")
+          }
+        ),
+        ready && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "pm-primary",
+            "data-ding": "confirm",
+            "aria-describedby": "dt-result-hint",
+            disabled: busy,
+            onClick: () => onConfirm(),
+            children: t("\u786E\u8BA4\u5199\u5165", "Confirm changes")
+          }
+        ),
+        r.copyToken && /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "pm-primary",
+            "data-ding": "open-copy",
+            disabled: busy,
+            onClick: () => onOpen(true),
+            children: [
+              t("\u6253\u5F00\u526F\u672C", "Open copy"),
+              /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Icon, { name: "open" })
+            ]
+          }
+        ),
+        canReturn && /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+          DingReturn,
+          {
+            receipt: r.receipt,
+            call,
+            t,
+            english: english2,
+            online,
+            busy,
+            changes: r.changes,
+            unresolved: r.unresolved,
+            fileName: r.name
+          },
+          v.task.id
+        )
+      ] })
+    ] })
+  ] });
+}
+
+// ding-task.css
+var ding_task_default = '/* Search and task details share the project shell and its light/dark palette. */\n.product-pm-home:has(.pm-dt) .pm-brand { min-height:54px; padding-inline:max(2.6cqi,calc((100% - 980px)/2)); border-bottom:2px solid #c8102e }\n.pm-content:has(.pm-dt) { width:min(980px,94.8cqi); max-width:none; padding:12px 0 0 }\n.pm-dt {\n  --dt-word:#225abb; --dt-ppt:#ac4316; --dt-excel:#087057; --dt-online:#674eb6;\n  --pm-button:#c8102e; --pm-on:white; --dt-edit:#214fce;\n  container:dt / inline-size; min-width:0; overflow-wrap:anywhere; color:var(--pm-ink);\n}\nbody[data-ds-dark-theme] .pm-dt {\n  --dt-word:#a0c5ff; --dt-ppt:#ffb58d; --dt-excel:#81dec5; --dt-online:#c8b3ff;\n  --pm-button:#be233e; --dt-edit:#315ac8; color-scheme:dark;\n}\n.pm-dt :is(h1,h2,h3,p) { margin:0 }\n.pm-dt :is(h1,h2,h3,strong) { letter-spacing:normal; line-height:1.4 }\n.pm-dt :is(h1,h2,h3,p,div,span,section,aside,label,details,summary) { min-width:0 }\n.pm-dt :is(input,textarea,select) { width:100%; min-width:0; background:var(--pm-base); color:inherit; border:1px solid var(--pm-line); border-radius:8px; padding:9px 11px }\n.pm-dt textarea { display:block; resize:vertical; min-height:62px; font-size:15px; line-height:1.55 }\n.pm-dt textarea::placeholder,.pm-dt input::placeholder { color:var(--pm-sub); opacity:.85 }\n.pm-dt :is(textarea,input,summary,button,select,[tabindex]) { scroll-margin-block:12px 24px }\n.pm-dt :is(.pm-primary,.pm-outline) { min-height:40px; padding:8px 16px; font-weight:550; font-size:14px; border-radius:8px }\n.pm-dt .pm-primary:disabled { opacity:1; background:color-mix(in srgb,var(--pm-button) 62%,var(--pm-base)); color:white; border-color:transparent }\n.pm-dt .pm-link { padding:2px 4px }\n.pm-dt small,.dt-meta { display:block; color:var(--pm-sub); line-height:1.5; font-size:12px }\n.dt-nav,.dt-grouphead,.dt-search-actions,.dt-actions,.dt-buttons,.dt-custom,.dt-problem { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px }\n.dt-nav { justify-content:space-between; margin-bottom:14px; color:var(--pm-sub); font-size:13px }\n\n.dt-finder { margin:0 auto 32px }\n.dt-finder h1 { display:flex; align-items:center; gap:10px; font-size:24px }\n.dt-finder h1 .ph-ding { width:28px; height:28px }\n.dt-searchbox,.dt-panel { background:var(--pm-base); border:1px solid var(--pm-line); border-radius:12px }\n.dt-searchbox { margin:16px 0 7px; padding:7px 8px 7px 14px; box-shadow:0 3px 12px #17265e09 }\n.dt-searchbox:focus-within { border-color:var(--pm-brand) }\n.dt-query,.dt-query label,.dt-period-filter,.dt-tab-hint,.dt-target { display:flex; align-items:center; gap:9px }\n.dt-query label { flex:1; color:var(--pm-sub) }\n.dt-query input[type=search] { flex:1; border:0; font-size:16px; color:var(--pm-ink); padding-inline:3px }\n.dt-query .pm-primary { min-width:98px }\n.dt-query input[type=search]::-webkit-search-cancel-button { display:none }\n.dt-query .pm-link { font-size:14px; color:var(--pm-sub) }\n.dt-period-filter { border-top:1px solid var(--pm-line); margin-top:6px; padding-top:7px; font-size:13px; color:var(--pm-sub) }\n.dt-period-filter select,.dt-target select { width:auto; max-width:70%; padding:5px 8px; color:var(--pm-ink) }\n.dt-finder>.pm-muted:not(:empty) { margin:6px 0 12px }\n.dt-empty { padding:16px; margin-top:14px; background:var(--pm-soft); color:var(--pm-sub); border-radius:10px }\n.dt-empty strong { color:var(--pm-ink); display:block; margin-bottom:4px }\n.dt-limit { margin-top:10px; padding:7px 11px; font-size:13px; color:var(--pm-warning); background:var(--pm-wash); border-radius:8px }\n.dt-hints { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px }\n.dt-hints>p,.dt-hint-list { flex:1 1 170px }\n.dt-hint-list summary { cursor:pointer }\n.dt-hint-list summary span { white-space:nowrap; color:var(--pm-brand) }\n.dt-hint-list p { margin-top:5px }\n.dt-results>h2 { font-size:14px; margin:15px 0 8px; color:var(--pm-sub); font-weight:500 }\n.dt-recent-head,.dt-recent-head h2,.dt-day h3 { display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px }\n.dt-recent-head { justify-content:space-between; margin:19px 0 8px }\n.dt-recent-head h2 { font-size:17px }\n.dt-recent-head h2 small { font-size:13px; font-weight:400 }\n.pm-dt .dt-recent-head button { color:var(--pm-sub); padding-inline:0 }\n.pm-dt .dt-day h3 { font-size:13px; color:var(--pm-sub); margin:17px 0 8px }\n.dt-day h3::after { content:""; flex:auto; height:1px; background:var(--pm-line) }\n.dt-list { border:1px solid var(--pm-line); border-radius:12px }\n.dt-result { position:relative; padding:17px 18px; scroll-margin-block:12px }\n.dt-result+.dt-result { border-top:1px solid var(--pm-line) }\n.dt-result[data-current=true] { border-radius:11px; box-shadow:0 0 0 1.6px var(--pm-brand); z-index:1 }\n.dt-file { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px 15px }\n.dt-day .dt-file { grid-template-columns:44px auto minmax(0,1fr) auto }\n.dt-file .dt-time { align-self:start; padding-top:2px; font-size:14px; color:var(--pm-sub); font-variant-numeric:tabular-nums }\n.pm-dt .ph-file-type { position:relative; width:31px; height:36px; color:var(--dt-type,var(--pm-sub)) }\n.pm-dt .ph-file-type svg { width:100%; height:100% }\n.pm-dt .ph-file-type>b { position:absolute; bottom:3px; left:0; padding:0; white-space:nowrap; text-align:center; width:100%; font:700 10px/13px Arial,sans-serif }\n.pm-dt .ph-file-type>b::before { content:attr(data-label) }\n.pm-dt .dt-name { display:block; font-size:16px; font-weight:600; padding:0; line-height:1.5; border:none; border-radius:0; min-height:24px; white-space:normal; overflow-wrap:anywhere }\n.pm-dt .dt-name:enabled:hover { text-decoration:underline; color:var(--pm-brand); background:none }\n.dt-open { display:flex; align-items:center; gap:10px }\n.pm-dt .dt-open button { color:var(--pm-ink); border-color:var(--pm-line); min-height:36px; padding:6px 14px }\n.pm-dt .dt-open button:enabled:hover { border-color:var(--pm-brand) }\n.pm-dt .dt-open .dt-choose { min-width:86px; background:var(--dt-edit); color:white; border-color:transparent }\n.pm-dt .dt-open .dt-choose[aria-expanded=false]:enabled:hover { background:var(--dt-edit); color:white; filter:brightness(1.1) }\n.pm-dt .dt-open .dt-choose[aria-expanded=true] { background:var(--pm-tint); color:var(--pm-brand) }\n.pm-dt .dt-open .dt-choose[aria-expanded=true]:enabled:hover { background:var(--pm-tint); color:var(--pm-brand); border-color:var(--pm-brand) }\n.pm-dt .dt-open-status { text-align:end; margin-top:5px }\n.dt-meta { display:flex; align-items:center; flex-wrap:wrap; gap:3px 10px; margin-top:4px; font-size:13px; font-variant-numeric:tabular-nums }\n.dt-meta>bdi,.dt-meta>time,.dt-meta>span { min-width:0; overflow-wrap:anywhere }\n.dt-meta>:not(:first-child,.dt-multiple) { border-inline-start:1px solid var(--pm-line); padding-inline-start:10px }\n.pm-dt [data-kind=word] { --dt-type:var(--dt-word) }\n.pm-dt [data-kind=ppt] { --dt-type:var(--dt-ppt) }\n.pm-dt [data-kind=excel] { --dt-type:var(--dt-excel) }\n.pm-dt [data-kind=online] { --dt-type:var(--dt-online) }\n.dt-meta .dt-type { color:var(--dt-type,var(--pm-sub)); font-weight:600 }\n.dt-meta .dt-multiple { background:var(--pm-tint); color:var(--pm-brand); font-size:12px; border-radius:4px; padding:1px 5px }\n.pm-dt .dt-candidate { color:var(--pm-warning); margin-top:6px }\n.dt-composer { margin-top:12px; border-top:1px solid var(--pm-line); padding-top:12px; scroll-margin-block:12px }\n.dt-instruction { display:block }\n.dt-instruction>span { display:block; margin-bottom:6px; font-size:14px; font-weight:550 }\n.dt-instruction textarea { border-color:var(--pm-edge) }\n.dt-instruction textarea:focus { border-color:var(--pm-brand); outline:1px solid var(--pm-brand); outline-offset:0 }\n.dt-target,.dt-tab-hint { margin-top:8px; font-size:13px; flex-wrap:wrap; gap:5px 9px }\n.dt-head { margin:15px 0 10px }\n.dt-head h2 { font-size:18px }\n.dt-head p { margin-top:4px }\n.dt-panel { padding:14px }\n.dt-copy { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:11px; background:var(--pm-soft); padding:9px 12px; border-radius:8px }\n.dt-copy>div { flex:1 1 190px }\n.dt-copy bdi { color:var(--dt-type); user-select:text; font-size:14px; font-weight:550 }\n.dt-disclosure { margin-top:9px; border-top:1px solid var(--pm-line); padding-top:10px }\n.dt-disclosure>summary { cursor:pointer; font-size:13px; color:var(--pm-sub) }\n.dt-disclosure>summary:hover { color:var(--pm-brand) }\n.dt-disclosure>summary span { margin-inline-start:10px; font-size:12px }\n.dt-gaps { color:var(--pm-sub); cursor:pointer; font-size:12px }\n.dt-gaps small { margin:5px 0 }\n.dt-actions { background:var(--pm-base); margin-top:9px; padding:3px 0; justify-content:space-between; gap:7px 16px }\n.dt-composer [data-ding=review] { scroll-margin-top:12px }\n[data-ding=review] .dt-actions { position:sticky; bottom:0; z-index:5; padding:10px 0; border-top:1px solid var(--pm-line) }\n.dt-status { flex:1 1 195px; font-size:13px; line-height:1.55; color:var(--pm-sub) }\n.dt-status span { margin-right:6px }\n.dt-status[data-clarify=true] { color:var(--pm-warning); background:var(--pm-wash); border-radius:7px; padding:7px 10px }\n.dt-status small { margin-top:2px }\n.dt-buttons { gap:8px }\n.dt-buttons button.pm-primary { font-size:15px; min-height:43px; min-width:145px; padding:9px 18px; font-weight:600 }\n@container dt (max-width:600px) {\n  .dt-nav { margin-bottom:8px }\n  .dt-finder { margin-top:10px }\n  .dt-finder h1 { font-size:21px }\n  .dt-finder h1 .ph-ding { width:24px; height:24px }\n  .dt-searchbox { padding:6px; margin-top:12px }\n  .dt-query { gap:4px }\n  .dt-query label { padding-inline-start:3px; gap:3px }\n  .dt-query input[type=search] { font-size:14px; padding:6px 2px }\n  .dt-query .pm-link { font-size:12px; padding-inline:1px; gap:2px }\n  .dt-query button.pm-primary { min-width:54px; min-height:35px; padding:5px 9px; font-size:13px }\n  .dt-recent-head { margin-top:14px; gap:4px }\n  .dt-recent-head h2 { font-size:16px; gap:6px }\n  .dt-recent-head h2 small,.pm-dt .dt-recent-head button { font-size:12px }\n  .pm-dt .dt-day h3 { margin:12px 0 7px }\n  .dt-result,.dt-panel { padding:11px }\n  .dt-file,.dt-day .dt-file { grid-template-columns:auto minmax(0,1fr) auto; gap:10px 7px; align-items:start }\n  .dt-file .dt-time { grid-column:3; grid-row:1; font-size:12px }\n  .dt-file .ph-file-type { grid-column:1; grid-row:1; margin-top:3px; width:26px; height:30px }\n  .dt-file .ph-file-type>b { font-size:9px; bottom:2px }\n  .dt-file-info { grid-column:2/-1; grid-row:1 }\n  .dt-day .dt-name { max-width:calc(100% - 44px) }\n  .pm-dt .dt-name { font-size:15px }\n  .dt-meta { gap:3px 6px; font-size:12px }\n  .dt-meta>:not(:first-child,.dt-multiple) { padding-inline-start:6px }\n  .dt-open { grid-column:1/-1; gap:7px }\n  .pm-dt .dt-open button { flex:1 1 0; font-size:13px; padding:5px 6px; min-height:35px }\n  .dt-composer { margin-top:9px; padding-top:9px }\n  .dt-instruction textarea { font-size:14px }\n  .dt-buttons,.dt-status { flex-basis:100% }\n  .dt-buttons button:is(.pm-primary,.pm-outline) { flex:1 1 106px; min-width:0; font-size:14px; padding:7px 6px }\n  .dt-actions { margin-top:6px }\n  .dt-target select { max-width:100%; flex:auto }\n}\n@container dt (max-width:370px) {\n  .dt-query:has([data-ding=clear]) { flex-wrap:wrap }\n  .dt-query:has([data-ding=clear]) label { flex-basis:100%; border-bottom:1px solid var(--pm-line) }\n  .dt-query:has([data-ding=clear]) button.pm-primary { min-width:80px; margin-left:auto }\n}\n@media (max-height:460px) {\n  [data-ding=review] .dt-actions { position:static }\n}\n.dt-grouphead { justify-content:space-between; row-gap:5px }\n.dt-grouphead h2 { font-size:15px; margin-right:auto }\n.dt-grouphead>span,.dt-grouphead>time { color:var(--pm-sub); font-size:12px; font-variant-numeric:tabular-nums }\n.dt-problem { margin:10px 0; padding:8px 12px; font-size:13px; color:var(--pm-warning); background:var(--pm-wash); border-radius:8px }\n.dt-problem>span { flex:1 1 140px }\n.dt-sources { padding:12px; margin-top:8px; overflow-wrap:anywhere }\n.dt-period>div { display:flex; gap:3px; flex-wrap:wrap; background:var(--pm-soft); margin-top:10px; border-radius:8px; padding:3px }\n.dt-period>div button { flex:1 0 auto; font-size:12px; padding:2px 6px; color:var(--pm-sub); border-radius:6px }\n.dt-period button[aria-pressed=true] { color:var(--pm-brand); background:var(--pm-base); box-shadow:0 1px 3px #17324c20; font-weight:550 }\n.dt-period small,.dt-custom { margin-top:7px }\n.dt-custom { gap:6px }\n.dt-custom input[type=datetime-local] { flex:1 1 170px; font-size:12px; padding:5px 6px }\n.dt-wait,.dt-source-group { border-top:1px solid var(--pm-line); padding-top:12px; margin-top:12px }\n.dt-wait { font-size:13px; color:var(--pm-sub) }\n.dt-source-group h3 { font-size:14px; margin-bottom:7px }\n.dt-source-group summary { color:var(--pm-ink); cursor:pointer; font-size:13px; line-height:1.55 }\n.dt-source-group summary::marker { color:var(--pm-edge) }\n.dt-source-group summary:hover { color:var(--pm-brand) }\n.dt-source-group details:not([open]) summary { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }\n.dt-source-group small { margin-top:4px }\n.dt-source-group details p { margin:6px 0 0; padding:9px; max-height:225px; border-radius:7px; overflow:auto; white-space:pre-wrap; user-select:text; background:var(--pm-soft); font-size:13px; line-height:1.6 }\n.dt-source+.dt-source { margin-top:8px }\n.dt-source[data-excluded=true] summary { text-decoration:line-through; color:var(--pm-sub) }\n.dt-source .dt-grouphead { padding-left:14px; margin-top:1px }\n.dt-source .dt-grouphead button.pm-link { font-size:12px; min-height:24px }\n.dt-sources>button { margin-top:10px }\n.dt-message { font-size:14px; white-space:pre-wrap; line-height:1.55 }\n.dt-counts { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 15px }\n.dt-counts span { padding:4px 9px; border-radius:6px; font-size:13px; font-weight:550; color:var(--pm-warning); background:var(--pm-wash) }\n.dt-counts [data-status=done],.dt-counts [data-status=pending] { background:var(--pm-soft); color:var(--dt-excel) }\n.dt-counts [data-status=pending] { background:var(--pm-tint); color:var(--pm-brand) }\n.dt-unresolved { margin-bottom:12px; line-height:1.6; padding:10px 14px; background:var(--pm-wash); color:var(--pm-warning); border-radius:8px }\n.dt-unresolved h3 { font-size:14px }\n.dt-unresolved ul { padding-inline-start:18px; margin:4px 0 0 }\n.dt-review-row { display:grid; grid-template-columns:minmax(95px,.65fr) minmax(0,1fr) minmax(0,1.25fr); gap:6px 16px; font-size:14px; line-height:1.6; border-top:1px solid var(--pm-line); padding:12px 10px; user-select:text }\n.dt-review-row:last-child { padding-bottom:0 }\n.dt-review-head { background:var(--pm-soft); color:var(--pm-sub); font-size:13px; font-weight:550; padding-block:7px }\n.dt-review-row>div:first-child small { color:var(--pm-warning) }\n.dt-review-row[data-status=done]>div:first-child small { color:var(--dt-excel) }\n.dt-review-row[data-status=pending]>div:first-child small { color:var(--pm-brand) }\n.dt-review-row .dt-value,.dt-note { white-space:pre-wrap }\n.dt-review-row .dt-value small { display:none }\n.dt-note { grid-column:2/-1; color:var(--pm-warning); font-size:13px; line-height:1.55 }\n.dt-compared { border-top:1px solid var(--pm-line); margin-top:8px; padding-top:8px; font-size:13px; color:var(--pm-sub) }\n@container dt (max-width:740px) {\n  .dt-review-row { grid-template-columns:minmax(0,1fr); gap:7px; padding-inline:0 }\n  .dt-note { grid-column:1 }\n  .dt-review-head { display:none }\n  .dt-review-row>div:first-child small { display:inline-block; margin-inline-start:8px }\n  .dt-review-row .dt-value small { display:block; margin-bottom:2px }\n\n}\n';
+
+// ding-task.jsx
+var import_jsx_runtime13 = require("react/jsx-runtime");
+var import_react = require("react");
+var dates = [7, 30, 90, 180];
+var titleOf = (task) => task.taskTitle || task.title || task.templateName;
+var typeName = (task, t) => task.onlineProvider === "tencent" ? t("\u817E\u8BAF\u6587\u6863", "Tencent Docs") : {
+  word: "Word",
+  ppt: "PPT",
+  excel: "Excel",
+  adoc: t("\u5728\u7EBF\u6587\u6863", "Online document"),
+  axls: t("\u5728\u7EBF\u8868\u683C", "Online sheet"),
+  able: t("AI \u8868\u683C", "AI table"),
+  online: t("\u5728\u7EBF\u6587\u6863", "Online document")
+}[task.onlineType || task.kind] || t("\u5176\u4ED6\u683C\u5F0F", "Other file");
+var locked = (v) => v.busy === "draft" || v.busy === "open";
+function Hints({ v, t }) {
+  const [first, ...rest] = v.hints;
+  if (!rest.length || !v.tasks?.length) return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_jsx_runtime13.Fragment, { children: v.hints.map((hint, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: hint }, i)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("details", { className: "dt-hint-list", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("summary", { "data-ding": "hint-details", children: [
+      first,
+      " ",
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: t("\u53E6 " + rest.length + " \u6761", rest.length + " more") })
+    ] }),
+    rest.map((hint, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: hint }, i))
+  ] }, v.searched || "recent");
+}
+function Search({ v, t, onChange, onSearch, onClear }) {
+  const hasInput = !!v.query?.trim();
+  const searching = v.busy === "search";
+  const disabled = searching || locked(v);
+  const [more, setMore] = React13.useState(false);
+  const hint = searching ? t("\u6B63\u5728\u68C0\u7D22\u4F1A\u8BDD\u9644\u4EF6\u548C\u5728\u7EBF\u6587\u6863\u2026", "Searching attachments and online documents\u2026") : !hasInput ? "" : v.busy === "draft" ? t("\u5F53\u524D\u64CD\u4F5C\u5B8C\u6210\u540E\u53EF\u518D\u6B21\u67E5\u627E\u3002", "Wait for this edit to finish.") : v.busy === "open" ? t("\u6B63\u5728\u6253\u5F00\u6587\u4EF6\u2026", "Opening file\u2026") : v.searched && (v.query !== v.searched || v.period !== v.days) ? t("\u70B9\u201C\u67E5\u627E\u201D\u66F4\u65B0\u7ED3\u679C\u3002", "Search to update results.") : "";
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h1", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(DingIcon, {}),
+      t("\u4ECE\u9489\u9489\u627E\u4EFB\u52A1", "Find tasks in DingTalk")
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("form", { className: "dt-searchbox", onSubmit: (e) => {
+      e.preventDefault();
+      if (hasInput && !disabled) onSearch();
+    }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-query", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(HomeIcon, { name: "search" }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+            "input",
+            {
+              "data-ding": "query",
+              disabled: v.busy === "draft",
+              type: "search",
+              maxLength: 80,
+              "aria-label": t("\u641C\u7D22\u9489\u9489\u4EFB\u52A1", "Search DingTalk tasks"),
+              value: v.query || "",
+              placeholder: t("\u641C\u6587\u4EF6\u540D\u3001\u9879\u76EE\u3001\u53D1\u9001\u4EBA\u6216\u901A\u77E5\u5185\u5BB9", "File name, project, sender or notice"),
+              onChange: (e) => onChange({ query: e.target.value })
+            }
+          )
+        ] }),
+        v.query && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+          "button",
+          {
+            type: "button",
+            "data-ding": "clear",
+            className: "pm-link",
+            disabled: locked(v),
+            onClick: () => onClear(),
+            children: t("\u6E05\u7A7A", "Clear")
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", "data-ding": "more", "aria-expanded": more, className: "pm-link", onClick: () => setMore(!more), children: [
+          t("\u66F4\u591A", "More"),
+          (v.days || 180) !== 180 && " \xB7 " + v.days + t("\u5929", "d"),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { "aria-hidden": "true", children: more ? "\u25B4" : "\u25BE" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "submit", className: "pm-primary", "data-ding": "search", disabled: disabled || !hasInput, "aria-describedby": "dt-search-hint", children: searching ? t("\u67E5\u627E\u4E2D\u2026", "Searching\u2026") : t("\u67E5\u627E", "Search") })
+      ] }),
+      more && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "dt-period-filter", children: [
+        t("\u641C\u7D22\u65F6\u95F4", "Search period"),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("select", { "data-ding": "days", disabled: v.busy === "draft", value: v.days || 180, onChange: (e) => onChange({ days: Number(e.target.value) }), children: dates.map((n) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("option", { value: n, children: t("\u8FD1 " + n + " \u5929", "Last " + n + " days") }, n)) })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { id: "dt-search-hint", className: "pm-muted", role: "status", children: hint }),
+    !v.task && v.error && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "pm-warning", role: "alert", children: v.error }),
+    !v.recent && v.tasks?.length === 0 && !searching && !v.error && !v.hints?.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-empty", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("strong", { children: t("\u8FD1 " + v.period + " \u5929\u672A\u627E\u5230\u53EF\u5B9A\u4F4D\u7684\u6587\u4EF6", "No identifiable file in the last " + v.period + " days") }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: t("\u53EF\u6539\u641C\u6587\u4EF6\u540D\u7684\u4E00\u90E8\u5206\u3001\u53D1\u9001\u4EBA\uFF0C\u6216\u5728\u201C\u66F4\u591A\u201D\u4E2D\u8C03\u6574\u65F6\u95F4\u3002", "Try a partial name, sender or change the date range under More.") })
+    ] }),
+    !v.recent && !searching && (!!v.hints?.length || v.partial) && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-limit dt-hints", role: "status", "data-ding": "hints", children: v.hints?.length ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Hints, { v, t }) : t("\u90E8\u5206\u7ED3\u679C\u672A\u80FD\u52A0\u8F7D\uFF0C\u8BF7\u7F29\u5C0F\u65E5\u671F\u8303\u56F4\u6216\u6539\u7528\u6587\u4EF6\u540D\u67E5\u627E\u3002", "Some results are missing. Narrow the date range or search by file name.") })
+  ] });
+}
+function Problem({ t, v, name: name2, message, onRetry }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-problem", role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: message }),
+    onRetry && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+      "button",
+      {
+        className: "pm-link",
+        type: "button",
+        "data-ding": "retry",
+        "data-for": name2,
+        disabled: !!v.busy,
+        onClick: () => onRetry(name2),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "refresh", size: 14 }),
+          t("\u91CD\u8BD5", "Retry")
+        ]
+      }
+    )
+  ] });
+}
+function Period({ v, t, onAsOf }) {
+  const events = v.task.events || [];
+  const sent = events.find((e) => e.kind === "return")?.time;
+  const previous = sent && Date.parse(sent.replace(" ", "T") + ":00Z");
+  const before = events.filter((e) => e.kind === "reminder" && e.time < sent).at(-1)?.time || (Number.isFinite(previous) ? new Date(previous - 6e4).toISOString().slice(0, 16).replace("T", " ") : "");
+  const [custom, setCustom] = React13.useState(false);
+  const [date, setDate] = React13.useState("");
+  const apply7 = (when) => {
+    setCustom(false);
+    onAsOf(when);
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-period", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { role: "group", "aria-label": t("\u6750\u6599\u65F6\u95F4\u8303\u56F4", "Source period"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        "button",
+        {
+          type: "button",
+          "data-ding": "latest",
+          disabled: v.busy === "draft" || v.busy === "open",
+          "aria-pressed": !custom && !v.asOf,
+          onClick: () => apply7(""),
+          children: t("\u67E5\u6700\u65B0", "Latest")
+        }
+      ),
+      before && before >= v.task.time && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        "button",
+        {
+          type: "button",
+          "data-ding": "before",
+          disabled: v.busy === "draft" || v.busy === "open",
+          "aria-pressed": !custom && before === v.asOf,
+          onClick: () => apply7(before),
+          children: t("\u4EA4\u7A3F\u524D", "Before submission")
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        "button",
+        {
+          type: "button",
+          "data-ding": "custom",
+          disabled: v.busy === "draft" || v.busy === "open",
+          "aria-expanded": custom,
+          "aria-pressed": custom || !!v.asOf && v.asOf !== before,
+          onClick: () => {
+            setDate((v.asOf || "").replace(" ", "T"));
+            setCustom(!custom);
+          },
+          children: t("\u81EA\u5B9A\u4E49", "Custom")
+        }
+      )
+    ] }),
+    custom && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("form", { className: "dt-custom", onSubmit: (e) => {
+      e.preventDefault();
+      if (date) apply7(date.replace("T", " "));
+    }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        "input",
+        {
+          type: "datetime-local",
+          step: 60,
+          required: true,
+          "data-ding": "as-of",
+          "aria-label": t("\u622A\u81F3\u65F6\u95F4", "Cutoff"),
+          value: date,
+          onChange: (e) => setDate(e.target.value)
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "submit", className: "pm-link", disabled: !date || v.busy === "draft", children: t("\u5E94\u7528", "Apply") })
+    ] }),
+    custom && !date && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u8BF7\u9009\u62E9\u622A\u6B62\u65F6\u95F4\u540E\u5E94\u7528\u3002", "Choose a cutoff to apply.") }),
+    v.asOf && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("small", { children: [
+      t("\u622A\u81F3 ", "Through "),
+      v.asOf
+    ] })
+  ] });
+}
+function Sources(props) {
+  const { v, t, onToggle, onAsOf, onRetry } = props;
+  const list = v.evidence?.items || [];
+  const off = (item) => item.excluded || v.excluded?.includes(item.key);
+  const progress = v.loadingEvidence;
+  const warnings = v.evidence?.warnings || [];
+  const historyCount = list.filter((i) => i.kind === "history" && !off(i)).length;
+  const progressCount = list.filter((i) => i.kind === "progress" && !off(i)).length;
+  const metadata = v.task.events?.filter((e) => e.kind === "reminder" || e.kind === "return") || [];
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("aside", { className: "dt-sources dt-panel", "aria-label": t("\u4EFB\u52A1\u4F9D\u636E", "Task sources"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-grouphead", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h2", { children: t("\u4EFB\u52A1\u4F9D\u636E", "Task sources") }),
+      !!list.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: t("\u5386\u53F2 " + historyCount + " \xB7 \u8FDB\u5C55 " + progressCount, "History " + historyCount + " \xB7 Updates " + progressCount) })
+    ] }),
+    onAsOf && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Period, { ...props }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-source-group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h3", { children: t("\u4EFB\u52A1\u901A\u77E5", "Request") }),
+      v.task.text && !v.task.requirementMissing ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("details", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("summary", { children: [v.task.source || t("\u9489\u9489", "DingTalk"), v.task.events?.find((e) => e.kind === "notice")?.time].filter(Boolean).join(" \xB7 ") }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { dir: "auto", children: v.task.text }),
+        v.task.attachmentNames?.map((name2, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { children: name2 }) }, i))
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u4EC5\u627E\u5230\u539F\u4EF6\uFF0C\u8BF7\u6838\u5BF9\u4FEE\u6539\u8981\u6C42\u3002", "Only attachments found. Check the instructions.") }),
+      metadata.map((e, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("small", { children: [
+        e.kind === "return" ? t("\u672C\u4EBA\u4EA4\u7A3F\uFF0C\u4EC5\u4F9B\u5BF9\u7167", "Your submission, excluded") : t("\u63D0\u9192", "Reminder"),
+        " \xB7 ",
+        e.time
+      ] }, i))
+    ] }),
+    !!v.evidence?.metadata?.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-source-group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h3", { children: [
+        t("\u76F8\u5173\u9644\u4EF6", "Related files"),
+        " \xB7 ",
+        v.evidence.metadata.length
+      ] }),
+      v.evidence.metadata.map((item, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("small", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { children: item.name }),
+        " \xB7 ",
+        item.date
+      ] }, i)),
+      !v.readHistory && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "pm-link",
+          "data-ding": "read-history",
+          disabled: !!v.busy || progress,
+          onClick: () => onRetry("history"),
+          children: t("\u8BFB\u53D6\u5386\u53F2\u9644\u4EF6\u6458\u5F55", "Read excerpts from related files")
+        }
+      )
+    ] }),
+    v.materialError ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Problem, { ...props, message: v.materialError, name: "evidence" }) : v.evidence?.partial || v.partial ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Problem, { ...props, message: t("\u68C0\u7D22\u7ED3\u679C\u53EF\u80FD\u4E0D\u5B8C\u6574\u3002", "Results may be incomplete."), name: "evidence" }) : null,
+    warnings.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("details", { className: "dt-gaps", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("summary", { children: t("\u67E5\u770B\u672A\u8986\u76D6\u7684\u5185\u5BB9", "View search limitations") }),
+      warnings.map((warning, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: warning }, i))
+    ] }),
+    progress ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-wait", children: t("\u6B63\u5728\u67E5\u627E\u6750\u6599\u548C\u8FDB\u5C55\u2026", "Finding sources and updates\u2026") }) : ["history", "progress"].map((kind) => {
+      const group2 = list.filter((i) => i.kind === kind);
+      return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-source-group", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h3", { children: kind === "history" ? t("\u5386\u53F2\u6750\u6599", "Past materials") : t("\u6700\u65B0\u8FDB\u5C55", "Latest updates") }),
+        !group2.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u672A\u627E\u5230\u53EF\u7528\u5185\u5BB9\u3002", "No usable matches found.") }),
+        group2.map((item) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-source", "data-ding": "evidence", "data-key": item.key, "data-excluded": !!off(item), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("details", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { children: item.name }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { dir: "auto", children: item.text || t("\u6682\u65E0\u53EF\u7528\u6458\u5F55\u3002", "No excerpt available.") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-grouphead", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("time", { children: item.date }),
+            item.excluded ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u672A\u7EB3\u5165", "Excluded") }) : onToggle && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+              "button",
+              {
+                type: "button",
+                className: "pm-link",
+                "data-ding": "toggle",
+                disabled: v.busy === "draft" || v.busy === "open",
+                "aria-label": (off(item) ? t("\u6062\u590D ", "Include ") : t("\u6392\u9664 ", "Exclude ")) + item.name,
+                onClick: () => onToggle(item.key),
+                children: off(item) ? t("\u6062\u590D", "Include") : t("\u6392\u9664", "Exclude")
+              }
+            )
+          ] })
+        ] }, item.key))
+      ] }, kind);
+    }),
+    !progress && !v.materialError && !v.evidence?.partial && !v.partial && onRetry && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+      "button",
+      {
+        type: "button",
+        disabled: !!v.busy,
+        "data-ding": "retry",
+        "data-for": "evidence",
+        className: "pm-link",
+        onClick: () => onRetry("evidence"),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "refresh", size: 14 }),
+          t("\u91CD\u65B0\u67E5\u627E\u6750\u6599", "Refresh sources")
+        ]
+      }
+    )
+  ] });
+}
+function Instruction({ v, t, onChange }) {
+  const placeholder = {
+    word: t("\u5199\u660E\u7AE0\u8282\u6216\u539F\u53E5\uFF0C\u4EE5\u53CA\u8981\u4FEE\u6539\u7684\u5185\u5BB9", "Name the section or original text and the changes to make"),
+    ppt: t("\u5199\u660E\u9875\u7801\u3001\u6807\u9898\u548C\u8981\u4FEE\u6539\u7684\u5185\u5BB9", "Name the slides or titles and the changes to make"),
+    excel: t("\u5199\u660E\u5DE5\u4F5C\u8868\u3001\u884C\u5217\u548C\u8981\u66F4\u65B0\u7684\u5185\u5BB9", "Name the worksheet, rows, columns and changes"),
+    online: t("\u5199\u660E\u8981\u4FEE\u6539\u7684\u6BB5\u843D\u3001\u9875\u7B7E\u6216\u884C\uFF0C\u4EE5\u53CA\u4FEE\u6539\u5185\u5BB9", "Describe the paragraph, tab or row and what to change")
+  }[v.kind];
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "dt-instruction", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: t("\u4FEE\u6539\u8981\u6C42", "Instructions") }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+      "textarea",
+      {
+        "data-ding": "instruction",
+        maxLength: 2e3,
+        rows: 3,
+        value: v.instruction || "",
+        disabled: v.busy === "draft",
+        onChange: (e) => onChange({ instruction: e.target.value }),
+        placeholder
+      }
+    )
+  ] });
+}
+function Target({ v, t, onOnlineTab, onSheet, onForm }) {
+  const online = v.kind === "online";
+  const tabs = online ? v.online?.tabs || [] : v.sheets || [];
+  const [manual, setManual] = React13.useState(false);
+  const variants = !online && (!v.form && v.forms?.length > 0 || v.forms?.length > 1) ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+    "select",
+    {
+      "data-ding": "form",
+      disabled: !!v.busy,
+      "aria-label": t("\u9009\u62E9\u901A\u77E5\u9644\u4EF6", "Select attachment"),
+      value: v.formKey || "",
+      onChange: (e) => onForm(e.target.value),
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("option", { value: "", disabled: true, children: t("\u6838\u5BF9\u5E76\u9009\u62E9\u539F\u4EF6", "Verify and choose an attachment") }),
+        v.forms.map((f, i) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("option", { value: f.key, children: [
+          i + 1,
+          ". ",
+          [f.name, f.date, f.size != null ? f.size + " B" : ""].filter(Boolean).join(" \xB7 ")
+        ] }, f.key))
+      ]
+    }
+  ) : null;
+  if (!tabs.length || tabs.length === 1 && !v.askTab && !(online && !v.online.available && v.online.tab == null)) return variants;
+  const selected = online ? v.tab : v.sheet;
+  const label = online ? t("\u5728\u7EBF\u6587\u6863\u9875\u7B7E", "Online document tab") : t("\u5DE5\u4F5C\u8868", "Worksheet");
+  if (!manual && !v.askTab && (selected == null || selected === "")) return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+    variants,
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-tab-hint", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u6839\u636E\u8981\u6C42\u5B9A\u4F4D\u9875\u7B7E", "Locate the tab from your instructions") }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        "button",
+        {
+          type: "button",
+          "data-ding": "pick-tab",
+          className: "pm-link",
+          disabled: !!v.busy,
+          onClick: () => setManual(true),
+          children: t("\u624B\u52A8\u9009\u62E9", "Choose manually")
+        }
+      )
+    ] })
+  ] });
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+    variants,
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("label", { className: "dt-target", children: [
+      label,
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+        "select",
+        {
+          "data-ding": online ? "online-tab" : "sheet",
+          disabled: !!v.busy,
+          value: selected ?? "",
+          "aria-label": label,
+          onChange: (e) => online ? onOnlineTab(e.target.value === "" ? void 0 : Number(e.target.value)) : onSheet(e.target.value),
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("option", { value: "", children: t("\u6839\u636E\u4FEE\u6539\u8981\u6C42\u5B9A\u4F4D", "Locate from instructions") }),
+            tabs.map((s, i) => {
+              const name2 = typeof s === "string" ? s : s.name;
+              return /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("option", { value: online ? i : name2, children: name2 }, i);
+            })
+          ]
+        }
+      )
+    ] })
+  ] });
+}
+function Actions({ t, v, onEdit, onRetry }) {
+  const online = v.kind === "online";
+  const working = v.busy === "draft";
+  const status = working ? online ? t("\u6B63\u5728\u6838\u5BF9\u4FEE\u6539\u2026", "Reviewing changes\u2026") : t("\u6B63\u5728\u751F\u6210\u526F\u672C\u2026", "Creating a copy\u2026") : v.busy === "open" ? t("\u6B63\u5728\u6253\u5F00\u539F\u4EF6\uFF0C\u53EF\u5148\u5199\u4FEE\u6539\u8981\u6C42\u3002", "Opening the file. You can type now.") : v.loadingSource ? t("\u6B63\u5728\u8BFB\u53D6\u539F\u4EF6\uFF0C\u53EF\u5148\u5199\u4FEE\u6539\u8981\u6C42\u3002", "Reading the original. You can type now.") : v.editBlocker || (online ? t("\u5148\u6838\u5BF9\u4FEE\u6539\u5185\u5BB9\uFF0C\u786E\u8BA4\u540E\u624D\u5199\u5165\u3002", "Review first. No changes are written without confirmation.") : t("\u53E6\u5B58\u5B8C\u6574\u526F\u672C\uFF0C\u4FDD\u7559\u539F\u4EF6\u3002", "Save a complete copy. The original stays unchanged."));
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("footer", { className: "dt-actions", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-status", "data-clarify": !!v.tabProblem, id: "dt-reason", role: "status", "data-ding": "reason", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: status }),
+      !v.busy && (v.sourceError || !v.canOpen && !v.asOf || online && v.online && !v.online.available && !v.online.tabs?.length) && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", className: "pm-link", "data-ding": "retry", "data-for": "source", onClick: () => onRetry("source"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "refresh", size: 14 }),
+        t("\u91CD\u8BD5", "Retry")
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-buttons", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", "data-ding": "edit", className: "pm-primary", "aria-describedby": "dt-reason", disabled: !!v.busy || !!v.editBlocker, onClick: () => onEdit(), children: [
+      working ? t("\u5904\u7406\u4E2D\u2026", "Working\u2026") : online ? t("\u67E5\u770B\u4FEE\u6539", "Review changes") : t("\u4FEE\u6539\u5E76\u53E6\u5B58", "Edit and save a copy"),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "right" })
+    ] }) })
+  ] });
+}
+function Editor(props) {
+  const { t, v, onOpen, onOriginal } = props;
+  const online = v.kind === "online";
+  const readOnly = v.task.onlineProvider === "tencent" || !["word", "ppt", "excel", "online"].includes(v.kind);
+  const ref = React13.useRef(null);
+  React13.useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const anchor = node.querySelector("[data-ding=review]") || node;
+    if (!v.result && !v.tabProblem) node.querySelector("textarea")?.focus({ preventScroll: true });
+    anchor.scrollIntoView?.({ block: v.result ? "start" : "nearest" });
+  }, [v.task.id, !!v.result, !!v.tabProblem]);
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { ref, className: "dt-composer", "data-ding": "original", "data-kind": v.kind, children: [
+    v.openError && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-problem", role: "alert", children: v.openError }),
+    readOnly ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "dt-limit", children: online ? t("\u817E\u8BAF\u6587\u6863\u4EC5\u652F\u6301\u6253\u5F00\u539F\u4EF6\uFF0C\u8BF7\u5728\u6D4F\u89C8\u5668\u4E2D\u4FEE\u6539\u3002", "Edit this Tencent document in the browser.") : t("\u6B64\u683C\u5F0F\u6682\u4E0D\u652F\u6301\u4FEE\u6539\uFF0C\u8BF7\u5728\u9489\u9489\u4E2D\u6838\u5BF9\u539F\u4EF6\u3002", "This format cannot be edited here. Check the original in DingTalk.") }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      v.copy && !v.result && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-copy", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u7EE7\u7EED\u4FEE\u6539\u526F\u672C", "Editing the latest copy") }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { children: v.copy.name })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("button", { type: "button", className: "pm-link", disabled: locked(v), "data-ding": "use-original", onClick: () => onOriginal(), children: t("\u6539\u7528\u539F\u4EF6", "Use original") }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", className: "pm-link", disabled: locked(v), "data-ding": "open-copy", onClick: () => onOpen(true), children: [
+          t("\u6253\u5F00\u526F\u672C", "Open copy"),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "open", size: 15 })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Instruction, { ...props }),
+      v.result ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(DingResult, { ...props, value: v }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+        !v.tabProblem && !v.online?.available && /业务编号/u.test(v.online?.reason || "") && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: v.online.reason }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Target, { ...props }),
+        v.error && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-problem", role: "alert", children: v.error }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Actions, { ...props }),
+        v.task.id && !v.task.documentOnly && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("details", { className: "dt-disclosure", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("summary", { "data-ding": "sources", children: [
+            t("\u4EFB\u52A1\u4F9D\u636E", "Task sources"),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { children: v.asOf ? t("\u622A\u81F3 ", "Through ") + v.asOf : v.loadingEvidence ? t("\u67E5\u627E\u4E2D\u2026", "Searching\u2026") : v.materialError ? t("\u90E8\u5206\u6750\u6599\u672A\u8BFB\u53D6", "Some sources not read") : v.evidence?.items?.length ? t(v.evidence.items.length + " \u6761", v.evidence.items.length + " items") : "" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Sources, { ...props })
+        ] })
+      ] })
+    ] })
+  ] });
+}
+function FileRow({ item, index, ...props }) {
+  const { v, t, onChoose, onView } = props;
+  const active2 = v.task?.id === item.id;
+  const unsupported = !["word", "ppt", "excel", "online"].includes(item.kind);
+  const tencent = item.onlineProvider === "tencent";
+  const opening = v.openingId === item.id;
+  const feedback = v.openedId === item.id;
+  const disabled = unsupported || opening || v.busy === "draft";
+  const visited = item.activity === "visited";
+  const sender = item.sender || (!item.documentOnly && !visited ? t("\u53D1\u9001\u4EBA\u672A\u6838\u5B9E", "Sender not verified") : "");
+  const file = item.kind === "online" ? { name: "online." + ({ able: "ai", axls: "xls", adoc: "doc" }[item.onlineType] || "web") } : { name: titleOf(item) };
+  const title = titleOf(item);
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("article", { "data-ding": "result", "data-index": index, "data-kind": item.kind, className: "dt-result", "data-current": active2, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-file", children: [
+      v.recent && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("time", { className: "dt-time", dateTime: item.time.replace(" ", "T"), children: item.time.slice(11, 16) }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(FileIcon, { file }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-file-info", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+          "button",
+          {
+            type: "button",
+            "data-ding": "filename",
+            className: "dt-name",
+            disabled,
+            "aria-label": t("\u6253\u5F00\u539F\u4EF6 ", "Open original ") + title,
+            onClick: () => onView(item),
+            children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { children: title })
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-meta", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "dt-type", children: typeName(item, t) }),
+          visited ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { "data-ding": "activity", children: t("\u6211\u8BBF\u95EE\u8FC7", "Visited by me") }) : sender && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("span", { "data-ding": "activity", children: [
+            item.activity === "shared" && t("", "Shared by "),
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { "data-ding": "sender", children: sender }),
+            item.activity === "shared" && t(" \u5206\u4EAB", "")
+          ] }),
+          !v.recent && item.time && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("time", { children: [
+            item.documentOnly && t("\u521B\u5EFA\u4E8E ", "Created "),
+            item.time
+          ] }),
+          item.source && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("bdi", { children: item.source }),
+          item.sourceCount > 1 && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: "dt-multiple", "data-ding": "source-count", children: t("\u6765\u81EA " + item.sourceCount + " \u4E2A\u4F1A\u8BDD", item.sourceCount + " chats") })
+        ] }),
+        unsupported && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { className: "dt-candidate", children: item.reason || t("\u6B64\u683C\u5F0F\u6682\u4E0D\u652F\u6301\u4FEE\u6539\uFF0C\u8BF7\u5728\u9489\u9489\u4E2D\u6838\u5BF9\u539F\u4EF6\u3002", "Check this unsupported format in DingTalk.") }),
+        tencent && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { className: "dt-candidate", children: t("\u817E\u8BAF\u6587\u6863\u4EC5\u652F\u6301\u6253\u5F00\u539F\u4EF6\uFF0C\u8BF7\u5728\u6D4F\u89C8\u5668\u4E2D\u4FEE\u6539\u3002", "Open this Tencent document in the browser to edit it.") }),
+        item.candidate && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("small", { className: "dt-candidate", children: [
+          t("\u5019\u9009\u6587\u4EF6\uFF0C\u8BF7\u6838\u5BF9\u539F\u4EF6", "Possible match. Verify the file."),
+          item.reason ? " \xB7 " + item.reason : ""
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-open", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", "data-ding": "open", className: "pm-outline", disabled, onClick: () => onView(item), children: [
+          opening ? t("\u6253\u5F00\u4E2D\u2026", "Opening\u2026") : t("\u6253\u5F00\u539F\u4EF6", "Open original"),
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "open", size: 15 })
+        ] }),
+        !unsupported && !tencent && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+          "button",
+          {
+            type: "button",
+            "data-ding": "choose",
+            className: "pm-outline dt-choose",
+            "aria-expanded": active2,
+            disabled: locked(v),
+            onClick: () => onChoose(item),
+            children: [
+              !active2 && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+                "svg",
+                {
+                  width: "15",
+                  height: "15",
+                  viewBox: "0 0 24 24",
+                  fill: "none",
+                  stroke: "currentColor",
+                  strokeWidth: "2",
+                  strokeLinejoin: "round",
+                  "aria-hidden": "true",
+                  children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("path", { d: "M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4" })
+                }
+              ),
+              active2 ? t("\u6536\u8D77", "Collapse") : t("\u7F16\u8F91", "Edit")
+            ]
+          }
+        )
+      ] })
+    ] }),
+    feedback && (v.openingError ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-problem", "data-ding": "open-error", role: "alert", children: v.openingError }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { className: "dt-open-status", role: "status", children: t("\u5DF2\u8BF7\u6C42\u7CFB\u7EDF\u6253\u5F00\u539F\u4EF6", "Sent the original to the default app") })),
+    active2 && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Editor, { ...props })
+  ] });
+}
+function dayLabel(day, t) {
+  const now = /* @__PURE__ */ new Date();
+  const local = (date2) => [date2.getFullYear(), String(date2.getMonth() + 1).padStart(2, "0"), String(date2.getDate()).padStart(2, "0")].join("-");
+  if (day === local(now)) return t("\u4ECA\u5929", "Today");
+  now.setDate(now.getDate() - 1);
+  if (day === local(now)) return t("\u6628\u5929", "Yesterday");
+  const [year, month, date] = day.split("-");
+  return t((String((/* @__PURE__ */ new Date()).getFullYear()) === year ? "" : year + " \u5E74 ") + Number(month) + "\u6708" + Number(date) + "\u65E5", day);
+}
+function Recent({ rows, ...props }) {
+  const { v, t, onChange, onRecent } = props;
+  const groups = /* @__PURE__ */ new Map();
+  rows.forEach((item, index) => {
+    const day = item.time.slice(0, 10);
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day).push({ item, index });
+  });
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-results", "data-ding": "recent", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-recent-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h2", { children: [
+        t("\u8FD1\u671F\u6587\u4EF6", "Recent files"),
+        " ",
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("small", { children: t("\u8FD1 7 \u5929", "Last 7 days") })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+        "button",
+        {
+          className: "pm-link",
+          type: "button",
+          "data-ding": "toggle-recent",
+          "aria-expanded": !v.hideRecent,
+          disabled: locked(v),
+          onClick: () => onChange({ hideRecent: !v.hideRecent }),
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "eye", size: 15 }),
+            v.hideRecent ? t("\u663E\u793A\u8FD1\u671F\u6587\u4EF6", "Show recent files") : t("\u9690\u85CF\u8FD1\u671F\u6587\u4EF6", "Hide recent files")
+          ]
+        }
+      )
+    ] }),
+    !v.hideRecent && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      v.loadingRecent && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { role: "status", className: "dt-wait", children: t("\u6B63\u5728\u67E5\u627E\u8FD1\u671F\u6587\u4EF6\u2026", "Loading recent files\u2026") }),
+      !v.loadingRecent && (v.recentError || v.partial || !!v.hints?.length) && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "dt-limit dt-hints", role: "status", "data-ding": "hints", children: [
+        v.recentError ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { children: v.recentError }) : v.hints?.length ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Hints, { v, t }) : t("\u90E8\u5206\u8FD1\u671F\u6587\u4EF6\u672A\u80FD\u52A0\u8F7D\uFF0C\u53EF\u7528\u4E0A\u65B9\u641C\u7D22\u6846\u67E5\u627E\u3002", "Some recent files are unavailable. Use search above."),
+        !v.task && (v.recentError || v.partial) && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { className: "pm-link", type: "button", "data-ding": "refresh-recent", onClick: onRecent, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Icon, { name: "refresh", size: 14 }),
+          t("\u91CD\u8BD5", "Retry")
+        ] })
+      ] }),
+      !v.loadingRecent && !rows.length && !v.recentError && !v.hints?.length && !v.partial && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-empty", role: "status", children: t("\u8FD1 7 \u5929\u672A\u627E\u5230\u53EF\u5B9A\u4F4D\u7684\u6587\u4EF6\uFF0C\u53EF\u76F4\u63A5\u641C\u7D22\u6587\u4EF6\u540D\u6216\u53D1\u9001\u4EBA\u3002", "No recent files in the last 7 days. Search by name or sender.") }),
+      [...groups].map(([day, files]) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-day", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("h3", { "data-ding": "day", children: dayLabel(day, t) }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-list", children: files.map(({ item, index }) => /* @__PURE__ */ (0, import_react.createElement)(FileRow, { ...props, key: item.id, item, index })) })
+      ] }, day))
+    ] })
+  ] });
+}
+function DingTask({ english: english2, value: v, ...rest }) {
+  const t = (zh2, en2) => english2 ? en2 : zh2;
+  const props = { ...rest, t, v, english: english2 };
+  const rows = v.tasks ?? (v.task ? [{ ...v.task, kind: v.kind }] : []);
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "pm-dt", "data-ding": "root", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("style", { children: ding_task_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("nav", { className: "dt-nav", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("button", { type: "button", "data-ding": "home", disabled: locked(v), onClick: () => rest.onHome(), children: [
+      "\u2190 ",
+      t("\u9879\u76EE\u9996\u9875", "Project home")
+    ] }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-finder", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Search, { ...props }),
+      v.recent ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Recent, { ...props, rows }) : !!rows.length && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("section", { className: "dt-results", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("h2", { children: [
+          v.searched && v.query !== v.searched && /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("bdi", { children: [
+            "\u201C",
+            v.searched,
+            "\u201D \xB7 "
+          ] }),
+          t("\u627E\u5230 " + rows.length + " \u4EFD\u6587\u4EF6", rows.length === 1 ? "1 file found" : rows.length + " files found")
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "dt-list", children: rows.map((item, index) => /* @__PURE__ */ (0, import_react.createElement)(FileRow, { ...props, key: item.id, item, index })) })
+      ] })
+    ] })
+  ] });
+}
+
+// ding-flow.jsx
+var import_jsx_runtime14 = require("react/jsx-runtime");
+var empty = { query: "", days: 180, hideRecent: false };
+var filesOff = {
+  form: "",
+  formVersion: "",
+  fileName: "",
+  sourceError: "",
+  sheets: [],
+  sheet: "",
+  topics: [],
+  copy: null,
+  openStatus: "",
+  openError: "",
+  forms: [],
+  formKey: "",
+  variantsRoot: "",
+  online: null,
+  tab: void 0,
+  askTab: false,
+  tabProblem: "",
+  result: null,
+  submitted: null,
+  materialError: "",
+  evidence: null
+};
+var localKinds = ["word", "ppt", "excel"];
+var delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var scope = (v) => ({ notificationId: v.task?.id || "", asOf: v.asOf || "" });
+var active = (v) => (v.evidence?.items || []).filter((i) => !i.excluded && !v.excluded.includes(i.key));
+var verify = (v) => ({ ...scope(v), evidenceId: v.evidence?.evidenceId, keys: active(v).map((i) => i.key) });
+var original = (v) => ({ ...scope(v), kind: v.kind, ...v.form ? { form: v.form, formVersion: v.formVersion } : {} });
+var sheetParams = (v) => ({ ...original(v), sheet: v.sheet || "", instruction: v.instruction });
+var fileKey = (v) => JSON.stringify([v.task?.id, v.kind]);
+var targetKey = (v) => JSON.stringify([fileKey(v), v.asOf, v.formKey || ""]);
+var draftKey2 = (v) => JSON.stringify([v.task?.draftKey || v.task?.id, v.kind]);
+var freshEditor = {
+  ...filesOff,
+  task: null,
+  kind: "",
+  error: "",
+  instruction: "",
+  asOf: "",
+  extraText: "",
+  excluded: [],
+  autoTab: void 0,
+  readHistory: false,
+  evidenceTopics: "",
+  confirming: false,
+  comparing: false
+};
+var openingOff = { openingId: "", openedId: "", openingError: "" };
+function remember(cache, key, value) {
+  cache.delete(key);
+  if (cache.size >= 32) cache.delete(cache.keys().next().value);
+  cache.set(key, value);
+}
+var keyOf = (topics) => (topics || []).join("\n");
+var present = (s) => !!s?.trim();
+var textField = (value) => typeof value === "string" && !!value.trim();
+function fileSearchPage(page) {
+  if (!Array.isArray(page?.hints) || !page.hints.every((h) => typeof h === "string") || !Array.isArray(page.items) || typeof page.partial !== "boolean" || !textField(page.term)) return false;
+  const ids = /* @__PURE__ */ new Set();
+  const extensions = { word: /\.docx$/iu, ppt: /\.pptx$/iu, excel: /\.xlsx$/iu };
+  return page.items.every((item) => {
+    if (!textField(item?.id) || ids.has(item.id) || !textField(item.title) || item.title !== item.taskTitle || typeof item.sender !== "string" || !textField(item.source) || !textField(item.time) || !Array.isArray(item.kinds) || item.kinds.length !== 1 || item.kinds[0] !== item.kind || !Array.isArray(item.attachmentNames) || !Array.isArray(item.events)) return false;
+    ids.add(item.id);
+    if (item.kind === "online") return item.hasOnlineUrl === true && ["ding", "tencent"].includes(item.onlineProvider) && !item.attachmentNames.length;
+    return localKinds.includes(item.kind) && !item.hasOnlineUrl && item.attachmentNames.length === 1 && textField(item.attachmentNames[0]) && extensions[item.kind].test(item.attachmentNames[0]);
+  });
+}
+var issueFor = {
+  "ding-host-mismatch": [
+    "\u5DE5\u4F5C\u53F0\u672A\u6536\u5230\u65B0\u7248\u6587\u4EF6\u641C\u7D22\u7ED3\u679C\u3002\u8BF7\u5148\u4FDD\u5B58\u5DE5\u4F5C\uFF0C\u5B8C\u5168\u9000\u51FA DeepSeek Harness \u540E\u91CD\u65B0\u6253\u5F00\uFF0C\u518D\u67E5\u627E\u3002\u4EC5\u5237\u65B0\u9875\u9762\u65E0\u6CD5\u66F4\u65B0\u540E\u53F0\u3002",
+    "The file search service is out of sync. Save your work, fully quit DeepSeek Harness, reopen it and search again. Refreshing this page alone will not update the service."
+  ],
+  "ding-query": ["\u8BF7\u8F93\u5165\u6587\u4EF6\u540D\u3001\u9879\u76EE\u3001\u53D1\u9001\u4EBA\u6216\u901A\u77E5\u5173\u952E\u8BCD\u3002", "Enter a file name, project, sender or notice keyword."],
+  "ding-auth": ["\u8BF7\u5148\u767B\u5F55\u9489\u9489\u5E76\u6388\u6743\u5DE5\u4F5C\u53F0\u8BFB\u53D6\u3002\u7136\u540E\u91CD\u65B0\u67E5\u627E\u3002", "Sign in to DingTalk and grant access, then search again."],
+  "ding-unavailable": ["\u672A\u8FDE\u63A5\u9489\u9489\uFF0C\u8BF7\u68C0\u67E5 DWS \u662F\u5426\u5DF2\u5B89\u88C5\u5E76\u767B\u5F55\uFF0C\u518D\u91CD\u65B0\u67E5\u627E\u3002", "DingTalk unavailable. Check DWS installation and sign-in."],
+  "ding-timeout": ["\u9489\u9489\u67E5\u8BE2\u8D85\u65F6\uFF0C\u8BF7\u7F29\u77ED\u67E5\u8BE2\u65F6\u95F4\u6216\u91CD\u8BD5\u3002", "DingTalk timed out. Shorten the period or retry."],
+  "ding-local": ["\u65E0\u6CD5\u8BFB\u53D6\u9879\u76EE\u6587\u4EF6\uFF0C\u8BF7\u68C0\u67E5\u6587\u4EF6\u662F\u5426\u5B58\u5728\u6216\u5DF2\u88AB\u4FEE\u6539\u3002", "Check whether the project file exists or has changed."],
+  "ding-attachment": ["\u9644\u4EF6\u672A\u80FD\u8BFB\u53D6\uFF0C\u8BF7\u6838\u5BF9\u9489\u9489\u6587\u4EF6\u6743\u9650\u3001\u6709\u6548\u671F\uFF0C\u6216\u9009\u62E9\u5176\u4ED6\u7248\u672C\u3002", "Check access and expiry or select another version."],
+  "ding-notice": ["\u901A\u77E5\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u67E5\u627E\u4EFB\u52A1\u3002", "This notice is no longer available. Search again."],
+  "ding-response": ["\u9489\u9489\u8FD4\u56DE\u5185\u5BB9\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u67E5\u627E\u3002", "DingTalk returned an incomplete response. Search again."],
+  READ_ONLY: ["\u5F53\u524D\u4F1A\u8BDD\u53EA\u8BFB\uFF0C\u8BF7\u5207\u6362\u5230\u53EF\u5199\u6A21\u5F0F\u3002", "This session is read-only. Switch to write mode."],
+  OPEN_FAILED: ["\u65E0\u6CD5\u6253\u5F00\u6587\u4EF6\uFF0C\u8BF7\u68C0\u67E5\u8BBF\u95EE\u6743\u9650\u548C\u9ED8\u8BA4\u6253\u5F00\u7A0B\u5E8F\u3002", "Check access and the default application."],
+  STALE_CHANGE: ["\u6587\u4EF6\u6216\u4FEE\u6539\u8BB0\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u539F\u4EF6\u3002", "The file or edit has expired. Select the original again."],
+  SAVE_FAILED: ["\u672A\u80FD\u4FDD\u5B58\u65B0\u526F\u672C\uFF0C\u8BF7\u68C0\u67E5\u9879\u76EE\u5199\u5165\u6743\u9650\u548C\u78C1\u76D8\u7A7A\u95F4\u3002", "Could not save a new copy. Check project access and available space."],
+  MODEL_LIMIT: ["\u6A21\u578B\u8F93\u51FA\u8FBE\u5230\u957F\u5EA6\u4E0A\u9650\uFF0C\u8BF7\u7F29\u5C0F\u4FEE\u6539\u8303\u56F4\u3002", "The model hit its output limit. Request fewer edits."],
+  TABLE_RESULT: ["\u6A21\u578B\u8FD4\u56DE\u4E86\u8303\u56F4\u5916\u3001\u91CD\u590D\u6216\u65E0\u6548\u7684\u5355\u5143\u683C\u3002\u672A\u91C7\u7528\u672C\u6B21\u7ED3\u679C\uFF0C\u53EF\u7F29\u5C0F\u8303\u56F4\u91CD\u8BD5\u3002", "The response included invalid or out-of-range cells. No suggestions applied. Try a smaller range."],
+  FLASH_REQUIRED: ["\u8BF7\u5728 Harness \u4E2D\u9009\u62E9\u5DF2\u914D\u7F6E\u7684 DeepSeek Flash\uFF0C\u6216\u5199\u660E\u8981\u66FF\u6362\u7684\u539F\u6587\u548C\u65B0\u5185\u5BB9\u3002", "Select your configured DeepSeek Flash model in Harness and retry."]
+};
+function DingFlow({ english: english2, call, onHome, message, initial }) {
+  const t = (zh2, en2) => english2 ? en2 : zh2;
+  const [view, render] = React14.useState(() => ({ ...empty, ...freshEditor, ...openingOff, recent: !initial?.task && !initial?.searched, ...initial }));
+  const state = React14.useRef(view);
+  const requests = React14.useRef(/* @__PURE__ */ new Map());
+  const savedTargets = React14.useRef(/* @__PURE__ */ new Map());
+  const lastTargets = React14.useRef(/* @__PURE__ */ new Map());
+  const instructions = React14.useRef(/* @__PURE__ */ new Map());
+  const recentPage = React14.useRef();
+  const current = () => state.current;
+  const commit = (patch) => {
+    const jobs = requests.current;
+    const busy = jobs.has("draft") ? "draft" : jobs.has("search") ? "search" : jobs.has("open") ? "open" : jobs.has("source") ? "load" : "";
+    state.current = { ...current(), ...patch, busy, loadingRecent: jobs.has("recent"), loadingSource: jobs.has("source"), loadingEvidence: jobs.has("evidence") };
+    render(state.current);
+  };
+  function cancel(...names) {
+    const jobs = requests.current;
+    for (const k of names.length ? names : [...jobs.keys()]) {
+      jobs.get(k)?.abort();
+      jobs.delete(k);
+    }
+  }
+  React14.useEffect(() => {
+    if (current().recent) recent();
+    return () => cancel();
+  }, []);
+  const explain = (e, fallback) => issueFor[e.message]?.[english2 ? 1 : 0] || message?.(e, fallback) || t("\u64CD\u4F5C\u672A\u5B8C\u6210\uFF0C\u8BF7\u91CD\u8BD5\u3002", "Please retry.");
+  const perform = async (key, work, catchError) => {
+    cancel(key);
+    const ctl = new AbortController();
+    requests.current.set(key, ctl);
+    commit({});
+    try {
+      await work(ctl.signal);
+    } catch (e) {
+      if (!ctl.signal.aborted) catchError(e);
+    } finally {
+      if (requests.current.get(key) === ctl) {
+        requests.current.delete(key);
+        commit({});
+      }
+    }
+  };
+  async function load(action, input, signal) {
+    for (let i = 0; ; i++) {
+      signal.throwIfAborted();
+      try {
+        const data = await call("omni" + action, input, signal);
+        signal.throwIfAborted();
+        return data;
+      } catch (e) {
+        if (e.message !== "BUSY" || i === 4 || !["Search", "Online", "Evidence", "Forms", "Attachments", "Table", "Open"].includes(action)) throw e;
+        await delay([400, 800, 1600, 2400][i]);
+      }
+    }
+  }
+  function evidence(readHistory = false) {
+    const v2 = current();
+    if (!v2.task?.id || v2.task.documentOnly || v2.busy === "draft" || v2.result) return;
+    commit({ materialError: "", evidence: null, readHistory, evidenceTopics: keyOf(v2.topics) });
+    void perform("evidence", async (signal) => {
+      const data = await load("Evidence", { ...scope(v2), topics: v2.topics || [], readHistory }, signal);
+      commit({ evidence: data, evidenceTopics: keyOf(v2.topics) });
+    }, (e) => commit({ materialError: explain(e, "DISCOVERY") }));
+  }
+  function metadata(wait = false) {
+    const v2 = current();
+    if (v2.kind !== "excel" || !v2.form || v2.copy || v2.result || v2.busy === "draft") return;
+    void perform("metadata", async (signal) => {
+      if (wait) {
+        await delay(450);
+        signal.throwIfAborted();
+      }
+      const { sheets, topics = [] } = await load("Table", sheetParams(v2), signal);
+      commit({ sheets: sheets || [], topics });
+      if (!current().readHistory && keyOf(topics) !== current().evidenceTopics) evidence();
+    }, () => {
+    });
+  }
+  const openFailure = (e) => issueFor[e.message] || ["DISCOVERY", "WORKSPACE_CHANGED", "ACCESS_DENIED", "BUSY"].includes(e.message) ? explain(e, "INVALID_FILE") : t("\u672A\u80FD\u6253\u5F00\u6587\u4EF6\uFF0C\u8BF7\u68C0\u67E5\u8BBF\u95EE\u6743\u9650\u548C\u9ED8\u8BA4\u6253\u5F00\u7A0B\u5E8F\u540E\u91CD\u8BD5\u3002", "Check access and the default app, then try again.");
+  async function resolveFile(v2, signal) {
+    const choice = v2.formKey ? { formKey: v2.formKey, discoveryId: v2.variantsRoot } : {};
+    return load(v2.kind === "excel" ? "Forms" : "Attachments", { ...scope(v2), kind: v2.kind, ...choice }, signal);
+  }
+  function viewOriginal(task) {
+    const v2 = current();
+    if (!task?.id || v2.openingId === task.id || v2.busy === "draft") return;
+    const active2 = v2.task?.id === task.id;
+    const target = active2 && v2.kind !== "online" ? v2 : { task, kind: task.kind };
+    commit({ ...openingOff, openingId: task.id });
+    return perform("view", async (signal) => {
+      const params2 = original(target);
+      if (target.kind !== "online" && !params2.form) {
+        const { template, reason, forms } = await resolveFile(target, signal);
+        if (!template?.path || !template.version) {
+          const warning = forms?.length ? t("\u8BF7\u70B9\u201C\u7F16\u8F91\u201D\u9009\u62E9\u5177\u4F53\u7248\u672C\uFF0C\u518D\u6253\u5F00\u539F\u4EF6\u3002", "Select the version under Edit before opening.") : reason || t("\u65E0\u6CD5\u8BFB\u53D6\u539F\u4EF6\uFF0C\u8BF7\u6838\u5BF9\u6743\u9650\u6216\u6709\u6548\u671F\u540E\u91CD\u8BD5\u3002", "Check access and expiry before trying again.");
+          commit({ openedId: task.id, openingId: "", openingError: warning });
+          return;
+        }
+        params2.form = template.path;
+        params2.formVersion = template.version;
+      }
+      signal.throwIfAborted();
+      const result = await load("Open", params2, signal);
+      if (!result?.opened) throw new Error("OPEN_FAILED");
+      commit({ openedId: task.id, openingId: "", openingError: "" });
+    }, (e) => commit({ openedId: task.id, openingId: "", openingError: openFailure(e) }));
+  }
+  function openCopy() {
+    const v2 = current();
+    if (v2.busy || !v2.copy?.token) return;
+    commit({ openStatus: "", openError: "" });
+    return perform("open", async (signal) => {
+      const result = await load("Open", { ...original(v2), copyToken: v2.copy.token }, signal);
+      if (!result?.opened) throw new Error("OPEN_FAILED");
+      commit({ openStatus: t("\u5DF2\u8BF7\u6C42\u7CFB\u7EDF\u6253\u5F00\u526F\u672C", "Sent the copy to the default app") });
+    }, (e) => commit({ openError: openFailure(e) }));
+  }
+  function lookup() {
+    const v2 = current();
+    if (!v2.task?.id || v2.kind === "online" && (v2.asOf || !v2.task.hasOnlineUrl) || v2.task.onlineProvider === "tencent") return;
+    void perform("source", async (signal) => {
+      commit({ sourceError: "" });
+      if (v2.kind === "online") {
+        const online2 = await load("Online", { ...scope(v2), tab: v2.tab, instruction: v2.instruction }, signal);
+        commit({ online: online2, autoTab: online2.tab });
+        return;
+      }
+      if (!localKinds.includes(v2.kind)) return;
+      const list = await resolveFile(v2, signal);
+      const f = list.template;
+      const forms = v2.formKey ? v2.forms : list.forms || [];
+      commit({
+        forms,
+        variantsRoot: v2.formKey ? v2.variantsRoot : list.discoveryId,
+        ...f ? { form: f.path, formVersion: f.version, fileName: f.name, formKey: v2.formKey || (forms.length === 1 ? forms[0].key : "") } : { sourceError: list.reason || "" }
+      });
+      if (f) metadata();
+    }, (e) => commit({ sourceError: explain(e, "DISCOVERY") }));
+  }
+  function stash() {
+    const v2 = current();
+    if (!v2.task) return;
+    const snapshot = Object.fromEntries(Object.keys(freshEditor).map((key2) => [key2, v2[key2]]));
+    const key = targetKey(v2);
+    remember(savedTargets.current, key, { ...snapshot, openError: "", openStatus: "" });
+    remember(lastTargets.current, fileKey(v2), key);
+    if (!v2.asOf && v2.forms.length <= 1) remember(instructions.current, draftKey2(v2), v2.instruction);
+  }
+  function reload(change2, restore = false) {
+    const prior = current();
+    stash();
+    cancel("source", "metadata", "evidence");
+    const next = { ...freshEditor, task: prior.task, kind: prior.kind, instruction: prior.instruction, ...change2 };
+    const key = restore ? lastTargets.current.get(fileKey(next)) : targetKey(next);
+    const saved = savedTargets.current.get(key);
+    commit(saved ? { ...saved, task: next.task } : next);
+    const v2 = current();
+    if (!v2.task || v2.result || v2.asOf && v2.task.time && v2.asOf < v2.task.time) return;
+    if (!v2.form && !v2.online) lookup();
+    else if (v2.kind === "excel" && !v2.sheets.length) metadata();
+    if (!v2.evidence) evidence();
+  }
+  function choose(task) {
+    const v2 = current();
+    if (!task.id || ![...localKinds, "online"].includes(task.kind) || task.onlineProvider === "tencent" || ["draft", "search", "open"].includes(v2.busy)) return;
+    cancel("recent");
+    if (v2.task?.id === task.id) {
+      stash();
+      cancel("source", "metadata", "evidence");
+      commit(freshEditor);
+      return;
+    }
+    const instruction = instructions.current.get(draftKey2({ task, kind: task.kind })) || "";
+    reload({ task, kind: task.kind, instruction }, true);
+  }
+  function selectVersion(formKey) {
+    const v2 = current();
+    if (!formKey || v2.busy || formKey === v2.formKey) return;
+    reload({ asOf: v2.asOf, formKey, forms: v2.forms, variantsRoot: v2.variantsRoot, instruction: v2.formKey ? "" : v2.instruction });
+  }
+  function recent() {
+    if (!current().recent || current().task || requests.current.has("recent")) return;
+    commit({ recentError: "" });
+    void perform("recent", async (signal) => {
+      const page = await load("Recent", {}, signal);
+      if (page?.recent !== true || !fileSearchPage(page) || page.items.some((item) => !["shared", "visited"].includes(item.activity) || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/u.test(item.time)))
+        throw new Error("ding-host-mismatch");
+      const tasks2 = [...page.items].sort((a, b) => b.time.localeCompare(a.time));
+      recentPage.current = { tasks: tasks2, hints: page.hints, partial: page.partial, period: 7 };
+      commit(recentPage.current);
+    }, (e) => commit({ recentError: issueFor[e.message] ? explain(e, "DISCOVERY") : t("\u8FD1\u671F\u6587\u4EF6\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u548C\u9489\u9489\u767B\u5F55\u72B6\u6001\uFF0C\u6216\u76F4\u63A5\u67E5\u627E\u3002", "Recent files could not load. Check your connection and sign-in, or search directly.") }));
+  }
+  function clear() {
+    const v2 = current();
+    if (["draft", "open"].includes(v2.busy)) return;
+    if (v2.recent) {
+      commit({ query: "" });
+      return;
+    }
+    stash();
+    cancel();
+    commit({
+      ...freshEditor,
+      ...openingOff,
+      query: "",
+      searched: "",
+      tasks: [],
+      hints: [],
+      partial: false,
+      recent: true,
+      recentError: "",
+      ...recentPage.current
+    });
+    if (!recentPage.current) recent();
+  }
+  function search() {
+    const { query, days, busy } = current();
+    if (!present(query) || ["draft", "search", "open"].includes(busy)) return;
+    stash();
+    cancel();
+    commit({ ...freshEditor, ...openingOff, tasks: void 0, hints: [], partial: false, searched: "", recent: false });
+    void perform("search", async (signal) => {
+      const page = await load("Search", { query, days }, signal);
+      if (page?.recent || !fileSearchPage(page)) throw new Error("ding-host-mismatch");
+      const { items, partial, hints } = page;
+      for (const item of items) lastTargets.current.delete(fileKey({ task: item, kind: item.kind }));
+      commit({ tasks: items, partial, hints, searched: query, period: days });
+    }, (e) => commit({ error: e instanceof SyntaxError ? issueFor["ding-host-mismatch"][english2 ? 1 : 0] : issueFor[e.message] ? explain(e, "DISCOVERY") : ["BUSY", "ACCESS_DENIED", "NO_SESSION", "WORKSPACE_CHANGED", "TIMEOUT"].includes(e.message) ? explain(e, "NO_SESSION") : t("\u9489\u9489\u641C\u7D22\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u548C\u9489\u9489\u767B\u5F55\u72B6\u6001\u540E\u91CD\u65B0\u67E5\u627E\u3002", "Check your connection and DingTalk sign-in, then search again.") }));
+  }
+  function change(patch) {
+    if (current().busy === "draft") return;
+    if ("query" in patch && !patch.query) return clear();
+    if ("query" in patch || "days" in patch) {
+      if (current().busy === "search") cancel("search");
+      commit({ ...patch, ...!current().task ? { error: "" } : {} });
+      return;
+    }
+    if ("hideRecent" in patch) {
+      commit(patch);
+      return;
+    }
+    if ("instruction" in patch) {
+      commit({ error: "", result: null, submitted: null, autoTab: void 0, tabProblem: "", ...patch });
+      metadata(true);
+    } else commit({ error: "", ...patch });
+  }
+  const v = view;
+  const online = v.kind === "online";
+  const canOpen = online ? !!(v.task?.id && v.task.hasOnlineUrl && !v.asOf) : !!(v.form && v.formVersion);
+  const canClarify = online && (v.online?.tabs?.length && v.online.tab == null || /业务编号/u.test(v.online?.reason || ""));
+  const sourceBlocker = v.asOf && v.task?.time && v.asOf < v.task.time ? t("\u622A\u6B62\u65F6\u95F4\u65E9\u4E8E\u672C\u6B21\u901A\u77E5\uFF0C\u8BF7\u5728\u4EFB\u52A1\u4F9D\u636E\u4E2D\u91CD\u65B0\u9009\u62E9\u3002", "Choose a cutoff after the request.") : v.sourceError || (online ? v.asOf ? t("\u8BF7\u5728\u4EFB\u52A1\u4F9D\u636E\u4E2D\u5207\u5230\u201C\u67E5\u6700\u65B0\u201D\uFF0C\u518D\u4FEE\u6539\u5728\u7EBF\u6587\u6863\u3002", "Switch to Latest to access the online document.") : !canOpen ? t("\u7F3A\u5C11\u53EF\u6838\u5B9E\u7684\u539F\u4EF6\u94FE\u63A5\uFF0C\u8BF7\u91CD\u65B0\u67E5\u627E\u3002", "No verified document link. Search again.") : !canClarify && !v.online?.available ? v.online?.reason || t("\u6682\u65F6\u65E0\u6CD5\u4FEE\u6539\uFF0C\u8BF7\u6253\u5F00\u539F\u4EF6\u6838\u5B9E\u6743\u9650\u540E\u91CD\u8BD5\u3002", "Check edit access in the original and retry.") : "" : canOpen ? "" : v.forms?.length ? t("\u8BF7\u6838\u5BF9\u5E76\u9009\u62E9\u539F\u4EF6\u3002", "Select the original.") : t("\u672A\u80FD\u8BFB\u53D6\u539F\u4EF6\uFF0C\u8BF7\u91CD\u8BD5\u6216\u9009\u62E9\u5176\u4ED6\u7248\u672C\u3002", "Retry or select another version."));
+  const editBlocker = sourceBlocker || v.tabProblem || (!present(v.instruction) ? t("\u8BF7\u5199\u660E\u4FEE\u6539\u4F4D\u7F6E\u548C\u5185\u5BB9\u3002", "Describe where and what to change.") : "");
+  const enriched = { ...v, editBlocker, canOpen };
+  function edit() {
+    if (current().busy || current().result || editBlocker) return;
+    cancel("metadata", "evidence");
+    commit({ error: "", openStatus: "", submitted: null, tabProblem: "", materialError: v.loadingEvidence ? t("\u672C\u6B21\u672A\u4F7F\u7528\u4ECD\u5728\u67E5\u627E\u7684\u6750\u6599\uFF0C\u53EF\u91CD\u65B0\u67E5\u627E\u3002", "Pending sources were not used. Refresh to look again.") : v.materialError });
+    void perform("draft", async (signal) => {
+      const result = await load("Edit", {
+        ...sheetParams(v),
+        ...verify(v),
+        extraText: v.extraText,
+        english: english2,
+        ...v.tab != null ? { tab: v.tab } : {},
+        ...v.copy ? { copyToken: v.copy.token } : {}
+      }, signal);
+      if (!Array.isArray(result?.changes)) throw new Error("MODEL");
+      const tabs = online ? result.tabs : result.sheets;
+      const chosen = online ? result.tab : result.sheet;
+      if (!result.changes.length && !result.token && !result.copyToken && tabs?.length && (chosen == null || chosen === "")) {
+        commit({
+          askTab: true,
+          tabProblem: result.unresolved?.join(" ") || t("\u8BF7\u9009\u62E9\u8981\u4FEE\u6539\u7684\u9875\u7B7E\u3002", "Choose a tab."),
+          ...online ? { online: { ...v.online, tabs } } : { sheets: tabs }
+        });
+        return;
+      }
+      const copy = !online && result.copyToken ? { token: result.copyToken, name: result.name } : v.copy;
+      commit({ result, copy, ...online && result.tabs ? { online: { ...v.online, tabs: result.tabs }, autoTab: result.tab } : {} });
+    }, (e) => commit({ error: e.message === "RESULT" && v.kind !== "excel" ? t("\u6CA1\u6709\u5B9A\u4F4D\u5230\u4FEE\u6539\u4F4D\u7F6E\uFF0C\u8BF7\u8865\u5145\u7AE0\u8282\u3001\u9875\u7801\u6216\u5B57\u6BB5\u540D\u3002", "Name the section, slide or field to update.") : explain(e, "MODEL") }));
+  }
+  function confirm() {
+    const { result } = current();
+    if (current().busy || !online || !result?.token || !result.changes.some((c) => c.status === "pending")) return;
+    const { token, receipt, ...pending } = result;
+    commit({ result: pending, confirming: true, error: "", openStatus: "" });
+    void perform("draft", async (signal) => {
+      const final = await call("omniConfirm", { token }, signal);
+      signal.throwIfAborted();
+      if (!Array.isArray(final?.changes) || !final.changes.length || final.changes.some((c) => c.status === "pending")) throw new Error("UNKNOWN");
+      commit({ confirming: false, result: { ...pending, ...final, token: void 0 } });
+    }, (e) => {
+      const rejected = ["STALE_CHANGE", "READ_ONLY"].includes(e.message);
+      const reason = e.message === "STALE_CHANGE" ? t("\u786E\u8BA4\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u8C03\u6574\u8981\u6C42\u540E\u91CD\u65B0\u67E5\u770B\u4FEE\u6539\u3002", "Confirmation expired. Return to the task and review again.") : rejected ? explain(e, "ACCESS_DENIED") : t("\u5199\u5165\u7ED3\u679C\u4E0D\u660E\uFF0C\u8BF7\u6253\u5F00\u539F\u4EF6\u9010\u9879\u6838\u5BF9\u3002\u7CFB\u7EDF\u4E0D\u4F1A\u81EA\u52A8\u91CD\u8BD5\u3002", "Write status unknown. Check the original before editing again. No automatic retry.");
+      commit({ confirming: false, result: {
+        ...pending,
+        message: reason,
+        changes: pending.changes.map((c) => c.status === "pending" ? { ...c, status: rejected ? "failed" : "unknown" } : c)
+      } });
+    });
+  }
+  function compare() {
+    if (current().busy || !v.result?.comparison) return;
+    commit({ error: "", comparing: true });
+    void perform("draft", async (signal) => {
+      const { rows } = await call("compare", { token: v.result.comparison }, signal);
+      signal.throwIfAborted();
+      const { title, body } = v.result.compareColumns;
+      const submitted = /* @__PURE__ */ Object.create(null);
+      for (const row of rows) {
+        submitted[title + row.id] = row.title;
+        submitted[body + row.id] = row.body;
+      }
+      commit({ submitted, comparing: false });
+    }, () => commit({ comparing: false, error: t("\u65E0\u6CD5\u6838\u5B9E\u4EA4\u7A3F\u7248\u672C\u6216\u8868\u683C\u7ED3\u6784\u3002\u4FEE\u6539\u660E\u7EC6\u5DF2\u4FDD\u7559\u3002", "Could not verify the submitted version. Edit details are unchanged.") }));
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+    DingTask,
+    {
+      english: english2,
+      value: enriched,
+      onChange: change,
+      onSearch: search,
+      onHome,
+      call,
+      onView: viewOriginal,
+      onClear: clear,
+      onRecent: recent,
+      onChoose: choose,
+      onAsOf: (asOf) => {
+        if (asOf !== v.asOf) reload({ asOf });
+      },
+      onToggle: (key) => commit({ excluded: v.excluded.includes(key) ? v.excluded.filter((k) => k !== key) : [...v.excluded, key] }),
+      onRetry: (which) => which === "source" ? lookup() : evidence(which === "history"),
+      onOnlineTab: (tab) => {
+        commit({ tab, tabProblem: "", error: "", autoTab: void 0 });
+        lookup();
+      },
+      onSheet: (sheet) => {
+        commit({ sheet, tabProblem: "", error: "" });
+        metadata();
+      },
+      onForm: selectVersion,
+      onOriginal: () => {
+        savedTargets.current.delete(targetKey(v));
+        commit({ copy: null, error: "", openStatus: "" });
+        metadata();
+      },
+      onEdit: edit,
+      onOpen: openCopy,
+      onConfirm: confirm,
+      onCompare: compare,
+      onReturn: () => commit({ result: null, error: "", openStatus: "", submitted: null })
+    }
+  );
+}
+
+// fill-source.jsx
+var React17 = __toESM(require("react"), 1);
+
+// fill-source.css
+var fill_source_default = "/* The project shell owns branding. Only the form workspace uses these compact, table-first controls. */\n.pm-content:has(.pm-ft.pm-fs){width:min(1440px,calc(100% - 4.2cqi));padding:12px 0 0}\n.product-pm-home:has(.pm-ft.pm-fs) .pm-brand{min-height:54px;padding-inline:max(2.1cqi,calc((100% - 1440px)/2));border-bottom:2px solid #c8102e}\n.pm-ft{--pm-button:#c8102e;--pm-brand:#2356b6;--pm-tint:#eaf1ff;container:pm-ft/inline-size;min-width:0;overflow-wrap:anywhere}\nbody[data-ds-dark-theme] .pm-ft{--pm-button:#be233e;--pm-brand:#adcbff;--pm-tint:#243c61;color-scheme:dark}\n.pm-ft .pm-primary,.pm-ft .pm-outline{padding:7px 14px;min-height:36px;border-radius:8px;font-weight:550}\n.pm-ft :is(input[type=search],select,textarea){width:100%;min-width:0;border:1px solid var(--pm-line);padding:8px 10px;border-radius:8px;background:var(--pm-base)}\n.pm-ft .pm-ft-nav{color:var(--pm-sub);font-size:13px;margin-bottom:10px}\n.pm-ft .pm-ft-nav button{max-width:65%;overflow-wrap:anywhere}\n.pm-ft .pm-ft-nav button:first-child{margin-right:auto}\n.pm-ft .pm-ft-find{max-width:710px;margin:clamp(30px,10vh,124px) auto 24px}\n.pm-ft .pm-ft-find h1{font-size:28px;margin-bottom:8px}\n.pm-ft-find>p{font-size:15px}\n.pm-ft-find form{display:grid;align-items:center;grid-template-columns:1fr 126px auto;gap:8px;margin:20px 0 8px;padding:6px;border:1px solid var(--pm-line);border-radius:13px;background:var(--pm-base);box-shadow:0 4px 15px #273d5f09}\n.pm-ft-find form:focus-within{border-color:var(--pm-brand)}\n.pm-ft-find form :is(input,select){border:0;font-size:15px;min-height:40px}\n.pm-ft-find form select{font-size:13px;background:var(--pm-soft);color:var(--pm-sub)}\n.pm-ft-find form .pm-primary{min-height:40px;padding-inline:22px}\n.pm-ft-find>.pm-row{font-size:13px;margin-bottom:18px}\n.pm-ft-options{margin-top:12px;display:grid;gap:12px;min-width:0}\n.pm-ui button.pm-ft-option{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;width:100%;gap:12px;border:1px solid var(--pm-line);border-radius:10px;background:var(--pm-base);margin:9px 0;overflow-wrap:anywhere}\n.pm-ft-option small{display:block;font-size:12px;color:var(--pm-sub);margin-top:4px}\n.pm-ft-option span:last-child{flex:none}\n.pm-ft-event{padding:14px 0;border-bottom:1px solid var(--pm-line)}\n.pm-ft-event p{margin-top:6px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}\n.pm-ft-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}\n.pm-ft-intro>div:first-child{flex:1;min-width:0}\n.pm-ft-intro h1{font-size:23px}\n.pm-ft-intro .pm-row:last-child{font-size:13px}\n.pm-ft-intro p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;color:var(--pm-sub);margin-top:5px}\n.pm-ft-record{color:var(--pm-brand);background:var(--pm-tint);border-radius:5px;font-size:12px;padding:2px 7px}\n.pm-ft-note{display:flex;gap:12px;margin-block:12px}\n.pm-ft-note label{flex:1;min-width:0;font-size:13px}\n.pm-ft-note textarea{display:block;resize:vertical;margin-top:4px}\n.pm-ft-columns{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) clamp(246px,24cqi,322px);gap:14px}\n.pm-ft-main,.pm-ft-wide{min-width:0}\n.pm-ft-box{padding:24px;background:var(--pm-base);border:1px solid var(--pm-line);border-radius:12px;min-height:180px}\n.pm-ft-narrow{display:none}\n.pm-ft .pm-ft-links{font-size:12px;color:var(--pm-sub);margin:4px 0}\n.pm-ft .pm-ft-bar{display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:0;z-index:9;min-height:68px;background:var(--pm-base);gap:10px;border:1px solid var(--pm-line);border-bottom:0;border-radius:12px 12px 0 0;padding:9px 16px;margin-top:12px;box-shadow:0 -3px 14px #19234208}\n.pm-ft .pm-ft-bar .pm-primary{flex:none;min-width:150px;min-height:41px}\n.pm-ft .pm-ft-bar button.pm-primary:disabled{background:var(--pm-line);color:var(--pm-sub);opacity:1;border-color:transparent;cursor:not-allowed}\n.pm-ft-status{font-size:14px;min-width:0;line-height:1.55}\n.pm-ft-status .pm-row{gap:4px 12px}\n.pm-ft-status button{font-size:13px;min-height:24px}\n.pm-ft-status small{font-size:12px}\n.pm-ft-error{font-size:13px;color:var(--pm-warning)}\n@container pm-ft (max-width:930px){\n  .pm-ft-columns{display:block}.pm-ft-wide{display:none}.pm-ft-narrow{display:block}\n  .pm-ft-intro{flex-wrap:wrap;gap:6px}.pm-ft-intro h1{font-size:21px}\n  .pm-ft-intro>div:first-child{flex-basis:370px}\n  .pm-ft-intro p{font-size:13px}.pm-ft .pm-ft-bar{padding:8px 12px}\n}\n@container pm-ft (max-width:610px){\n  .pm-ft .pm-ft-find form{grid-template-columns:1fr auto}\n  .pm-ft-find form input{grid-column:1/-1}\n  .pm-ft .pm-ft-intro h1{font-size:18px}.pm-ft-intro>.pm-row{width:100%;justify-content:space-between}\n  .pm-ft-intro>div:first-child{flex-basis:100%}\n  .pm-ft-note,.pm-ft .pm-ft-bar{flex-direction:column;gap:6px;align-items:stretch}\n  .pm-ft-bar .pm-ft-status{font-size:13px}.pm-ft-status small{font-size:11px}\n  .pm-ft .pm-ft-box{padding:16px}\n}\n\n";
+
+// fill-grid.jsx
+var React15 = __toESM(require("react"), 1);
+
+// fill-grid.css
+var fill_grid_default = '.pm-fg {\n  --fg-blue:#2155bf; --fg-pale:#edf4ff; --fg-picked:#e6efff; --fg-on:#fff;\n  --fg-soft:#f5f7fa; --fg-line:#dde4ed; --fg-edge:#c5cfdc; --fg-dim:#54627a;\n  --fg-row:clamp(22px,calc((100dvh - 405px)/18),25px);\n  display:flex; flex-direction:column; min-width:0; overflow:hidden; container:pm-fg / inline-size;\n  color:var(--pm-ink); background:var(--pm-base); border:1px solid var(--fg-line);\n  border-radius:13px; box-shadow:0 2px 4px #162b5c04; overflow-wrap:anywhere;\n}\nbody[data-ds-dark-theme] .pm-fg {\n  color-scheme:dark; --fg-blue:#a6c7ff; --fg-pale:#253653; --fg-picked:#233f6a; --fg-on:#112149;\n  --fg-soft:#262b37; --fg-line:#3b4253; --fg-edge:#55617a; --fg-dim:#bec9dc;\n}\n.pm-fg-head,.pm-fg-info>div,.pm-fg-views,.pm-fg-foot,.pm-fg-foot span,.pm-fg-fixed span {\n  display:flex; align-items:center; min-width:0; gap:7px;\n}\n.pm-fg-head { padding:10px 17px; min-height:62px; gap:10px; flex-wrap:wrap }\n.pm-fg-info { flex:1 1 155px; min-width:0 }\n.pm-fg-info strong,.pm-fg-info>div span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }\n.pm-fg-info strong { font-size:14px }\n.pm-fg-info>div { font-size:12px; color:var(--fg-dim); margin-top:2px; gap:11px; flex-wrap:wrap; row-gap:3px }\n.pm-fg-info>div span { max-width:100% }\n.pm-fg .pm-fg-info select { width:auto; max-width:100%; padding:1px 4px; height:24px; font-size:12px; border:1px solid var(--fg-edge); border-radius:5px }\n.pm-fg-views { background:var(--fg-soft); border-radius:8px; padding:3px; gap:2px; flex-wrap:wrap }\n.pm-fg-views button { min-height:27px; padding:2px 10px; font-size:13px; color:var(--fg-dim); border-radius:5px }\n.pm-fg-views button[aria-pressed=true] { color:var(--pm-ink); background:var(--pm-base); box-shadow:0 1px 3px #16213a2b; font-weight:600 }\n.pm-fg-scroll {\n  min-width:0; overflow:auto; position:relative; max-height:max(320px,calc(100dvh - 363px));\n  border-block:1px solid var(--fg-line); scrollbar-width:thin; scroll-padding:48px 0 0 60px;\n}\n.pm-fg-scroll:focus-visible,.pm-fg-table :focus-visible { outline-offset:-2px }\n.pm-fg-table {\n  width:100%; min-width:610px; background:var(--pm-base); table-layout:fixed;\n  border-collapse:separate; border-spacing:0; text-align:left; color:var(--pm-ink); font-weight:400;\n  font-family:inherit; font-size:13px; line-height:1.45;\n}\n.pm-fg-table .pm-fg-index { width:calc(57px + var(--fg-number-pad)) }\n.pm-fg-table[data-original=false] [data-col=module] { width:19% }\n.pm-fg-table[data-original=false] [data-col=group] { width:32% }\n.pm-fg-table[data-original=false] [data-col=title] { width:20% }\n.pm-fg-table :is(td,th) {\n  height:var(--fg-row); vertical-align:middle; padding:0; color:inherit; text-align:inherit;\n  border:0; border-right:1px solid var(--fg-line); border-bottom:1px solid var(--fg-line);\n  font-size:inherit; line-height:inherit; white-space:pre-wrap; overflow-wrap:anywhere;\n}\n.pm-fg-table tr>*:last-child { border-right:0 }\n.pm-fg-table tr[data-block=true]:not(:first-child)>* { border-top:1px solid var(--fg-edge) }\n.pm-fg-table thead th { background:var(--fg-soft); color:var(--fg-dim); position:sticky; top:0; z-index:3; font-weight:600; height:37px; padding:5px 10px }\n.pm-fg-table thead small { font-size:11px; margin-right:6px; font-weight:500 }\n.pm-fg-table thead svg { margin-left:5px; vertical-align:-2px }\n.pm-fg-table thead [data-target=true] { background:var(--fg-pale); color:var(--fg-blue) }\n.pm-fg-table tr>th:first-child { position:sticky; left:0; z-index:2; padding:0; background:var(--fg-soft); color:var(--fg-dim); text-align:center; font-size:12px; font-variant-numeric:tabular-nums }\n.pm-fg-table thead tr>th:first-child { z-index:4 }\n.pm-fg-table tbody th { font-weight:450 }\n.pm-fg-table label { display:flex; align-items:center; justify-content:space-evenly; gap:2px; width:100%; height:100%; min-height:calc(var(--fg-row) - 1px); cursor:pointer }\n.pm-fg-table input[type=checkbox] { appearance:auto; accent-color:#2456bd; width:14px; height:14px; margin:0; cursor:inherit; flex:none }\n.pm-fg-table label:has(:disabled) { cursor:not-allowed }\n.pm-fg-table button {\n  width:100%; height:100%; min-height:calc(var(--fg-row) - 1px); border:0; border-radius:0;\n  justify-content:flex-start; padding:0 12px; white-space:pre-wrap; overflow-wrap:anywhere; font-weight:400;\n}\n.pm-fg-table button:enabled:hover { background:var(--fg-pale); color:var(--fg-blue) }\n.pm-fg-static { display:block; padding:3px 8px; user-select:text }\n.pm-fg-table .pm-fg-group button { padding:5px 12px }\n.pm-fg-table td[data-long=true] { vertical-align:top }\n.pm-fg-table td[data-long=true] :is(button,.pm-fg-static) { position:sticky; top:54px; min-height:100px; height:auto }\n.pm-fg-table .pm-fg-module button { flex-direction:column; justify-content:center; text-align:center; font-size:15px; font-weight:600; gap:7px; padding:7px 5px }\n.pm-fg-module small { font-size:12px; color:var(--fg-dim); font-weight:450 }\n.pm-fg-module b { font-weight:550; font-size:12px; color:var(--fg-blue); background:var(--fg-pale); padding:4px 9px; border-radius:6px }\n.pm-fg-module[data-active=true] button { color:var(--fg-blue); background:var(--fg-pale) }\n.pm-fg-module[data-active=true] b,.pm-fg-module button:enabled:hover b { color:var(--fg-on); background:var(--fg-blue) }\n.pm-fg-table .pm-fg-target { position:relative; color:var(--fg-dim); font-size:12px }\n.pm-fg-table tr[data-selected=true]>:is(.pm-fg-target,th) { color:var(--fg-blue); background:var(--fg-picked) }\n.pm-fg-table tr[data-selected=true] .pm-fg-target::after {\n  content:""; position:absolute; inset:0 -1px -1px 0; pointer-events:none; border:0 solid var(--fg-blue);\n}\n.pm-fg-table tr[data-selected=true] .pm-fg-target:last-child::after { right:0 }\n.pm-fg-table tr[data-selected=true] .pm-fg-target[data-field=title]::after,\n.pm-fg-table tr[data-selected=true] .pm-fg-fixed+.pm-fg-target::after { border-left-width:2px }\n.pm-fg-table tr[data-selected=true] .pm-fg-target[data-field=body]::after,\n.pm-fg-table tr[data-selected=true] .pm-fg-target:has(+.pm-fg-fixed)::after { border-right-width:2px }\n.pm-fg-table tr[data-selected=true] .pm-fg-target[data-start=true]::after { border-top-width:2px }\n.pm-fg-table tr[data-selected=true] .pm-fg-target[data-end=true]::after { border-bottom-width:2px }\n.pm-fg-table :is(.pm-fg-fixed,.pm-fg-extra),.pm-fg-table .pm-fg-header-row td { color:var(--fg-dim); background:var(--fg-soft); font-size:12px; padding:3px 8px; user-select:text }\n.pm-fg-table .pm-fg-fixed span { gap:5px }\n.pm-fg-table[data-original=true] { font-size:12px }\n.pm-fg-table[data-original=true] thead th { padding:5px 7px }\n.pm-fg-table[data-original=true] :is(.pm-fg-module,.pm-fg-group) button { padding:4px 7px; align-items:flex-start; text-align:left; font-size:12px; color:var(--fg-blue) }\n\n.pm-fg-foot { justify-content:space-between; padding:8px 16px; min-height:41px; color:var(--fg-dim); font-size:12px; flex-wrap:wrap }\n.pm-fg-foot small { font-size:inherit }\n.pm-fg-foot span { flex-wrap:wrap }\n.pm-fg-note { background:var(--pm-wash); color:var(--pm-warning); padding:11px 15px; font-size:13px }\n.pm-fg .pm-fg-actions { justify-content:flex-end; margin:18px 0 0 }\n@media (max-height:800px) {\n  .pm-fg { --fg-row:clamp(20px,calc((100dvh - 385px)/18),23px) }\n  .pm-fg-head { min-height:53px; padding-block:7px }\n  .pm-fg-scroll { max-height:max(310px,calc(100dvh - 321px)) }\n  .pm-fg-foot { min-height:35px; padding-block:5px }\n}\n@media (max-height:750px) and (min-width:750px) {\n  .pm-fg { --fg-row:19px }\n  .pm-fg-head { min-height:50px; padding-block:5px }\n  .pm-fg-foot { min-height:29px; padding-block:4px }\n  .pm-fg-table thead th { height:33px }\n}\n@container pm-fg (max-width:730px) {\n  .pm-fg-head,.pm-fg-foot { padding-inline:11px; gap:7px }\n  .pm-fg-table thead svg,.pm-fg-foot small { display:none }\n  .pm-fg-table thead th,.pm-fg-table .pm-fg-group button { padding-inline:7px }\n  .pm-fg-table .pm-fg-module button { font-size:14px }\n  .pm-fg-module b { padding-inline:6px }\n  .pm-fg-table .pm-fg-target button { padding-inline:7px }\n}\n@container pm-fg (max-width:620px) {\n  .pm-fg-table[data-original=false] { min-width:calc(330px + var(--fg-number-pad) * 2); font-size:12px }\n  .pm-fg-table[data-original=false] .pm-fg-index { width:calc(44px + var(--fg-number-pad)) }\n  .pm-fg-table[data-original=false] [data-col=module] { width:23% }\n  .pm-fg-table[data-original=false] [data-col=group] { width:27% }\n  .pm-fg-table[data-original=false] [data-col=title] { width:18% }\n  .pm-fg-table[data-original=false] thead th { font-size:11px; padding:4px 2px; text-align:center }\n  .pm-fg-table[data-original=false] thead small { display:block; font-size:10px; margin:0 }\n  .pm-fg-table[data-original=false] .pm-fg-module button { font-size:13px; padding-inline:2px }\n  .pm-fg-table[data-original=false] .pm-fg-module :is(b,small) { font-size:11px; padding-inline:2px }\n  .pm-fg-table[data-original=false] .pm-fg-group button { padding-inline:5px }\n  .pm-fg-table[data-original=false] .pm-fg-target button { font-size:11px; padding-inline:3px; justify-content:center }\n}\n@container pm-fg (max-width:510px) {\n  .pm-fg-info { flex-basis:calc(100% - 80px) }\n  .pm-fg-info strong { font-size:13px }\n  .pm-fg-info>div { gap:5px }\n  .pm-fg-views button { font-size:12px }\n  .pm-fg-scroll { max-height:max(292px,calc(100dvh - 480px)) }\n  .pm-fg-table { --fg-row:26px }\n  .pm-fg-foot { font-size:11px; padding-block:6px }\n}\n';
+
+// fill-grid.jsx
+var import_jsx_runtime15 = require("react/jsx-runtime");
+var fields = ["module", "group", "title", "body"];
+var canFill = (state) => state === "blank" || state === "placeholder";
+var plural = (n, label) => n + " " + label + (n === 1 ? "" : "s");
+var reasons = {
+  "\u65E0\u6CD5\u786E\u5B9A\u552F\u4E00\u7684\u5206\u7EC4\u3001\u540D\u79F0\u548C\u63CF\u8FF0\u5217\uFF0C\u8BF7\u9009\u62E9\u5176\u4ED6\u5DE5\u4F5C\u8868\u6216\u6838\u5BF9\u8868\u5934": "Could not identify a unique group, name and description. Check the headers or choose another sheet.",
+  "\u8D85\u51FA\u901A\u77E5\u6307\u5B9A\u7684\u586B\u62A5\u8303\u56F4": "Outside the range specified in the notice.",
+  "\u901A\u77E5\u6307\u5B9A\u7684\u5217\u4E0E\u8868\u5934\u4E0D\u4E00\u81F4\uFF0C\u8BF7\u6838\u5BF9\u539F\u8868": "The requested columns do not match the headers. Check the worksheet.",
+  "\u901A\u77E5\u5217\u8303\u56F4\u4E0D\u660E\u786E\uFF0C\u8BF7\u6838\u5BF9\u539F\u8868": "The requested columns are ambiguous. Check the worksheet.",
+  "\u5DE5\u4F5C\u8868\u53D7\u4FDD\u62A4": "This worksheet is protected.",
+  "\u793A\u4F8B\u6216\u6C47\u603B\u884C": "Sample or summary row.",
+  "\u5305\u542B\u516C\u5F0F": "Contains a formula.",
+  "\u5305\u542B\u9501\u5B9A\u6216\u5408\u5E76\u5355\u5143\u683C": "Contains locked or merged cells.",
+  "\u7F3A\u5C11\u660E\u786E\u7684\u6A21\u5757\u6216\u5206\u7EC4": "The module or group is unclear.",
+  "\u540D\u79F0\u548C\u63CF\u8FF0\u5DF2\u6709\u5185\u5BB9": "Name and description already have values.",
+  "\u8868\u5934\u4E0B\u6CA1\u6709\u53EF\u586B\u7684\u6570\u636E\u884C": "No fillable rows below the headers."
+};
+var fillGridReason = (reason, english2) => english2 && reason ? reasons[reason] || "Check the original worksheet and the requested range." : reason;
+function sections(data) {
+  const modules = [], groups = [];
+  let block, group2, previous;
+  return {
+    modules,
+    groups,
+    entries: data.map((row, index) => {
+      const moduleId = row.moduleId ?? row.module;
+      const groupId = row.groupId ?? row.group;
+      if (!block || previous + 1 !== row.id || moduleId !== block.key) {
+        modules.push(block = { key: moduleId, name: row.module, start: row.id, ids: [] });
+        group2 = null;
+      }
+      if (!group2 || groupId !== group2.key) {
+        groups.push(group2 = { key: groupId, name: row.group, start: row.id, ids: [] });
+      }
+      previous = block.end = group2.end = row.id;
+      if (row.reason !== "\u793A\u4F8B\u6216\u6C47\u603B\u884C") block.primary = group2.primary = true;
+      if (row.selectable) {
+        block.ids.push(row.id);
+        group2.ids.push(row.id);
+      }
+      return { row, block, group: group2, index };
+    })
+  };
+}
+function Mark({ lock }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("svg", { "aria-hidden": "true", width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinejoin: "round", strokeLinecap: "round", children: lock ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "5", y: "10", width: "14", height: "11", rx: "2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("path", { d: "M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" })
+  ] }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("path", { d: "M3 21l4.5-1L21 6.5 17.5 3 4 16.5 3 21zm12-15 3 3M13 21h8" }) });
+}
+function FillGrid({ grid, rows = [], onRows, disabled, english: english2, formName, sheet, sheets = [], onSheet, onRefresh }) {
+  const t = (zh2, en2) => english2 ? en2 : zh2;
+  const [original2, setOriginal] = React15.useState(false);
+  const [pending, setPending] = React15.useState(null);
+  const scroller = React15.useRef(null);
+  const preview = !onRows;
+  const data = grid?.rows || [];
+  const hasGroups = !!grid?.columns?.module && data.some((row) => row.reason !== "\u793A\u4F8B\u6216\u6C47\u603B\u884C");
+  const raw = original2 || !hasGroups;
+  const { modules, groups, entries: entries2 } = React15.useMemo(() => sections(
+    raw ? data : data.filter((row) => row.reason !== "\u793A\u4F8B\u6216\u6C47\u603B\u884C")
+  ), [raw, grid?.rows]);
+  const selected = new Set(rows);
+  const current = entries2.find(({ row }) => selected.has(row.id))?.block;
+  const columns = grid?.columns || {};
+  const shared = columns.module === columns.group;
+  const grouped = fields.filter((field) => columns[field] && !(shared && field === "group")).map((field) => ({ key: columns[field], label: grid.headers?.[field], field }));
+  const visible2 = raw && grid?.allColumns?.length ? grid.allColumns.map((col) => ({ ...col, field: fields.find((k) => columns[k] === col.key) })) : grouped;
+  const range = (start, end) => start === end ? t(`\u7B2C ${start} \u884C`, `Row ${start}`) : t(`\u7B2C ${start}\u2013${end} \u884C`, `Rows ${start}\u2013${end}`);
+  const count = (n) => t(`${n} \u884C`, plural(n, "row"));
+  const readOnly = t("\u53EA\u8BFB", "Read-only");
+  const stateLabel = {
+    blank: t("\u7A7A\u767D", "Blank"),
+    placeholder: t("\u539F\u8868\u5360\u4F4D\u7B26", "Placeholder"),
+    existing: t("\u5DF2\u6709\u5185\u5BB9", "Existing value"),
+    formula: t("\u516C\u5F0F", "Formula"),
+    locked: t("\u5DF2\u9501\u5B9A", "Locked")
+  };
+  React15.useEffect(() => {
+    setPending(null);
+  }, [sheet, formName, grid]);
+  React15.useLayoutEffect(() => {
+    const area = scroller.current;
+    if (!area) return;
+    area.scrollLeft = area.scrollTop = 0;
+  }, [raw, formName, sheet]);
+  React15.useLayoutEffect(() => {
+    const area = scroller.current;
+    const first = area?.querySelector("tr[data-selected=true]");
+    if (!first) return;
+    const height = area.querySelector("thead").offsetHeight;
+    const top = first.offsetTop - height;
+    const last = area.querySelector("tr[data-selected=true]:has(+tr[data-selected=false]), tr[data-selected=true]:last-child") || first;
+    if (top < area.scrollTop || last.offsetTop + last.offsetHeight > area.scrollTop + area.clientHeight) {
+      area.scrollTop = top;
+    }
+  }, [raw, formName, sheet, current?.start]);
+  function choose(block, ids) {
+    if (disabled || !onRows) return;
+    if (current && current !== block && ids.length) setPending({ block, ids });
+    else onRows(ids);
+  }
+  function toggle(block, id2) {
+    const next = current === block ? rows : [];
+    choose(block, selected.has(id2) ? next.filter((n) => n !== id2) : [...next, id2].sort((a, b) => a - b));
+  }
+  function switchSheet(name2) {
+    if (disabled || name2 === sheet || !onSheet) return;
+    if (rows.length) setPending({ sheet: name2 });
+    else onSheet(name2);
+  }
+  function confirm() {
+    if (disabled || !pending) return;
+    setPending(null);
+    if (pending.sheet) onSheet(pending.sheet);
+    else onRows(pending.ids);
+  }
+  function labelCell({ row, block, group: group2 }, field) {
+    const isModule = field === "module";
+    const section = isModule ? block : group2;
+    if (!raw && row.id !== section.start) return null;
+    if (raw && row.reason === "\u793A\u4F8B\u6216\u6C47\u603B\u884C") return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("td", { className: "pm-fg-extra", children: isModule ? row.rawModule : row.rawGroup }, field);
+    const text2 = raw ? isModule ? row.rawModule : row.rawGroup : section.name;
+    const { start, end, ids } = section;
+    const full = ids.length > 0 && ids.every((id2) => selected.has(id2));
+    const active2 = current === block;
+    const action = !ids.length ? readOnly : full ? t("\u2713 \u5DF2\u9009 " + count(ids.length), "\u2713 " + count(ids.length) + " selected") : active2 ? t("\u8865\u9F50 " + count(ids.length), "Select all " + ids.length) : t("\uFF0B \u9009\u6B64\u6A21\u5757", "\uFF0B Select module");
+    const label = isModule ? t(`\u9009\u62E9${text2}\u6A21\u5757`, `Select module ${text2}`) : t(`\u9009\u62E9${range(start, end)}\uFF0C${text2}`, `Select ${range(start, end)}, ${text2}`);
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("td", { rowSpan: raw ? 1 : end - start + 1, className: "pm-fg-" + field, "data-active": isModule && active2, "data-long": !raw && end - start >= 12, children: text2 && (preview ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "pm-fg-static", children: text2 }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+      "button",
+      {
+        type: "button",
+        "aria-label": label,
+        title: range(start, end),
+        "aria-pressed": full,
+        disabled: disabled || !ids.length,
+        "data-fill-module": isModule ? text2 : void 0,
+        "data-fill-group": !isModule ? start : void 0,
+        onClick: () => choose(block, isModule && full ? [] : ids),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { children: text2 }),
+          isModule && !raw && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_jsx_runtime15.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("small", { children: range(start, end) }),
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("b", { children: action })
+          ] })
+        ]
+      }
+    )) }, field);
+  }
+  function cell(entry, { key, field }) {
+    if (field === "module" || field === "group") return labelCell(entry, field);
+    const { row, block } = entry;
+    if (!field) return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("td", { className: "pm-fg-extra", children: row.extra?.[key] }, key);
+    const state = row[field + "State"];
+    const stateText = stateLabel[state] || readOnly;
+    const hint = key + row.id + " \xB7 " + (fillGridReason(row.reason, english2) || stateText);
+    if (!row.selectable || !canFill(state)) {
+      return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("td", { className: "pm-fg-fixed", title: hint, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Mark, { lock: true }),
+        row[field] || state !== "blank" && stateText
+      ] }) }, key);
+    }
+    if (preview) return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("td", { className: "pm-fg-target", title: hint, children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "pm-fg-static", children: row[field] }) }, key);
+    const adjacent = (offset) => selected.has(row.id + offset) && canFill(entries2[entry.index + offset]?.row[field + "State"]);
+    return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+      "td",
+      {
+        className: "pm-fg-target",
+        "data-field": field,
+        "data-state": state,
+        "data-start": selected.has(row.id) && !adjacent(-1),
+        "data-end": selected.has(row.id) && !adjacent(1),
+        children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+          "button",
+          {
+            type: "button",
+            title: hint,
+            "aria-label": hint + t(`\uFF0C\u9009\u62E9\u7B2C${row.id}\u884C`, `, select row ${row.id}`),
+            "aria-pressed": selected.has(row.id),
+            disabled,
+            onClick: () => toggle(block, row.id),
+            children: row[field]
+          }
+        )
+      },
+      key
+    );
+  }
+  const file = formName?.split(/[\\/]/).at(-1);
+  const hasRows = entries2.length > 0 && visible2.length > 0;
+  const extraDigits = Math.max(0, String(data.at(-1)?.id || 0).length - 2);
+  const masked = raw && data.some((row) => Object.values(row.extra || {}).includes("\u2014"));
+  const placeholder = data.find((row) => row.titleState === "placeholder" || row.bodyState === "placeholder");
+  const example = placeholder?.titleState === "placeholder" ? placeholder.title : placeholder?.body;
+  const moduleCount = modules.filter((m) => m.name && m.primary).length;
+  const groupCount = shared ? 0 : groups.filter((g) => g.name && g.primary).length;
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("section", { className: "pm-fg", "aria-label": t("\u539F\u8868\u9884\u89C8", "Worksheet preview"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("style", { children: fill_grid_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "pm-fg-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: "pm-symbol pm-xlsx", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "sheet", size: 21 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "pm-fg-info", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("strong", { title: formName, children: file }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { children: [
+          sheets.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("select", { "aria-label": t("\u5DE5\u4F5C\u8868", "Worksheet"), value: sheet, disabled: disabled || !onSheet, onChange: (e) => switchSheet(e.target.value), children: sheets.map((item) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("option", { value: item.name, children: item.name }, item.name)) }) : /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { title: sheet, children: sheet }),
+          moduleCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+            "\xB7\u3000",
+            t(`${moduleCount} \u4E2A\u6A21\u5757`, plural(moduleCount, "module"))
+          ] }),
+          groupCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+            "\xB7\u3000",
+            t(`${groupCount} \u9879${grid.headers?.group || "\u5206\u7EC4"}`, plural(groupCount, "group"))
+          ] })
+        ] })
+      ] }),
+      onRefresh && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+        "button",
+        {
+          type: "button",
+          className: "pm-icon",
+          disabled,
+          onClick: () => onRefresh(),
+          "aria-label": t("\u5237\u65B0\u539F\u8868", "Refresh worksheet"),
+          title: t("\u5237\u65B0\u539F\u8868", "Refresh worksheet"),
+          children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Icon, { name: "refresh" })
+        }
+      ),
+      hasRows && hasGroups && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "pm-fg-views", role: "group", "aria-label": t("\u8868\u683C\u89C6\u56FE", "Worksheet view"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", "aria-pressed": !raw, onClick: () => setOriginal(false), children: t("\u6309\u6A21\u5757\u770B", "By module") }),
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", "aria-pressed": raw, onClick: () => setOriginal(true), children: t("\u770B\u539F\u8868", "Original") })
+      ] })
+    ] }),
+    hasRows && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { ref: scroller, className: "pm-fg-scroll", tabIndex: 0, role: "region", "aria-label": t("\u8868\u683C\u5185\u5BB9", "Worksheet contents"), children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("table", { className: "pm-fg-table", "data-original": raw, "aria-label": sheet || file, style: {
+      "--fg-number-pad": extraDigits * 8 + "px",
+      minWidth: raw ? 60 + extraDigits * 8 + visible2.length * 106 : void 0
+    }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("colgroup", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("col", { className: "pm-fg-index" }),
+        visible2.map((col) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("col", { "data-col": col.field }, col.key))
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("tr", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("th", { scope: "col", children: t("\u884C\u53F7", "Row") }),
+        visible2.map(({ key, label, field }) => {
+          const target = field === "title" || field === "body";
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("th", { scope: "col", "data-target": target, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("small", { children: key }),
+            label,
+            target && !raw && /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Mark, {})
+          ] }, key);
+        })
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("tbody", { children: [
+        raw && grid.headerRow > 0 && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("tr", { className: "pm-fg-header-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("th", { scope: "row", children: grid.headerRow }),
+          visible2.map((col) => /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("td", { children: col.label }, col.key))
+        ] }),
+        entries2.map((entry) => {
+          const { row, block } = entry;
+          const id2 = row.id;
+          const checked = selected.has(id2);
+          return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("tr", { "data-row": id2, "data-selected": checked, "data-block": block.start === id2, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("th", { scope: "row", title: fillGridReason(row.reason, english2) || void 0, children: row.selectable && !preview ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("label", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
+                "input",
+                {
+                  type: "checkbox",
+                  checked,
+                  disabled,
+                  "aria-label": t(`\u7B2C${id2}\u884C`, `Row ${id2}`),
+                  onChange: () => toggle(block, id2)
+                }
+              ),
+              id2
+            ] }) : id2 }),
+            visible2.map((col) => cell(entry, col))
+          ] }, id2);
+        })
+      ] })
+    ] }) }),
+    (!hasRows || grid?.reason || grid?.truncated) && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "pm-fg-note", role: "status", children: [
+      fillGridReason(grid?.reason, english2) || !hasRows && t("\u672A\u8BC6\u522B\u5230\u53EF\u9884\u89C8\u7684\u8868\u683C\uFF0C\u8BF7\u5207\u6362\u5DE5\u4F5C\u8868\u6216\u5237\u65B0\u539F\u8868\u3002", "No preview is available. Switch sheets or refresh."),
+      grid?.truncated && t(" \u4EC5\u663E\u793A\u90E8\u5206\u539F\u8868\u5185\u5BB9\u3002", " Only part of this sheet is shown.")
+    ] }),
+    hasRows && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "pm-fg-foot", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+        preview ? t("\u53EA\u8BFB\u9884\u89C8\uFF0C\u786E\u8BA4\u4F7F\u7528\u8FD9\u4EFD\u8868\u540E\u5373\u53EF\u9009\u62E9\u8303\u56F4\u3002", "Read-only preview. Confirm this workbook to select rows.") : t(raw || shared ? "\u70B9\u6A21\u5757\u540D\u6216\u884C\u53F7\u9009\u8303\u56F4" : "\u70B9\u6A21\u5757\u6216\u5206\u7EC4\u9009\u62E9\uFF0C\u70B9\u884C\u53F7\u5FAE\u8C03", shared ? "Select a module or row number." : "Select a module or group, then adjust rows by number."),
+        !preview && !raw && example && example.length <= 12 && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("small", { children: [
+          "\xB7 ",
+          t(example + " \u4E3A\u539F\u8868\u5360\u4F4D\u7B26", example + " is a placeholder.")
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Mark, { lock: true }),
+        masked ? t("\u2014 \u8868\u793A\u5DF2\u9690\u85CF\u7684\u5185\u5BB9", "\u2014 indicates hidden values") : t("\u539F\u8868\u53EA\u8BFB", "Read-only original")
+      ] })
+    ] }),
+    pending && current && /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+      Modal,
+      {
+        title: t("\u6362\u5230" + (pending.sheet || pending.block.name) + "\uFF1F", "Switch to " + (pending.sheet || pending.block.name) + "?"),
+        close: () => setPending(null),
+        closeLabel: t("\u5173\u95ED", "Close"),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("p", { children: pending.sheet ? t(`\u5207\u6362\u5DE5\u4F5C\u8868\u4F1A\u53D6\u6D88\u5F53\u524D\u9009\u4E2D\u7684 ${count(rows.length)}\uFF0C\u8BF7\u5728\u65B0\u8868\u4E2D\u91CD\u65B0\u9009\u62E9\u8303\u56F4\u3002`, `This clears the current ${count(rows.length)}. Select a new range in the other sheet.`) : t(
+            `\u4E00\u6B21\u53EA\u80FD\u9009\u4E00\u4E2A\u6A21\u5757\u3002\u5C06\u53D6\u6D88${current.name}\u7684 ${count(rows.length)}\uFF0C\u6539\u9009${pending.block.name}\u7684 ${count(pending.ids.length)}\uFF0C\u5E76\u91CD\u65B0\u5339\u914D\u6750\u6599\u3002`,
+            `Select one module at a time. Replace ${count(rows.length)} in ${current.name} with ${count(pending.ids.length)} in ${pending.block.name} and match references again?`
+          ) }),
+          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "pm-row pm-fg-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", className: "pm-outline", onClick: () => setPending(null), children: t("\u4FDD\u7559\u5F53\u524D\u9009\u533A", "Keep selection") }),
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("button", { type: "button", className: "pm-primary", disabled, onClick: confirm, children: t("\u786E\u8BA4\u6539\u9009", "Switch") })
+          ] })
+        ]
+      }
+    )
+  ] });
+}
+
+// fill-materials.jsx
+var React16 = __toESM(require("react"), 1);
+
+// fill-materials.css
+var fill_materials_default = ".pm-fm {\n  min-width:0; min-height:0; padding:14px 18px; border:1px solid var(--pm-line);\n  border-radius:14px; background:var(--pm-base); overflow:auto; scrollbar-width:thin;\n}\n.pm-fm-body { min-width:0; display:flex; flex-direction:column; font-size:13px; overflow-wrap:anywhere }\n.pm-fm-body section { padding:11px 0; border-bottom:1px solid var(--pm-line) }\n.pm-fm-body section:first-child { padding-top:0 }\n.pm-fm-body .pm-fm-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; min-height:23px }\n.pm-fm-body h3 { font-size:14px }\n.pm-fm-body h2 { font-size:16px }\n.pm-fm-body small { font-size:12px; color:var(--pm-sub); font-variant-numeric:tabular-nums }\n.pm-fm-body .pm-fm-linked { color:#126656; background:#e3f6ef; padding:2px 6px; font-size:11px; border-radius:5px }\nbody[data-ds-dark-theme] .pm-fm-linked { color:#99ead8; background:#1b3b35 }\n.pm-fm-mode { margin:10px 0 6px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:3px; background:var(--pm-soft); border-radius:8px }\n.pm-fm-mode button { text-align:center; font-weight:500; font-size:12px; color:var(--pm-sub); padding:2px 4px; border-radius:6px }\n.pm-fm-mode button[aria-pressed=true] { color:var(--pm-ink); background:var(--pm-base); box-shadow:0 1px 4px #11214426; font-weight:600 }\n.pm-fm-item { display:flex; align-items:center; min-width:0; gap:8px }\n.pm-fm-item>.pm-link { flex:none }\n.pm-fm-body .pm-fm-line {\n  display:flex; align-items:center; justify-content:flex-start; padding:6px 3px; min-height:35px;\n  width:100%; min-width:0; gap:8px; text-align:start; color:var(--pm-sub);\n}\n.pm-fm-line span { flex:1; min-width:0; color:var(--pm-ink); font-weight:500 }\n.pm-fm-line bdi { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }\n.pm-fm-line span:has(small) bdi { color:var(--pm-sub) }\n.pm-fm-line>small { flex:none }\n.pm-fm-line>svg:last-child { color:var(--pm-edge) }\n.pm-fm-body .pm-fm-local { border:0; padding:7px 0 9px }\n.pm-fm-local>.pm-fm-head { width:100%; justify-content:flex-start; flex-wrap:nowrap; min-height:30px; color:var(--pm-brand); font-weight:500 }\n.pm-fm-local>.pm-fm-head small { margin-inline-start:auto; flex:none; font-weight:400 }\n.pm-fm-body .pm-warning { margin:7px 0 }\n.pm-fm-tools { display:flex; align-items:center; gap:6px; margin:6px 0 }\n.pm-fm-tools button { flex:none }\n.pm-fm-tools input[type=search],.pm-fm-cutoff input[type=text] {\n  font-size:13px; color:var(--pm-ink); background:var(--pm-base); padding:7px 9px;\n  width:100%; border-radius:8px; border:1px solid var(--pm-line);\n}\n.pm-fm-files { max-height:200px; overflow:auto; scrollbar-width:thin; padding:2px }\n.pm-fm-files label { display:flex; align-items:center; gap:8px; padding:7px 5px; border-radius:7px; cursor:pointer }\n.pm-fm-files label:hover { background:var(--pm-soft) }\n.pm-fm-files label:has(:checked) { background:var(--pm-tint) }\n.pm-fm-files label:has(:disabled) { cursor:not-allowed; opacity:.7 }\n.pm-fm-files input { accent-color:var(--pm-button); height:16px; width:16px; flex:none }\n.pm-fm-files span { min-width:0 }\n.pm-fm-files small { display:block }\n.pm-fm-status,.pm-fm-note { display:flex; align-items:center; gap:8px; padding:9px 10px; background:var(--pm-soft); color:var(--pm-sub); border-radius:9px; font-size:12px; line-height:1.6 }\n.pm-fm-status { margin-top:10px; justify-content:space-between }\n.pm-fm-status button { flex:none }\n.pm-fm-note { align-items:flex-start; margin-top:auto }\n.pm-fm-note svg { margin-top:2px }\n.pm-fm-cutoff label { font-weight:500 }\n.pm-fm-cutoff input[type=text] { display:block; margin-top:6px; font-size:15px; font-variant-numeric:tabular-nums }\n.pm-fm-cutoff input[aria-invalid=true] { border-color:var(--pm-warning) }\n.pm-fm-actions { display:flex; align-items:center; justify-content:flex-end; gap:14px; flex-wrap:wrap; margin-top:16px }\n.pm-fm-detail { padding:12px 14px; border-radius:9px; background:var(--pm-soft); white-space:pre-wrap; user-select:text; overflow-wrap:anywhere; max-height:46dvh; overflow:auto }\n.pm-dialog:has(.pm-fm-detail) h2 { min-width:0; flex:1; overflow-wrap:anywhere }\n.pm-dialog .pm-fm-line bdi { white-space:normal; overflow-wrap:anywhere }\n.pm-dialog .pm-fm-line { flex-wrap:wrap }\n.pm-dialog .pm-fm-body section:first-child { padding-top:0 }\n@media (max-width:420px) {\n  .pm-fm { padding:12px }\n  .pm-dialog .pm-fm-item { gap:3px }\n  .pm-dialog .pm-fm-line { gap:5px }\n  .pm-dialog .pm-fm-line>svg:last-child { display:none }\n}\n.pm-dialog .pm-fm-actions{position:sticky;bottom:0;padding:8px 0;background:var(--pm-base);z-index:2}\n";
+
+// fill-materials.jsx
+var import_jsx_runtime16 = require("react/jsx-runtime");
+var maxAuto = 6;
+var maxLocal = 4;
+var leaf = (path) => path.split(/[\\/]/).at(-1);
+var shortDate = (time) => /^\d{4}-\d\d-\d\d/.test(time) ? time.slice(5, 10).replace("-", "/") : time;
+var byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
+var isSource = (item, form) => (item.path || item.name) !== form;
+function cutoffIssue(value, noticeTime, t) {
+  const ms = Date.parse(value.replace(" ", "T") + ":00");
+  if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value) || !Number.isFinite(ms) || new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace("T", " ") !== value) {
+    return t("\u8BF7\u8F93\u5165\u6709\u6548\u65F6\u95F4\uFF0C\u683C\u5F0F\u4E3A YYYY-MM-DD HH:mm\u3002", "Enter a valid time in YYYY-MM-DD HH:mm format.");
+  }
+  if (ms > Date.now()) return t("\u622A\u81F3\u65F6\u95F4\u4E0D\u80FD\u665A\u4E8E\u73B0\u5728\u3002", "The cutoff cannot be in the future.");
+  if (noticeTime && value < noticeTime.slice(0, 16)) return t("\u622A\u81F3\u65F6\u95F4\u4E0D\u80FD\u65E9\u4E8E\u901A\u77E5\u65F6\u95F4\u3002", "The cutoff cannot precede the notice.");
+  return "";
+}
+function Cutoff({ t, asOf, noticeTime, locked: locked2, apply: apply7 }) {
+  const [draft, edit] = React16.useState(asOf);
+  const issue = cutoffIssue(draft, noticeTime, t);
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("form", { className: "pm-fm-cutoff", onSubmit: (e) => {
+    e.preventDefault();
+    if (!locked2 && !issue) apply7(draft);
+  }, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("label", { children: [
+      t("\u622A\u81F3\u65F6\u95F4", "Cutoff time"),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+        "input",
+        {
+          type: "text",
+          "aria-label": t("\u590D\u76D8\u622A\u6B62\u65F6\u95F4", "Historical cutoff"),
+          autoFocus: true,
+          autoComplete: "off",
+          maxLength: 16,
+          placeholder: "YYYY-MM-DD HH:mm",
+          value: draft,
+          disabled: locked2,
+          "aria-invalid": !!draft && !!issue,
+          onChange: (e) => edit(e.target.value.replace("T", " "))
+        }
+      )
+    ] }),
+    draft && issue && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { role: "alert", className: "pm-warning", children: issue }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "pm-muted", children: t(
+      "\u6309\u672C\u673A\u65F6\u95F4\u590D\u76D8\uFF0C\u4EC5\u91C7\u7528\u622A\u81F3\u5F53\u65F6\u6709\u53D1\u9001\u8BB0\u5F55\u7684\u9489\u9489\u6750\u6599\u3002\u624B\u9009\u9879\u76EE\u6587\u4EF6\u5C06\u79FB\u51FA\u672C\u6B21\u586B\u62A5\u3002",
+      "Use local time. Only dated DingTalk sources up to this time qualify. Manually selected project files will be removed."
+    ) }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { className: "pm-primary", disabled: locked2 || !!issue, type: "submit", children: t("\u6309\u6B64\u65F6\u95F4\u67E5\u627E", "Search up to this time") })
+  ] });
+}
+function ProjectFiles({ t, value, update, files = [], loading, limited, locked: locked2, stale = [], onRefresh }) {
+  const [expanded, expand] = React16.useState(false);
+  const [filter, setFilter] = React16.useState("");
+  const { refs = [], refVersions = {}, autoItems = [], form, discovery } = value;
+  const missing = !loading && stale.length > 0;
+  const open = expanded || missing;
+  const term = filter.trim().toLowerCase();
+  const matches2 = /* @__PURE__ */ new Set([form, discovery?.template?.path, ...autoItems.map((item) => item.path || item.name)]);
+  const available = /* @__PURE__ */ new Map();
+  if (open) for (const file of files) {
+    const path = file?.path;
+    if (validRelativePath(path) && /\.(?:docx|pdf|pptx|xlsx)$/i.test(path) && !leaf(path).startsWith("~$") && !matches2.has(path) && (refs.includes(path) || path.toLowerCase().includes(term))) available.set(path, file.version);
+  }
+  function select(next) {
+    update({ refs: next, refVersions: Object.fromEntries(next.map((path) => [path, refVersions[path] ?? available.get(path) ?? ""])) });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { className: "pm-fm-local", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", "aria-expanded": open, className: "pm-fm-head", disabled: missing, onClick: () => expand(!open), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: open ? "down" : "right", size: 15 }),
+      t("\u624B\u9009\u9879\u76EE\u6587\u4EF6", "Add project files"),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("small", { children: [
+        refs.length,
+        " / ",
+        maxLocal
+      ] })
+    ] }),
+    open && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+      missing && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { role: "alert", className: "pm-warning", children: [
+        t("\u6750\u6599\u5DF2\u53D8\u66F4\u6216\u4E0D\u53EF\u7528\uFF0C\u8BF7\u79FB\u9664\u540E\u91CD\u9009\u3002", "Some files changed or are unavailable. Remove them and select again."),
+        stale.map((path) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("bdi", { children: path }) }, path)),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "pm-link", disabled: locked2, onClick: () => select(refs.filter((path) => !stale.includes(path))), children: t("\u79FB\u9664\u4EE5\u4E0A\u6750\u6599", "Remove these files") })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-tools", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+          "input",
+          {
+            type: "search",
+            value: filter,
+            disabled: locked2,
+            "aria-label": t("\u7B5B\u9009\u53C2\u8003\u6750\u6599", "Filter references"),
+            placeholder: t("\u6309\u6587\u4EF6\u540D\u6216\u8DEF\u5F84\u7B5B\u9009", "Find a project file"),
+            onChange: (e) => setFilter(e.target.value)
+          }
+        ),
+        onRefresh && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", className: "pm-link", disabled: locked2 || loading, onClick: () => onRefresh(), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "refresh", size: 14 }),
+          t("\u5237\u65B0", "Refresh")
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-files", children: [
+        [...available.keys()].map((path) => {
+          const selected = refs.includes(path);
+          const name2 = leaf(path);
+          return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+              "input",
+              {
+                type: "checkbox",
+                checked: selected,
+                disabled: locked2 || loading || !selected && refs.length >= maxLocal,
+                onChange: () => select(selected ? refs.filter((ref) => ref !== path) : [...refs, path])
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("bdi", { children: name2 }),
+              name2 !== path && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("bdi", { children: path.slice(0, -name2.length) }) })
+            ] })
+          ] }, path);
+        }),
+        loading ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t("\u6B63\u5728\u8BFB\u53D6\u9879\u76EE\u6587\u4EF6\u2026", "Loading project files\u2026") }) : !available.size && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: term ? t("\u6CA1\u6709\u5339\u914D\u7684\u6587\u4EF6\u3002", "No matching files.") : t("\u53EF\u5728\u9879\u76EE\u4E2D\u6DFB\u52A0 Word\u3001PPT\u3001PDF \u6216 Excel \u6587\u4EF6\u3002", "Add Word, PowerPoint, PDF or Excel files to this project.") })
+      ] }),
+      limited && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t("\u4EC5\u5217\u51FA\u90E8\u5206\u9879\u76EE\u6587\u4EF6\u3002", "Only some project files are listed.") })
+    ] })
+  ] });
+}
+function Mark2({ kind }) {
+  if (kind === "progress") return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(HomeIcon, { name: "task-competition", size: 16 });
+  if (kind === "history") return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "file" });
+  const path = kind === "reminder" ? "M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 1v2" : kind === "shield" ? "M12 2 4 5v7q0 6 8 10 8-4 8-10V5zM9 12l2 2 4-4" : "M3 6h7l10-3v14l-10-3H3zM10 6v8m-5 0 3 7h3l-3-7";
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+    "svg",
+    {
+      "aria-hidden": "true",
+      width: "16",
+      height: "16",
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.6",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("path", { d: path })
+    }
+  );
+}
+function SourceLine({ kind, name: name2, date, onView, status }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", className: "pm-fm-line", onClick: onView, title: [name2, date].filter(Boolean).join(" \xB7 "), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Mark2, { kind }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("bdi", { children: name2 }),
+      status && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: status })
+    ] }),
+    date && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: shortDate(date) }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "right", size: 13 })
+  ] });
+}
+function FillMaterials(props) {
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(MaterialsPanel, { ...props }, props.value.notificationId);
+}
+function MaterialsPanel(props) {
+  const { t, value, update, locked: locked2, pending, onRetry, onCutoff, moduleName, compact } = props;
+  const { notice, task, asOf = "", discovery, autoItems = [], autoKeys = [], refs = [] } = value;
+  const [all, showAll] = React16.useState(false);
+  const [detail, preview] = React16.useState(null);
+  const [editing, setEditing] = React16.useState(false);
+  const events = task?.events || [];
+  const noticeTime = value.noticeTime || events.find((event) => event.kind === "notice")?.time;
+  const reminders = events.filter((event) => event.kind === "reminder");
+  const returned = events.filter((event) => event.kind === "return" && event.time).map((event) => event.time).sort()[0];
+  const suggested2 = returned && reminders.map((event) => event.time).filter((time) => time && time < returned && !cutoffIssue(time, noticeTime, t)).sort().at(-1);
+  const sources = autoItems.filter((item) => isSource(item, value.form));
+  const selected = (item) => !item.excluded && autoKeys.includes(item.key);
+  const count = sources.filter(selected).length;
+  const heading = t("\u4F9D\u636E\u4E0E\u8FDB\u5C55", "Sources and updates");
+  const closeLabel = t("\u5173\u95ED", "Close");
+  const close = () => {
+    preview(null);
+    setEditing(false);
+    showAll(false);
+  };
+  function apply7(time) {
+    setEditing(false);
+    onCutoff(time);
+  }
+  function toggle(item) {
+    if (locked2 || pending || item.excluded || !selected(item) && count >= maxAuto) return;
+    const keys = new Set(autoKeys);
+    const omitted = new Set(value.omittedKeys);
+    if (keys.has(item.key)) {
+      keys.delete(item.key);
+      omitted.add(item.key);
+    } else {
+      keys.add(item.key);
+      omitted.delete(item.key);
+    }
+    update({ autoKeys: sources.filter((source) => !source.excluded && keys.has(source.key)).map((source) => source.key), omittedKeys: [...omitted] });
+  }
+  const status = (item) => item.excluded ? t("\u665A\u4E8E\u622A\u81F3\u65F6\u95F4", "After cutoff") : selected(item) ? "" : t("\u5DF2\u6392\u9664", "Excluded");
+  const action = (item, full = false) => !item.excluded && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+    "button",
+    {
+      type: "button",
+      className: "pm-link",
+      "aria-label": (selected(item) ? t("\u6392\u9664 ", "Exclude ") : t("\u6062\u590D ", "Restore ")) + item.name,
+      disabled: locked2 || pending || !selected(item) && count >= maxAuto,
+      onClick: () => toggle(item),
+      children: selected(item) ? full ? t("\u672C\u6B21\u6392\u9664", "Exclude source") : t("\u6392\u9664", "Exclude") : full ? t("\u6062\u590D\u4F7F\u7528", "Restore source") : t("\u6062\u590D", "Restore")
+    }
+  );
+  function group2(kind, title, expanded) {
+    const items = sources.filter((item) => item.kind === kind && (expanded || !item.excluded)).sort(byDate);
+    if (kind === "progress") items.reverse();
+    const n = items.filter(selected).length;
+    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h3", { children: title }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t(n + " \u4EFD", n + " selected") })
+      ] }),
+      !items.length && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t("\u6682\u65E0\u5339\u914D\u6750\u6599", "No matching sources") }),
+      items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-item", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(SourceLine, { kind, name: item.name, date: item.date, status: status(item), onView: () => preview({ key: item.key }) }),
+        expanded && action(item)
+      ] }, item.key))
+    ] });
+  }
+  const info = detail?.key ? sources.find((item) => item.key === detail.key) : detail;
+  const cutoff = t("\u4EA4\u7A3F\u524D", "Before submission");
+  const mode = /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-mode", role: "group", "aria-label": t("\u6750\u6599\u65F6\u95F4\u8303\u56F4", "Source period"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", "aria-pressed": !asOf, disabled: locked2, onClick: () => {
+      if (asOf) apply7("");
+    }, children: t("\u67E5\u6700\u65B0", "Latest") }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", "aria-pressed": !!asOf, disabled: locked2, onClick: () => {
+      if (!asOf && suggested2 && !refs.length) apply7(suggested2);
+      else setEditing(true);
+    }, children: cutoff })
+  ] });
+  function panel2(expanded) {
+    const noticeLabel = t("\u586B\u62A5\u8981\u6C42", "Instructions");
+    const reminderLabel = t("\u586B\u62A5\u63D0\u9192", "Reminder");
+    const failed = discovery?.failed;
+    const partial = discovery?.partial;
+    return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h2", { children: t("\u586B\u62A5\u4F9D\u636E", "Draft sources") }),
+          expanded ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t(count + refs.length + " \u4EFD", count + refs.length + " selected") }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", className: "pm-link", onClick: () => showAll(true), children: [
+            t("\u67E5\u770B\u5168\u90E8", "View all"),
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "right", size: 14 })
+          ] })
+        ] }),
+        onCutoff && value.notificationId && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+          mode,
+          asOf ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t("\u622A\u81F3 ", "As of ") + asOf }),
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "pm-link", disabled: locked2, onClick: () => setEditing(true), children: t("\u4FEE\u6539\u65F6\u95F4", "Edit time") })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: moduleName ? moduleName + (pending ? t(" \xB7 \u6B63\u5728\u7B5B\u9009", " \xB7 Filtering") : failed ? "" : t(" \xB7 \u5DF2\u6309\u6A21\u5757\u7B5B\u9009", " \xB7 Filtered")) : t("\u6309\u4EFB\u52A1\u67E5\u627E\uFF0C\u9009\u6A21\u5757\u540E\u81EA\u52A8\u7B5B\u9009", "Choose a module to narrow the search.") })
+        ] })
+      ] }),
+      (notice || task?.requirementMissing || reminders.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("section", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("h3", { children: t("\u4EFB\u52A1\u901A\u77E5", "Task notice") }),
+          value.notificationId && !task?.requirementMissing && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: "pm-fm-linked", children: t("\u5DF2\u5173\u8054", "Linked") })
+        ] }),
+        task?.requirementMissing ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t("\u53EA\u627E\u5230\u539F\u8868\uFF0C\u672A\u627E\u5230\u901A\u77E5\u6B63\u6587\u3002", "Workbook found without an accompanying notice.") }) : notice && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+          SourceLine,
+          {
+            kind: "notice",
+            name: noticeLabel,
+            date: noticeTime,
+            onView: () => preview({ name: noticeLabel, date: noticeTime, detail: notice })
+          }
+        ),
+        reminders.map((event, i) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+          SourceLine,
+          {
+            kind: "reminder",
+            name: reminderLabel,
+            date: event.time,
+            onView: () => preview({ name: reminderLabel, date: event.time, detail: event.title || reminderLabel })
+          },
+          i
+        ))
+      ] }),
+      value.notificationId && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+        pending || failed || partial ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-status", role: "status", children: [
+          pending ? t("\u6B63\u5728\u67E5\u627E\u5386\u53F2\u6750\u6599\u548C\u6700\u65B0\u8FDB\u5C55\u2026", "Finding past materials and updates\u2026") : failed ? t("\u6750\u6599\u67E5\u627E\u5931\u8D25\u3002", "Source search failed.") : t("\u68C0\u7D22\u7ED3\u679C\u53EF\u80FD\u4E0D\u5B8C\u6574\u3002", "Results may be incomplete."),
+          !pending && onRetry && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "pm-link", disabled: locked2, onClick: () => onRetry(), children: t("\u91CD\u8BD5", "Retry") })
+        ] }) : expanded && onRetry && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", className: "pm-link", disabled: locked2, onClick: () => onRetry(), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "refresh", size: 14 }),
+          t("\u91CD\u65B0\u67E5\u627E\u6750\u6599", "Search for sources again")
+        ] }),
+        !pending && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+          group2("history", t("\u5386\u53F2\u6750\u6599", "Past materials"), expanded),
+          group2("progress", t("\u6700\u65B0\u8FDB\u5C55", "Latest updates"), expanded),
+          count >= maxAuto && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("small", { children: t("\u6700\u591A\u9009 6 \u4EFD\u81EA\u52A8\u5339\u914D\u6750\u6599\uFF0C\u53EF\u5148\u6392\u9664\u518D\u6062\u590D\u3002", "Up to 6 matches. Exclude one before restoring another.") })
+        ] })
+      ] }),
+      !asOf && /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(ProjectFiles, { ...props }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-note", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Mark2, { kind: "shield" }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: [
+          returned && t("\u672C\u4EBA\u4EA4\u7A3F\u4E0D\u53C2\u4E0E\u62DF\u586B\u3002", "Your submission is excluded from drafting."),
+          asOf ? t("\u4EC5\u91C7\u7528\u622A\u81F3\u5F53\u65F6\u6709\u53D1\u9001\u8BB0\u5F55\u7684\u9489\u9489\u6750\u6599\u3002", "Only dated DingTalk sources up to the cutoff qualify.") : t("\u4EC5\u4F7F\u7528\u672C\u6B21\u9009\u5B9A\u7684\u6750\u6599\uFF0C\u539F\u8868\u53EA\u8BFB\u3002", "Only selected sources are used. The original stays read-only.")
+        ].filter(Boolean).join(" ") })
+      ] })
+    ] });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("style", { children: fill_materials_default }),
+    compact ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("button", { type: "button", className: "pm-fm-compact pm-outline", onClick: () => showAll(true), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "folder" }),
+      heading,
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Icon, { name: "right", size: 14 })
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("aside", { className: "pm-fm", "aria-label": heading, children: panel2(false) }),
+    editing ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Modal, { title: cutoff, close: () => setEditing(false), closeLabel, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Cutoff, { ...{ t, noticeTime, locked: locked2, apply: apply7 }, asOf: asOf || suggested2 || "" }) }) : info ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Modal, { title: info.name, close: () => preview(null), closeLabel, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "pm-muted", children: [info.date, info.key && (status(info) || t("\u672C\u6B21\u4F7F\u7528", "Included"))].filter(Boolean).join(" \xB7 ") }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("p", { className: "pm-fm-detail", dir: "auto", children: info.excluded ? t("\u665A\u4E8E\u590D\u76D8\u65F6\u95F4\uFF0C\u4EC5\u663E\u793A\u6587\u4EF6\u540D\u3002", "After cutoff. Only the file name is shown.") : info.detail || info.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: "pm-fm-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "pm-outline", onClick: () => {
+          preview(null);
+          showAll(true);
+        }, children: t("\u5168\u90E8\u4F9D\u636E", "All sources") }),
+        info.key && action(info, true),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "pm-primary", onClick: close, children: t("\u5B8C\u6210", "Done") })
+      ] })
+    ] }) : all && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(Modal, { title: heading, close, closeLabel, children: [
+      panel2(true),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: "pm-fm-actions", children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: "pm-primary", onClick: close, children: t("\u8FD4\u56DE\u8868\u683C", "Back to table") }) })
+    ] })
+  ] });
+}
+
+// fill-source.jsx
+var import_jsx_runtime17 = require("react/jsx-runtime");
+var periods = [7, 30, 90, 180];
+function searchIssue(reason, t) {
+  switch (reason) {
+    case "NO_SESSION":
+      return t("\u5F53\u524D\u9879\u76EE\u5C1A\u672A\u8FDE\u63A5\u4F1A\u8BDD\uFF0C\u53EF\u8FD4\u56DE\u9879\u76EE\u9996\u9875\u91CD\u8BD5\u6216\u624B\u52A8\u5F55\u5165\u3002", "No project session is available. Reopen the project or enter a notice manually.");
+    case "ACCESS_DENIED":
+      return t("\u5F53\u524D\u8D26\u53F7\u65E0\u6743\u8BFB\u53D6\u901A\u77E5\uFF0C\u53EF\u624B\u52A8\u5F55\u5165\u3002", "This account cannot read notices. You can enter a notice manually.");
+    case "UNAVAILABLE":
+      return t("\u641C\u7D22\u6682\u4E0D\u53EF\u7528\uFF0C\u53EF\u624B\u52A8\u7C98\u8D34\u901A\u77E5\u3002", "Search is unavailable. You can paste a notice manually.");
+    case "ding-query":
+      return t("\u8BF7\u8F93\u5165 1 \u81F3 80 \u4E2A\u5B57\u7B26\u7684\u5173\u952E\u8BCD\uFF0C\u5305\u542B\u6587\u5B57\u6216\u6570\u5B57\u3002", "Enter 1\u201380 characters, including a letter or number.");
+    case "ding-days":
+      return t("\u8BF7\u91CD\u65B0\u9009\u62E9\u641C\u7D22\u65F6\u95F4\u3002", "Please select a search period.");
+    case "ding-auth":
+      return t("\u8BF7\u5148\u767B\u5F55\u5E76\u6388\u6743\u9489\u9489\uFF0C\u6216\u624B\u52A8\u7C98\u8D34\u901A\u77E5\u3002", "Sign in to DingTalk and authorize access, or paste the notice manually.");
+    case "ding-unavailable":
+      return t("\u9489\u9489\u672A\u8FDE\u63A5\uFF0C\u53EF\u624B\u52A8\u7C98\u8D34\u901A\u77E5\u3002", "DingTalk is not connected. You can paste a notice manually.");
+    case "ding-timeout":
+      return t("\u641C\u7D22\u8D85\u65F6\uFF0C\u8BF7\u7F29\u77ED\u65F6\u95F4\u8303\u56F4\u6216\u624B\u52A8\u5F55\u5165\u3002", "Search timed out. Shorten the period or enter the notice manually.");
+    default:
+      return t("\u672A\u80FD\u8BFB\u53D6\u9489\u9489\u6D88\u606F\uFF0C\u8BF7\u91CD\u8BD5\u6216\u624B\u52A8\u5F55\u5165\u3002", "Could not read DingTalk messages. Retry or enter the notice manually.");
+  }
+}
+var idle = { autoItems: [], autoKeys: [], discovery: null, discoveryId: "" };
+var blank = { ...idle, form: "", formVersion: "", sheet: "", sheets: [], grid: null, rows: [], module: "", selection: void 0, job: null, issue: "" };
+var fresh = {
+  ...blank,
+  notice: "",
+  noticeTime: "",
+  noticeSource: "",
+  notificationId: "",
+  requirement: "",
+  asOf: "",
+  refs: [],
+  refVersions: {},
+  omittedKeys: [],
+  task: null,
+  formRoot: "",
+  forms: [],
+  template: null,
+  partial: false,
+  previewing: false,
+  variantsRoot: "",
+  previous: null
+};
+var isRemote = (v) => v.formVersion.startsWith("ding:");
+var job = (kind, params2 = {}) => ({ kind, ...params2 });
+var group = (v, rows) => v.grid?.rows.find((row) => row.id === rows[0])?.module || "";
+var params = ({ notificationId, notice, asOf, requirement }) => ({ notificationId, notice, asOf, requirement });
+var scoped = (v, module2) => ({ ...idle, discoveryId: v.formRoot || "", module: module2, job: isRemote(v) ? job("materials") : null, issue: "" });
+function templateFields(result, previewing = false) {
+  const template = result.template;
+  return {
+    ...blank,
+    template,
+    forms: result.forms || [],
+    formRoot: result.discoveryId,
+    previewing,
+    ...template ? { form: template.path, formVersion: template.version, job: job("inspect") } : { issue: result.forms?.length ? "variants" : "missing" }
+  };
+}
+function oneModule(grid, ids) {
+  if (!ids?.length || ids.length > 80 || ids.some((id2, i) => id2 !== ids[0] + i)) return false;
+  const rows = ids.map((id2) => grid?.rows.find((r) => r.id === id2 && r.selectable));
+  return rows.every((r) => !!r && r.moduleId === rows[0].moduleId && r.module === rows[0].module);
+}
+function inspecting(value, info) {
+  const { sheet, sheets, grid } = info;
+  if (!grid || !Array.isArray(grid.rows) || !sheets.some((s) => s.name === sheet)) throw new Error("RESULT");
+  const prev = value.previous;
+  const rows = prev && prev.fingerprint && prev.fingerprint === value.template?.fingerprint && prev.sheet === sheet && oneModule(grid, prev.rows) && (!prev.targets || prev.targets.length === 2 * prev.rows.length && prev.rows.every((id2) => prev.targets.includes(grid.columns.title + id2) && prev.targets.includes(grid.columns.body + id2))) ? prev.rows : [];
+  const fields2 = { sheet, sheets, grid, rows, previous: null };
+  return { ...fields2, ...scoped(value, group(fields2, rows)), ...value.previewing ? { job: null } : {} };
+}
+function useTaskLookup(v, update, onDiscover, onInspect) {
+  const work = v.job;
+  React17.useEffect(() => {
+    if (!work || v.stage === "ding") return;
+    const ctl = new AbortController(), { signal } = ctl;
+    const commit = (patch) => update((now) => !signal.aborted && now.job === work && now.stage !== "ding" ? patch(now) : null);
+    const delays = [500, 1e3, 2e3];
+    let retries2 = 0;
+    const lookup = async () => {
+      if (signal.aborted) return;
+      try {
+        if (work.kind === "forms") {
+          const data = await onDiscover({ ...params(v), phase: "forms", ...work.key ? { formKey: work.key, discoveryId: v.variantsRoot } : {} }, signal);
+          commit((now) => {
+            const previous = now.previous;
+            const keep = previous?.fingerprint && data.template?.fingerprint === previous.fingerprint;
+            return {
+              ...templateFields(data, !!work.key),
+              variantsRoot: work.key ? now.variantsRoot : data.discoveryId,
+              sheet: keep ? previous.sheet : "",
+              previous: keep ? previous : null,
+              formPartial: !!data.partial
+            };
+          });
+        } else if (work.kind === "inspect") {
+          const response = await onInspect({ form: v.form, formVersion: v.formVersion, sheet: v.sheet, notice: v.notice }, signal);
+          commit((now) => inspecting(now, response));
+        } else if (work.kind === "materials") {
+          const data = await onDiscover({
+            ...params(v),
+            phase: "materials",
+            sheet: v.sheet,
+            module: v.module,
+            discoveryId: v.formRoot,
+            formVersion: v.formVersion
+          }, signal);
+          if (!data.discoveryId || data.template?.version !== v.formVersion || !Array.isArray(data.items)) throw new Error("DISCOVERY");
+          commit((now) => {
+            const autoItems = data.items;
+            const autoKeys = autoItems.filter((x) => !x.excluded && !now.omittedKeys.includes(x.key)).map((x) => x.key).slice(0, 6);
+            return {
+              job: null,
+              issue: "",
+              autoItems,
+              autoKeys,
+              discoveryId: data.discoveryId,
+              discovery: { partial: !!(data.partial || now.partial), summary: data.summary, cutoff: data.cutoff, template: now.template }
+            };
+          });
+        }
+      } catch (err) {
+        if (signal.aborted) return;
+        if (work.kind === "materials" && err?.message === "BUSY" && retries2 < delays.length) {
+          timer = setTimeout(lookup, delays[retries2++]);
+          return;
+        }
+        commit((now) => ({
+          job: null,
+          issue: work.kind === "materials" && err?.message === "DISCOVERY" ? "expired" : work.kind,
+          failure: err?.message,
+          discovery: { failed: true, template: now.template }
+        }));
+      }
+    };
+    let timer = setTimeout(lookup, work.kind === "materials" ? v.module ? 200 : 650 : 0);
+    return () => {
+      clearTimeout(timer);
+      ctl.abort();
+    };
+  }, [v.stage, work]);
+}
+function Finder({ t, v, update, busy, onSearch, choose, manual }) {
+  const [state, set] = React17.useState({});
+  const active2 = React17.useRef();
+  React17.useEffect(() => () => active2.current?.abort(), []);
+  const change = (patch) => {
+    active2.current?.abort();
+    set({});
+    update(patch);
+  };
+  async function search(event) {
+    event.preventDefault();
+    if (state.pending || busy) return;
+    const q = v.query.trim();
+    if (!/[\p{L}\p{N}]/u.test(q) || q.length > 80 || /[\p{Cc}\p{Cf}]/u.test(q)) return set({ issue: "ding-query" });
+    const controller = active2.current = new AbortController();
+    set({ pending: true });
+    try {
+      const page = await onSearch({ query: q, days: v.days }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(page?.items)) throw Error("ding-search");
+      const items = page.items.filter((item) => item.id && item.text);
+      if (items.length === 1) {
+        choose(items[0], page.partial);
+        return;
+      }
+      set({ items, partial: page.partial });
+    } catch (e) {
+      if (!controller.signal.aborted) set({ issue: e?.details?.reason || e?.message || "ding-search" });
+    }
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("section", { className: "pm-ft-find", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h1", { children: t("\u4F60\u8981\u586B\u54EA\u4EFD\u8868\uFF1F", "Which form do you need?") }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "pm-muted", children: t("\u641C\u4EFB\u52A1\u540D\u3001\u9879\u76EE\u540D\u6216\u9644\u4EF6\u540D\uFF0C\u81EA\u52A8\u5173\u8054\u901A\u77E5\u3001\u539F\u8868\u3001\u5386\u53F2\u6750\u6599\u548C\u8FDB\u5C55\u3002", "Search for a task, project or attachment to find the instructions, form and relevant updates.") }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("form", { onSubmit: search, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+        "input",
+        {
+          type: "search",
+          "aria-label": t("\u641C\u9489\u9489\u586B\u62A5\u4EFB\u52A1", "Search DingTalk tasks"),
+          value: v.query,
+          placeholder: t("\u641C\u9489\u9489\u586B\u62A5\u4EFB\u52A1\uFF0C\u5982\u670D\u52A1\u6E05\u5355", "Search DingTalk tasks"),
+          maxLength: 80,
+          disabled: busy,
+          onChange: (e) => change({ query: e.target.value })
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("select", { value: v.days, "aria-label": t("\u641C\u7D22\u65F6\u95F4", "Search period"), disabled: busy, onChange: (e) => change({ days: Number(e.target.value) }), children: periods.map((d) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("option", { value: d, children: t("\u8FD1 " + d + " \u5929", "Last " + d + " days") }, d)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "submit", className: "pm-primary", disabled: state.pending || busy, children: state.pending ? t("\u67E5\u627E\u4E2D\u2026", "Searching\u2026") : t("\u627E\u4EFB\u52A1", "Find tasks") })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-row pm-spread pm-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: state.pending ? t("\u6B63\u5728\u6838\u5BF9\u901A\u77E5\u548C\u539F\u8868\u2026", "Matching requests and forms\u2026") : t("\u4EC5\u68C0\u7D22\u5F53\u524D\u9489\u9489\u8D26\u53F7\u53EF\u8BBF\u95EE\u7684\u5185\u5BB9\u3002", "Search is limited to your DingTalk account.") }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "pm-link", disabled: busy, onClick: manual, children: [
+        t("\u624B\u52A8\u5F55\u5165", "Enter manually"),
+        " ",
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "right", size: 14 })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { role: "status", children: [
+      state.issue && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "pm-warning", children: searchIssue(state.issue, t) }),
+      state.partial && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "pm-muted", children: t("\u68C0\u7D22\u7ED3\u679C\u53EF\u80FD\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u6838\u5BF9\u9879\u76EE\u548C\u6279\u6B21\u3002", "Results may be partial. Check the project and period.") }),
+      state.items?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { children: t("\u6CA1\u6709\u627E\u5230\u53EF\u8BC6\u522B\u7684\u586B\u62A5\u4EFB\u52A1\u3002\u53EF\u6362\u5173\u952E\u8BCD\u3001\u6269\u5927\u65F6\u95F4\u8303\u56F4\u6216\u624B\u52A8\u5F55\u5165\u3002", "No matching task. Try a different keyword, widen the date range or enter the task manually.") })
+    ] }),
+    state.items?.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "pm-ft-option", disabled: busy, onClick: () => choose(item, state.partial), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("b", { children: [
+          index + 1,
+          ". ",
+          item.taskTitle || item.title
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("small", { children: [item.time, item.templateName].filter(Boolean).join(" \xB7 ") }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("small", { children: item.text })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "pm-link", children: [
+        t("\u67E5\u770B\u4EFB\u52A1", "Open task"),
+        " ",
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "right", size: 15 })
+      ] })
+    ] }, item.id))
+  ] });
+}
+function eventType(kind, t) {
+  return { notice: t("\u53D1\u8D77\u586B\u62A5", "Request"), template: t("\u539F\u8868\u9644\u4EF6", "Form"), reminder: t("\u586B\u62A5\u63D0\u9192", "Reminder"), return: t("\u672C\u4EBA\u56DE\u4F20\uFF0C\u4EC5\u4F9B\u5BF9\u7167", "Your reply, excluded") }[kind];
+}
+function TaskInfo({ t, v, close }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Modal, { title: t("\u4EFB\u52A1\u8BE6\u60C5", "Task details"), close, closeLabel: t("\u5173\u95ED", "Close"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h3", { children: v.task?.taskTitle }),
+    v.task?.events?.map((event, i) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-event", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: eventType(event.kind, t) }),
+      " ",
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("small", { className: "pm-muted", children: event.time }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { dir: "auto", children: event.kind === "notice" ? v.notice : event.title })
+    ] }, i)),
+    v.form && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-event", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: t("\u672C\u6B21\u539F\u8868", "Current workbook") }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { children: isRemote(v) ? v.template?.name : t("\u9879\u76EE\u6587\u4EF6 \xB7 ", "Project file \xB7 ") + v.form })
+    ] }),
+    v.partial && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "pm-muted", children: t("\u641C\u7D22\u7ED3\u679C\u53EF\u80FD\u4E0D\u5B8C\u6574\u3002", "Search results may be incomplete.") })
+  ] });
+}
+function blocker({ v, busy, stale, outdated, loading, t }) {
+  if (busy) return [t("\u5DE5\u4F5C\u53F0\u6B63\u5728\u5904\u7406\uFF0C\u8BF7\u7A0D\u5019\u2026", "Processing, please wait\u2026")];
+  const kind = v.job?.kind;
+  if (kind === "forms") return [t("\u6B63\u5728\u67E5\u627E\u901A\u77E5\u5BF9\u5E94\u7684\u539F\u8868\u2026", "Looking up the original workbook\u2026")];
+  if (kind === "inspect") return [t("\u6B63\u5728\u8BFB\u53D6\u5DE5\u4F5C\u8868\u2026", "Reading the worksheet\u2026")];
+  if (v.issue === "forms" || v.issue === "expired") return [t("\u8BFB\u53D6\u539F\u8868\u5931\u8D25\u6216\u4EFB\u52A1\u5DF2\u8FC7\u671F\u3002", "The form is unavailable or the task expired."), "refresh", t("\u91CD\u65B0\u67E5\u627E", "Retry")];
+  if (outdated || v.issue === "inspect") return [t("\u539F\u8868\u5DF2\u53D8\u66F4\u6216\u65E0\u6CD5\u6253\u5F00\u3002", "The workbook changed or cannot be opened."), "refresh", t("\u5237\u65B0\u539F\u8868", "Refresh")];
+  if (v.previewing) return [t("\u8BF7\u786E\u8BA4\u4F7F\u7528\u5F53\u524D\u9884\u89C8\u7684\u7248\u672C\u3002", "Confirm the previewed version."), "use", t("\u7528\u8FD9\u4EFD", "Use this version")];
+  if (!v.form) {
+    if (v.forms.length > 1) return [t("\u6709\u591A\u4E2A\u539F\u8868\u7248\u672C\uFF0C\u8BF7\u5148\u9884\u89C8\u5E76\u9009\u62E9\u3002", "Preview and choose one of the versions."), "forms", t("\u9009\u62E9\u539F\u8868", "Select a form")];
+    return [
+      v.asOf ? t("\u590D\u76D8\u65F6\u95F4\u524D\u672A\u627E\u5230\u53EF\u6838\u5B9E\u7684\u539F\u8868\u3002", "No verified form before this cutoff.") : v.notificationId ? t("\u6CA1\u627E\u5230\u5BF9\u5E94\u7684\u539F\u8868\u3002", "No original workbook found.") : t("\u8BF7\u4ECE\u9879\u76EE\u4E2D\u9009\u62E9 Excel \u539F\u8868\u3002", "Select a workbook in this project."),
+      v.notificationId ? "refresh" : "forms",
+      v.notificationId ? t("\u91CD\u65B0\u67E5\u627E", "Retry") : t("\u9009\u62E9\u539F\u8868", "Choose workbook")
+    ];
+  }
+  if (!v.grid?.rows.some((r) => r.selectable)) return [t("\u672C\u9875\u6CA1\u6709\u53EF\u5B89\u5168\u62DF\u586B\u7684\u533A\u57DF\u3002\u8BF7\u6362\u8868\u6216\u5DE5\u4F5C\u8868\u3002", "No eligible cells. Change the workbook or worksheet."), "forms", t("\u66F4\u6362\u539F\u8868", "Change workbook")];
+  if (!v.rows.length) return [t("\u8FD8\u6CA1\u9009\u8D1F\u8D23\u8303\u56F4\u3002\u70B9\u8868\u4E2D\u7684\u6A21\u5757\u540D\uFF0C\u6216\u52FE\u9009\u884C\u53F7\u3002", "Select a module or check the row numbers."), "pick", t("\u9009\u62E9\u6A21\u5757", "Choose module")];
+  if (!oneModule(v.grid, v.rows)) return [t("\u8BF7\u9009\u62E9\u540C\u4E00\u6A21\u5757\u5185\u8FDE\u7EED\u7684\u884C\uFF0C\u6700\u591A 80 \u884C\u3002", "Choose up to 80 consecutive rows in one module."), "clear", t("\u91CD\u9009\u8303\u56F4", "Reselect")];
+  if (v.task?.requirementMissing && !v.requirement.trim() || !v.notice.trim() && !v.requirement.trim()) return [t("\u7F3A\u5C11\u586B\u62A5\u8981\u6C42\uFF0C\u8BF7\u8865\u5145\u8981\u586B\u4EC0\u4E48\u3002", "Add the missing instructions."), "details", t("\u8865\u5145\u8981\u6C42", "Add instructions")];
+  if (v.notice.length > 4e3 || v.requirement.length > 2e3) return [t("\u901A\u77E5\u6216\u5DE5\u4F5C\u8981\u6C42\u8FC7\u957F\uFF0C\u8BF7\u7CBE\u7B80\u3002", "Shorten your instructions."), "details", t("\u4FEE\u6539", "Edit")];
+  if (loading && !isRemote(v)) return [t("\u6B63\u5728\u8BFB\u53D6\u9879\u76EE\u6587\u4EF6\u2026", "Loading project files\u2026")];
+  if (stale.length) return [t("\u6709\u53C2\u8003\u6587\u4EF6\u5DF2\u53D8\u66F4\uFF0C\u8BF7\u79FB\u9664\u6216\u91CD\u65B0\u9009\u62E9\u3002", "A reference changed. Remove or reselect it."), "stale", t("\u79FB\u9664\u5931\u6548\u6587\u4EF6", "Remove missing files")];
+  if (kind === "materials") return [t("\u6B63\u5728\u5339\u914D\u5386\u53F2\u6750\u6599\u548C\u8FDB\u5C55\uFF0C\u53EF\u5148\u8C03\u6574\u9009\u533A\u3002", "Matching sources. You can adjust the selection."), "skip", t("\u53EA\u7528\u73B0\u6709\u6750\u6599", "Continue without matches")];
+  if (v.issue === "materials" && v.failure === "BUSY") return [t("\u8FD8\u6709\u6750\u6599\u6B63\u5728\u8BFB\u53D6\uFF0C\u9009\u533A\u5DF2\u4FDD\u7559\u3002\u8BF7\u7A0D\u540E\u91CD\u8BD5\u67E5\u627E\u3002", "Other sources are still loading. Your selection is saved. Retry shortly."), "skip", t("\u53EA\u7528\u73B0\u6709\u6750\u6599", "Use available sources")];
+  if (v.issue === "materials" && v.failure === "ding-auth") return [t("\u9489\u9489\u8BFB\u53D6\u6388\u6743\u4E0D\u53EF\u7528\uFF0C\u8BF7\u767B\u5F55\u540E\u91CD\u8BD5\u67E5\u627E\u3002", "Please sign in to DingTalk and retry."), "skip", t("\u53EA\u7528\u73B0\u6709\u6750\u6599", "Use available sources")];
+  if (v.issue === "materials") return [t("\u6750\u6599\u67E5\u627E\u672A\u5B8C\u6210\uFF0C\u5DF2\u4FDD\u7559\u9009\u533A\u3002", "Sources unavailable. Your selection is saved."), "skip", t("\u53EA\u7528\u73B0\u6709\u6750\u6599", "Use available sources")];
+  return null;
+}
+function FillSource({
+  value,
+  onTasks,
+  onChange,
+  files = [],
+  onHome,
+  onReview,
+  onSearch,
+  onStart,
+  onDiscover,
+  onInspect,
+  english: english2,
+  busy,
+  error,
+  project,
+  loading,
+  limited,
+  onRefresh
+}) {
+  const t = (zh2, en2) => english2 ? en2 : zh2;
+  const [popup, setPopup] = React17.useState("");
+  const v = { ...fresh, query: "", days: 180, ...value };
+  const latest = React17.useRef(v);
+  const panel2 = React17.useRef(null);
+  latest.current = v;
+  function update(patch) {
+    const fields2 = typeof patch === "function" ? patch(latest.current) : patch;
+    if (!fields2) return;
+    latest.current = { ...latest.current, ...fields2 };
+    onChange(latest.current);
+  }
+  useTaskLookup(v, update, onDiscover, onInspect);
+  const find = v.stage === "ding";
+  React17.useLayoutEffect(() => {
+    panel2.current?.closest(".product-pm-home")?.scrollTo?.(0, 0);
+  }, [find]);
+  function choose(task, partial) {
+    update({
+      ...fresh,
+      stage: "sources",
+      task,
+      partial,
+      notice: task.text,
+      noticeTime: task.time,
+      noticeSource: task.source,
+      notificationId: task.id,
+      job: job("forms")
+    });
+  }
+  const local = files.filter((f) => validRelativePath(f?.path) && !/[\\/]/.test(f.path) && !/^~\$/.test(f.path) && f.version);
+  const localForms = local.filter((f) => /\.xlsx$/i.test(f.path));
+  const outdated = v.form && !isRemote(v) && !loading && !local.some((f) => f.path === v.form && f.version === v.formVersion);
+  const stale = loading ? [] : v.refs.filter((path) => !local.some((f) => f.path === path && f.version === v.refVersions[path]));
+  function projectFile(f) {
+    if (!f || v.asOf) return;
+    update({
+      ...blank,
+      template: null,
+      previous: null,
+      previewing: false,
+      form: f.path,
+      formVersion: f.version,
+      formRoot: "",
+      refs: v.refs.filter((p) => p !== f.path),
+      job: job("inspect")
+    });
+    setPopup("");
+  }
+  function getForms(asOf = v.asOf) {
+    const previous = v.template ? { fingerprint: v.template.fingerprint, sheet: v.sheet, rows: v.rows } : v.previous;
+    update({
+      ...blank,
+      asOf,
+      extraText: "",
+      previous,
+      template: null,
+      forms: [],
+      formRoot: "",
+      variantsRoot: "",
+      previewing: false,
+      ...asOf ? { refs: [], refVersions: {} } : {},
+      job: job("forms")
+    });
+  }
+  function onRows(list) {
+    const rows = [...new Set(list)].sort((a, b) => a - b);
+    const module2 = group(v, rows);
+    update({ rows, ...v.module !== module2 ? scoped(v, module2) : {} });
+  }
+  function refresh() {
+    if (v.notificationId && (!v.form || isRemote(v))) getForms();
+    else {
+      onRefresh?.();
+      setPopup("forms");
+    }
+  }
+  const pickVariant = (key) => {
+    setPopup("");
+    update({ ...blank, previous: null, template: null, formRoot: "", previewing: false, job: job("forms", { key }) });
+  };
+  const handlers = {
+    clear: () => onRows([]),
+    pick: () => setPopup("pick"),
+    details: () => setPopup("details"),
+    forms: () => setPopup("forms"),
+    refresh,
+    use: () => update({ ...scoped(v, ""), previewing: false }),
+    stale: () => update({ refs: v.refs.filter((p) => !stale.includes(p)) }),
+    skip: () => update({ ...idle, job: null, issue: "", discoveryId: v.formRoot, discovery: { skipped: true, template: v.template } })
+  };
+  const retry = () => {
+    if (v.issue === "expired" || !v.form) return refresh();
+    if (isRemote(v)) update(scoped(v, v.module));
+    else if (v.notificationId) getForms();
+  };
+  const pending = !!v.job;
+  const blocked = blocker({ v, busy, stale, outdated, loading, t });
+  const materialProps = {
+    t,
+    value: v,
+    update,
+    files: local,
+    loading,
+    limited,
+    onRefresh,
+    locked: busy,
+    pending,
+    onRetry: retry,
+    onCutoff: getForms,
+    moduleName: v.module,
+    stale
+  };
+  const ids = v.rows, columns = v.grid?.columns, first = ids[0];
+  const writable = v.grid?.rows.filter((row) => ids.includes(row.id)).reduce((n, r) => n + [r.titleState, r.bodyState].filter((s) => s === "blank" || s === "placeholder").length, 0) || 0;
+  const range = ids.some((id2, i) => id2 !== ids[0] + i) ? t("\u5DF2\u9009 " + ids.length + " \u884C\uFF0C\u8303\u56F4\u4E0D\u8FDE\u7EED", ids.length + " non-contiguous rows") : first && columns ? columns.title + first + ":" + columns.body + ids.at(-1) : "";
+  function start() {
+    if (blocked || !oneModule(v.grid, ids)) return;
+    onStart({ ...v, selection: { title: columns.title, body: columns.body, rows: ids } });
+  }
+  const home = onTasks || (() => update({ stage: "ding" }));
+  const close = () => setPopup("");
+  const readOnly = t("\u539F\u8868\u53EA\u8BFB", "Read-only original");
+  const noForm = v.forms.length > 1 ? t("\u6709\u591A\u4E2A\u7248\u672C\uFF0C\u8BF7\u5148\u770B\u8868\u518D\u9009\u62E9", "Preview the versions before choosing") : v.notificationId ? t("\u6682\u672A\u627E\u5230\u53EF\u7528\u539F\u8868", "No usable workbook yet") : t("\u9009\u62E9\u9879\u76EE\u4E2D\u7684 Excel \u539F\u8868", "Select an Excel workbook");
+  const options = /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-options", children: [
+    v.forms.map((item) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "pm-ft-option", disabled: busy || pending, onClick: () => pickVariant(item.key), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: item.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("small", { children: item.date })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "pm-link", children: t("\u9884\u89C8", "Preview") })
+    ] }, item.key)),
+    !v.asOf && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-row pm-spread", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("strong", { children: [
+          t("\u9879\u76EE\u6587\u4EF6", "Project files"),
+          " \xB7 ",
+          project
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "pm-link", onClick: onRefresh, disabled: loading || busy, children: t("\u5237\u65B0", "Refresh") })
+      ] }),
+      localForms.map((f) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "pm-ft-option", disabled: busy, onClick: () => projectFile(f), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: f.path }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "pm-link", children: t("\u770B\u8868", "Open") })
+      ] }, f.path)),
+      !localForms.length && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "pm-muted", children: t("\u628A .xlsx \u6587\u4EF6\u653E\u5165\u5F53\u524D\u9879\u76EE\u540E\u70B9\u5237\u65B0\u3002", "Add an .xlsx file to this project and refresh.") })
+    ] }),
+    v.notificationId && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "pm-link", disabled: busy, onClick: () => {
+      close();
+      getForms();
+    }, children: t("\u91CD\u65B0\u67E5\u627E\u9489\u9489\u539F\u8868", "Find the original again") })
+  ] });
+  const modules = /* @__PURE__ */ new Map();
+  for (const row of v.grid?.rows || []) {
+    if (!row.selectable) continue;
+    if (!modules.has(row.moduleId)) modules.set(row.moduleId, { name: row.module, ids: [] });
+    modules.get(row.moduleId).ids.push(row.id);
+  }
+  const instructions = v.notice.replace(/\s+/gu, " ").split(/[。！!]/u);
+  const summary = instructions.filter((line) => /请|拆解|填写|填报|报送|截至|截止|限于|要求|需.{0,16}交/u.test(line)).join("\u3002");
+  const hasReturn = v.task?.events?.some((x) => x.kind === "return");
+  const selectNew = () => update({ ...fresh, stage: "sources" });
+  const prompt = !v.notificationId || v.task?.requirementMissing;
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-fs pm-ft", ref: panel2, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("style", { children: fill_source_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-nav pm-row pm-spread", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { type: "button", disabled: busy, onClick: onHome, children: [
+        "\u2190 ",
+        t("\u9879\u76EE\u9996\u9875", "Project home")
+      ] }),
+      !find && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { type: "button", className: "pm-link", disabled: busy, onClick: home, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "search", size: 15 }),
+        t("\u91CD\u65B0\u627E\u4EFB\u52A1", "Search again"),
+        v.query ? " \xB7 " + v.query : ""
+      ] }),
+      find && v.form && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "pm-link", disabled: busy, onClick: () => update({ stage: "sources" }), children: t("\u8FD4\u56DE\u5F53\u524D\u8868\u683C", "Return to form") }),
+      onReview && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", disabled: busy, className: "pm-link", onClick: onReview, children: t("\u7EE7\u7EED\u6838\u5BF9", "Resume review") })
+    ] }),
+    find ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Finder, { ...{ t, v, update, busy, onSearch, choose }, manual: selectNew }),
+      error && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "pm-warning", role: "alert", children: error })
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-intro", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h1", { children: v.task?.taskTitle?.replace(/^(?:X{2,}|×{2,})项目/iu, "") || t("\u586B\u8868\u683C", "Fill a form") }),
+            hasReturn && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "pm-ft-record", children: t("\u6709\u56DE\u4F20\u8BB0\u5F55", "Reply found") })
+          ] }),
+          v.task && !v.task.requirementMissing && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { dir: "auto", children: v.task.summary || summary || v.notice })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-row", children: [
+          v.task && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { type: "button", className: "pm-link", onClick: () => setPopup("timeline"), children: [
+            v.noticeTime.slice(0, 10),
+            " \xB7 ",
+            t("\u4EFB\u52A1\u8BE6\u60C5", "Task details"),
+            " \u203A"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "pm-ft-narrow", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FillMaterials, { ...materialProps, compact: true }) })
+        ] })
+      ] }),
+      prompt && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-note", children: [
+        !v.notificationId && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("label", { children: [
+          t("\u901A\u77E5\u5185\u5BB9", "Notice"),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+            "textarea",
+            {
+              maxLength: 4e3,
+              rows: 2,
+              value: v.notice,
+              disabled: busy,
+              onChange: (e) => update({ notice: e.target.value, ...v.form ? { rows: [], module: "", grid: null, job: job("inspect") } : {} })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("label", { children: [
+          t("\u5DE5\u4F5C\u8981\u6C42", "Instructions"),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+            "textarea",
+            {
+              maxLength: 2e3,
+              rows: 2,
+              value: v.requirement,
+              disabled: busy,
+              placeholder: t("\u8BF4\u660E\u8981\u586B\u4EC0\u4E48\uFF0C\u8303\u56F4\u76F4\u63A5\u5728\u8868\u4E2D\u9009", "Describe the content and select the rows in the table"),
+              onChange: (e) => update({ requirement: e.target.value })
+            }
+          )
+        ] })
+      ] }),
+      !!v.extraText && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("details", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("summary", { children: t("\u5DF2\u5E26\u5165\u8865\u5145\u539F\u6587\uFF0C\u53EF\u4FEE\u6539\u6216\u6E05\u7A7A", "Additional text included. Edit or clear it.") }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("textarea", { maxLength: 6e3, "aria-label": t("\u8865\u5145\u539F\u6587", "Additional text"), rows: 3, disabled: busy, value: v.extraText, onChange: (e) => update({ extraText: e.target.value }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-columns", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "pm-ft-main", children: v.grid && !outdated ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+            FillGrid,
+            {
+              ...{ grid: v.grid, rows: ids, onRows: v.previewing ? void 0 : onRows, english: english2, sheets: v.sheets, sheet: v.sheet },
+              disabled: busy,
+              formName: v.template?.name || v.form,
+              onSheet: (sheet) => update({ ...idle, sheet, grid: null, rows: [], module: "", job: job("inspect"), issue: "" }),
+              onRefresh: refresh
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-row pm-spread pm-ft-links", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", disabled: busy, onClick: handlers.forms, children: t("\u66F4\u6362\u539F\u8868", "Change workbook") }),
+            !prompt && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", disabled: busy, onClick: handlers.details, children: v.requirement ? t("\u5DF2\u8865\u5145\u5DE5\u4F5C\u8981\u6C42", "Edit instructions") : t("\u8865\u5145\u8981\u6C42\uFF08\u9009\u586B\uFF09", "Optional instructions") }),
+            v.notificationId && !isRemote(v) && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "pm-muted", children: t("\u9879\u76EE\u6587\u4EF6\uFF0C\u672A\u6838\u5B9E\u53D1\u9001\u65F6\u95F4", "Project file, date unverified") })
+          ] })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("section", { className: "pm-ft-box", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h2", { children: pending ? blocked?.[0] : outdated || v.issue === "inspect" ? t("\u8BF7\u68C0\u67E5\u539F\u8868\u6216\u9009\u62E9\u5176\u4ED6\u6587\u4EF6", "Check the workbook or choose another file") : noForm }),
+          !pending && options
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "pm-ft-wide", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FillMaterials, { ...materialProps }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("footer", { className: "pm-ft-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-status", "aria-live": "polite", role: "status", children: [
+          error && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-ft-error", children: [
+            error,
+            " ",
+            t("\u9009\u533A\u5DF2\u4FDD\u7559\u3002", "Selection retained.")
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "pm-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("strong", { id: "pm-ft-reason", children: blocked?.[0] || [v.module, ids.length + t(" \u884C", " rows"), writable + t(" \u683C", " cells")].join(" \xB7 ") }),
+            blocked?.[1] && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "pm-link", onClick: handlers[blocked[1]], children: blocked[2] }),
+            v.issue === "materials" && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { className: "pm-link", onClick: retry, children: t("\u91CD\u8BD5\u67E5\u627E", "Retry lookup") }),
+            !!first && !busy && blocked?.[1] !== "clear" && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "pm-link", onClick: handlers.clear, children: t("\u6E05\u7A7A\u9009\u533A", "Clear") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("small", { className: "pm-muted", children: [
+            range && v.sheet + " \xB7 " + range,
+            !pending && t("\u53C2\u8003\u6750\u6599 " + (v.autoKeys.length + v.refs.length) + " \u4EFD", v.autoKeys.length + v.refs.length + " sources"),
+            readOnly,
+            !blocked && t("\u7531 Harness \u9ED8\u8BA4\u6A21\u578B\u62DF\u586B", "Uses the default Harness model")
+          ].filter(Boolean).join("\u3000") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { type: "button", className: "pm-primary", "aria-describedby": "pm-ft-reason", disabled: !!blocked, onClick: start, children: [
+          busy ? t("\u5904\u7406\u4E2D\u2026", "Processing\u2026") : error ? t("\u91CD\u8BD5\u751F\u6210", "Retry generation") : t("\u751F\u6210\u6838\u5BF9\u7A3F", "Generate draft"),
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Icon, { name: "right", size: 16 })
+        ] })
+      ] })
+    ] }),
+    popup === "timeline" && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(TaskInfo, { ...{ t, v, close } }),
+    popup && popup !== "timeline" && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Modal, { title: popup === "forms" ? t("\u9009\u62E9\u539F\u8868", "Choose workbook") : popup === "pick" ? t("\u9009\u62E9\u8D1F\u8D23\u6A21\u5757", "Choose module") : t("\u5DE5\u4F5C\u8981\u6C42", "Instructions"), close, closeLabel: t("\u5173\u95ED", "Close"), children: popup === "forms" ? options : popup === "pick" ? [...modules].map(([id2, m]) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("button", { className: "pm-ft-option", onClick: () => {
+      onRows(m.ids);
+      close();
+    }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("b", { children: m.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: m.ids.length + t(" \u884C", " rows") })
+    ] }, id2)) : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("textarea", { disabled: busy, rows: 4, "aria-label": t("\u5DE5\u4F5C\u8981\u6C42", "Instructions"), maxLength: 2e3, value: v.requirement, onChange: (e) => update({ requirement: e.target.value }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: "pm-primary", onClick: close, children: t("\u5B8C\u6210", "Done") })
+    ] }) })
+  ] });
+}
+
+// fill-review.jsx
+var React18 = __toESM(require("react"), 1);
+
+// ../knowledge/src/fill-placeholders.ts
+function isFillPlaceholder(value) {
+  return typeof value === "string" && /^(?:[XxＸｘ]{2,}|待填|待填写|请填写|待填报|请填报|待补充|请补充|请输入)$/u.test(value.trim());
+}
+
+// fill-review.css
+var fill_review_default = ".pm-fill-review {\n  container: pm-fill / inline-size;\n  min-width: 0;\n  --pfr-ok: #138263;\n  --pfr-dim: #707891;\n  --pfr-radius: 15px;\n  --pfr-shadow: 0 2px 4px #1a1f3d05;\n  overflow-wrap: anywhere;\n}\nbody[data-ds-dark-theme] .pm-fill-review { --pfr-ok: #62d6ae; --pfr-dim: #a7afc6; color-scheme: dark }\n.pm-fill-review :is(.pfr-line,.pfr-spread) { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0 }\n.pm-fill-review .pfr-spread { justify-content: space-between }\n.pm-fill-review :is(.pfr-line,.pfr-spread)>* { min-width: 0 }\n.pm-fill-review .pfr-muted { font-size: 13px; color: var(--pm-sub); line-height: 1.55 }\n.pm-fill-review .pfr-btn {\n  min-height: 39px; border-radius: 10px; padding: 7px 17px; gap: 8px; font-weight: 500;\n  border: 1px solid var(--pm-line); background: var(--pm-base); box-shadow: var(--pfr-shadow);\n}\n.pm-fill-review .pfr-primary,.pm-fill-review .pfr-primary:enabled:hover {\n  color: var(--pm-on); background: var(--pm-button); border-color: var(--pm-button);\n}\n.pm-fill-review .pfr-primary:enabled:hover { filter: brightness(1.08) }\n.pm-fill-review :is(.pfr-link,.pfr-plain) { gap: 5px; min-height: 24px; font-size: 13px; color: var(--pm-sub) }\n.pm-fill-review .pfr-link { color: var(--pm-brand); font-weight: 500 }\n.pm-fill-review :is(.pfr-link,.pfr-plain):enabled:hover {\n  color: var(--pm-brand); background: transparent; text-decoration: underline; text-underline-offset: 4px;\n}\n.pm-fill-review .pfr-top {\n  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 18px;\n}\n.pm-fill-review .pfr-top>button { justify-self: start }\n.pm-fill-review .pfr-top>button:last-child { justify-self: end }\n.pm-fill-review .pfr-steps { display: flex; align-items: center; gap: 15px; justify-content: center }\n.pm-fill-review .pfr-steps>:is(button,span) {\n  display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--pm-brand);\n  font-size: 13px; font-weight: 500; min-height: 26px;\n}\n.pm-fill-review .pfr-steps>:is(button,span)>span {\n  width: 22px; height: 22px; border-radius: 50%; background: var(--pm-tint);\n  display: grid; place-items: center; flex: none; font-size: 12px;\n}\n.pm-fill-review .pfr-steps>[aria-current]>span {\n  background: var(--pm-button); color: var(--pm-on); box-shadow: 0 0 0 4px var(--pm-tint);\n}\n.pm-fill-review .pfr-steps>i { width: 48px; height: 1px; background: var(--pm-line) }\n.pm-fill-review .pfr-head { margin-bottom: 18px; flex-wrap: nowrap }\n.pm-fill-review .pfr-head h1 { font-size: 23px; letter-spacing: -.02em; line-height: 1.4 }\n.pm-fill-review .pfr-head .pfr-muted { margin-top: 4px }\n.pm-fill-review .pfr-head .pfr-export { flex: none }\n.pm-fill-review .pfr-grid {\n  display: grid; grid-template-columns: 29% minmax(0,1fr); align-items: start; gap: 15px;\n}\n.pm-fill-review .pfr-panel {\n  min-width: 0; border-radius: var(--pfr-radius); background: var(--pm-base);\n  border: 1px solid var(--pm-line); box-shadow: var(--pfr-shadow);\n}\n.pm-fill-review .pfr-picker {\n  padding: 14px; display: flex; flex-direction: column; min-height: 397px; max-height: max(397px,100dvh - 270px);\n}\n.pm-fill-review .pfr-filter { display: flex; padding: 4px; border-radius: 10px; background: var(--pm-soft); gap: 3px }\n.pm-fill-review .pfr-filter button { flex: 1; min-height: 32px; color: var(--pm-sub); font-size: 13px; text-align: center }\n.pm-fill-review .pfr-filter button[aria-pressed=true] {\n  background: var(--pm-base); box-shadow: 0 1px 4px #1f264418; color: var(--pm-brand); font-weight: 600;\n}\n.pm-fill-review .pfr-strip { overflow: auto; min-height: 0; scrollbar-width: thin; overscroll-behavior: contain }\n.pm-fill-review .pfr-strip>p { padding: 22px 5px; text-align: center }\n.pm-fill-review .pfr-group { margin: 16px 8px 7px; font-size: 12px; color: var(--pfr-dim) }\n.pm-fill-review .pfr-item {\n  min-height: 45px; width: 100%; justify-content: flex-start; text-align: start; border-radius: 9px;\n  padding: 10px 9px; gap: 8px; font-size: 13.5px;\n}\n.pm-fill-review .pfr-item:focus-visible { outline-offset: -2px }\n.pm-fill-review .pfr-item[aria-pressed=true] { color: var(--pm-brand); font-weight: 550; background: var(--pm-tint) }\n.pm-fill-review .pfr-item>svg { margin-inline-start: auto; color: var(--pfr-ok) }\n.pm-fill-review .pfr-number { min-width: 20px; flex: none; font-size: 12px; color: var(--pfr-dim); font-variant-numeric: tabular-nums }\n.pm-fill-review .pfr-clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }\n.pm-fill-review .pfr-dot { margin-inline: auto 5px; flex: none; width: 7px; height: 7px; background: #f1a032; border-radius: 50% }\n.pm-fill-review .pfr-editor { padding: 20px 21px }\n.pm-fill-review .pfr-editor>.pfr-spread:first-child .pfr-link { font-size: 14px }\n.pm-fill-review .pfr-tag { border-radius: 6px; padding: 4px 9px; font-size: 12px; color: var(--pm-sub); background: var(--pm-soft) }\n.pm-fill-review .pfr-field { display: block; margin-top: 15px; font-size: 13px; font-weight: 600 }\n.pm-fill-review .pfr-field>span { color: var(--pfr-dim); font-variant-numeric: tabular-nums }\n.pm-fill-review .pfr-field :is(input,textarea) {\n  display: block; width: 100%; min-height: 40px; font-size: 14px; font-weight: 500; color: var(--pm-ink);\n  margin-top: 6px; padding: 8px 12px; border: 1px solid var(--pm-line); border-radius: 9px;\n  background: var(--pm-base); box-shadow: inset 0 1px 2px #29244004; user-select: text;\n}\n.pm-fill-review .pfr-field textarea { font-weight: 400; line-height: 1.7; padding-block: 10px; min-height: 94px; resize: vertical }\n.pm-fill-review .pfr-field :is(input,textarea):focus {\n  outline: none; border-color: var(--pm-brand); box-shadow: 0 0 0 3px var(--pm-tint);\n}\n.pm-fill-review .pfr-error { margin-top: 8px; color: var(--pm-warning); font-size: 13px }\n.pm-fill-review .pfr-hint,.pm-fill-review .pfr-done {\n  margin-top: 15px; padding: 13px 16px; font-size: 13px; color: var(--pm-warning);\n  background: var(--pm-wash); border-radius: 12px;\n}\n.pm-fill-review .pfr-hint .pfr-line { gap: 6px }\n.pm-fill-review .pfr-hint .pfr-link { color: inherit; min-height: 20px }\n.pm-fill-review .pfr-hint p { margin-top: 6px; font-size: 13.5px; line-height: 1.65; white-space: pre-wrap }\n.pm-fill-review .pfr-proposed {\n  color: var(--pm-ink); border-top: 1px solid #bd975537; padding-top: 9px; margin-top: 8px;\n  font-size: 14px; white-space: pre-wrap;\n}\n.pm-fill-review .pfr-proposed>p:first-child { margin-top: 0 }\n.pm-fill-review .pfr-done { color: var(--pfr-ok); background: #19ae8f10; gap: 6px }\n.pm-fill-review .pfr-actions { padding-top: 15px; justify-content: flex-end }\n.pm-fill-review .pfr-actions .pfr-btn { font-size: 13.5px }\n.pm-fill-review .pfr-actions .pfr-plain { margin-inline-end: auto }\n.pm-fill-review .pfr-complete { display: grid; gap: 18px; padding: 58px 20px; justify-items: center; text-align: center }\n.pm-fill-review .pfr-complete>span { display: grid; place-items: center; width: 57px; height: 57px; color: var(--pfr-ok); background: #19ae8f16; border-radius: 50% }\n.pm-fill-review .pfr-complete h2 { font-size: 20px }\n.pm-fill-review .pfr-complete .pfr-line { justify-content: center }\n.pm-fill-review .pfr-foot { margin-top: 13px }\n.pm-fill-review .pfr-foot>.pfr-muted { gap: 6px }\n.pm-fill-review .pfr-foot .pfr-export,.pm-fill-review .pfr-small { display: none }\n.pm-fill-review .pfr-dialog {\n  margin: auto; padding: 0; width: min(560px,94vw); max-width: 94vw; max-height: 88dvh;\n  color: var(--pm-ink); background: var(--pm-base); border: 1px solid var(--pm-line);\n  border-radius: 17px; box-shadow: 0 18px 70px #1113; font: inherit;\n}\n.pm-fill-review .pfr-dialog[open] { display: flex; flex-direction: column }\n.pm-fill-review .pfr-dialog[data-wide=true] { width: min(860px,94vw) }\n.pm-fill-review .pfr-dialog::backdrop { background: #15162e61 }\n.pm-fill-review .pfr-dialog-head,.pm-fill-review .pfr-dialog-foot { flex: none; padding: 16px 22px }\n.pm-fill-review .pfr-dialog-head { border-bottom: 1px solid var(--pm-line) }\n.pm-fill-review .pfr-dialog-head h2 { font-size: 18px }\n.pm-fill-review .pfr-close { width: 28px; min-height: 28px }\n.pm-fill-review .pfr-dialog-body { padding: 20px 22px; overflow: auto; overscroll-behavior: contain; user-select: text; scrollbar-width: thin }\n.pm-fill-review .pfr-dialog-body h3 { margin: 16px 0 6px; font-size: 14px }\n.pm-fill-review .pfr-dialog-body p { white-space: pre-wrap; line-height: 1.7 }\n.pm-fill-review .pfr-dialog-body ul { padding-inline-start: 19px; margin: 0; line-height: 1.8 }\n.pm-fill-review .pfr-dialog-body>.pfr-muted { margin-top: 4px }\n.pm-fill-review .pfr-excerpt { display: grid; gap: 6px; padding: 13px 16px; background: var(--pm-soft); border-radius: 10px }\n.pm-fill-review .pfr-dialog-foot { justify-content: flex-end; border-top: 1px solid var(--pm-line) }\n.pm-fill-review .pfr-dialog-foot span { margin-inline-end: auto }\n.pm-fill-review .pfr-table { border-collapse: collapse; width: 100%; margin-top: 14px; table-layout: fixed; font-size: 13px; text-align: start }\n.pm-fill-review .pfr-table :is(th,td) { border-bottom: 1px solid var(--pm-line); padding: 10px; vertical-align: top; white-space: pre-wrap }\n.pm-fill-review .pfr-table th { text-align: start; font-weight: 500; font-size: 12px; color: var(--pm-sub); background: var(--pm-soft) }\n.pm-fill-review .pfr-table th:first-child { width: 9% }\n.pm-fill-review .pfr-table th:nth-child(2) { width: 25% }\n.pm-fill-review .pfr-table th:last-child { width: 88px }\n.pm-fill-review .pfr-table td:first-child { color: var(--pm-sub); font-variant-numeric: tabular-nums }\n.pm-fill-review .pfr-table td .pfr-muted { margin-top: 3px; font-size: 12px }\n.pm-fill-review .pfr-table tr[data-pending=true] { background: #ffb43109 }\n.pm-fill-review .pfr-table tr[data-pending=true] .pfr-link { color: var(--pm-warning) }\n@media (max-height: 790px) {\n  .pm-fill-review .pfr-top,.pm-fill-review .pfr-head { margin-bottom: 14px }\n  .pm-fill-review .pfr-editor { padding-block: 16px }\n  .pm-fill-review .pfr-field,.pm-fill-review .pfr-hint { margin-top: 12px }\n  .pm-fill-review .pfr-field textarea { min-height: 75px }\n}\n@container pm-fill (max-width: 848px) {\n  .pm-fill-review .pfr-grid { grid-template-columns: 225px minmax(0,1fr) }\n  .pm-fill-review .pfr-picker { padding: 10px }\n  .pm-fill-review .pfr-item { padding-inline: 6px; font-size: 13px; gap: 4px }\n  .pm-fill-review .pfr-editor { padding: 16px }\n  .pm-fill-review .pfr-steps { gap: 9px }\n  .pm-fill-review .pfr-steps>i { width: 25px }\n  .pm-fill-review .pfr-btn { padding-inline: 12px }\n  .pm-fill-review .pfr-actions { gap: 7px }\n}\n@container pm-fill (max-width: 700px) {\n  .pm-fill-review .pfr-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px }\n  .pm-fill-review .pfr-steps { order: 3; width: 100%; gap: 7px }\n  .pm-fill-review .pfr-steps>:is(button,span) { gap: 5px; font-size: 12px; text-align: center }\n  .pm-fill-review .pfr-steps>:is(button,span)>span { width: 20px; height: 20px }\n  .pm-fill-review .pfr-steps>i { max-width: 48px; flex: 1 }\n  .pm-fill-review .pfr-head { margin-bottom: 12px }\n  .pm-fill-review .pfr-head h1 { font-size: 21px }\n  .pm-fill-review .pfr-head .pfr-muted { font-size: 12px }\n  .pm-fill-review .pfr-head .pfr-export .pfr-primary { display: none }\n  .pm-fill-review .pfr-grid { grid-template-columns: minmax(0,1fr); gap: 13px }\n  .pm-fill-review .pfr-picker { padding: 10px 11px; min-height: 0; max-height: none }\n  .pm-fill-review .pfr-strip { display: flex; gap: 6px; margin-top: 10px }\n  .pm-fill-review .pfr-strip>p { padding: 5px; flex: 1 }\n  .pm-fill-review .pfr-group { display: none }\n  .pm-fill-review .pfr-item { flex: none; width: auto; max-width: min(205px,100%); font-size: 12.5px; min-height: 35px; border-color: var(--pm-line); padding: 7px 9px; gap: 5px }\n  .pm-fill-review .pfr-number { min-width: 0 }\n  .pm-fill-review .pfr-dot { margin-inline-end: 0 }\n  .pm-fill-review .pfr-editor { padding: 15px }\n  .pm-fill-review .pfr-field { margin-top: 11px }\n  .pm-fill-review .pfr-field textarea { min-height: 76px }\n  .pm-fill-review .pfr-hint { padding: 12px 13px; margin-top: 13px }\n  .pm-fill-review .pfr-actions {\n    position: sticky; bottom: 0; background: var(--pm-base); padding: 10px 12px; z-index: 1;\n    margin: 12px -12px -9px; border-top: 1px solid var(--pm-line); box-shadow: 0 -6px 12px -10px #20203522;\n  }\n  .pm-fill-review .pfr-foot .pfr-export { display: flex; width: 100%; justify-content: space-between }\n  .pm-fill-review .pfr-foot>.pfr-plain { display: none }\n  .pm-fill-review .pfr-btn { font-size: 13px; min-height: 37px }\n  .pm-fill-review .pfr-complete { padding: 32px 12px }\n}\n@container pm-fill (max-width: 500px) {\n  .pm-fill-review .pfr-top { margin-bottom: 11px }\n  .pm-fill-review .pfr-steps { gap: 5px }\n  .pm-fill-review .pfr-head h1 { font-size: 19px }\n  .pm-fill-review .pfr-head .pfr-export { display: none }\n  .pm-fill-review .pfr-actions .pfr-btn { font-size: 12px; padding-inline: 8px; min-height: 35px; gap: 4px }\n  .pm-fill-review .pfr-actions .pfr-plain { font-size: 12px }\n  .pm-fill-review .pfr-foot>.pfr-muted { display: none }\n  .pm-fill-review .pfr-btn { padding-inline: 9px; gap: 6px }\n}\n@container pm-fill (max-width: 365px) {\n  .pm-fill-review:lang(en) .pfr-actions { flex-wrap: nowrap; gap: 5px }\n  .pm-fill-review:lang(en) .pfr-actions .pfr-btn { padding: 5px 6px; text-align: center }\n  .pm-fill-review:lang(en) .pfr-actions .pfr-plain { flex: none }\n  .pm-fill-review:lang(en) .pfr-actions .pfr-btn svg { display: none }\n}\n@media (max-width: 560px) {\n  .pm-fill-review .pfr-dialog-head,.pm-fill-review .pfr-dialog-body,.pm-fill-review .pfr-dialog-foot { padding: 13px 15px }\n  .pm-fill-review .pfr-dialog-foot { gap: 7px }\n  .pm-fill-review .pfr-dialog-foot span { width: 100%; font-size: 12px }\n  .pm-fill-review .pfr-dialog-foot .pfr-btn { padding-inline: 9px; font-size: 13px; min-height: 36px }\n  .pm-fill-review .pfr-table thead { display: none }\n  .pm-fill-review .pfr-table :is(tbody,tr,td) { display: block; width: 100% }\n  .pm-fill-review .pfr-table tr { padding: 8px 0; border-bottom: 1px solid var(--pm-line) }\n  .pm-fill-review .pfr-table td { border: 0; padding: 3px 9px }\n  .pm-fill-review .pfr-table .pfr-small { display: inline }\n}\n@media (max-height: 420px) {\n  .pm-fill-review .pfr-dialog[open] { display: block; overflow: auto; max-height: 96dvh }\n}\n.pm-fill-review .pfr-compare{margin-block:10px;font-size:13px}\n.pm-fill-review .pfr-compare>div{background:var(--pm-soft);padding:12px;border-radius:10px;line-height:1.6}\n.pm-fill-review .pfr-compare small{color:var(--pm-sub)}\n";
+
+// fill-review.jsx
+var import_jsx_runtime18 = require("react/jsx-runtime");
+var icons = {
+  back: "M19 12H5m7 7-7-7 7-7",
+  check: "m5 12 4 4L19 6",
+  next: "m9 6 6 6-6 6",
+  close: "M6 6l12 12M6 18 18 6",
+  notice: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7l-5 4V6a2 2 0 0 1 2-2ZM6 8h12M6 12h8",
+  book: "M2 4a10 10 0 0 1 10 1 10 10 0 0 1 10-1v15a10 10 0 0 0-10 1 10 10 0 0 0-10-1ZM12 5v15",
+  table: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 9h18M9 3v18",
+  download: "M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4",
+  idea: "M9 15c0-3-3-3-3-7a6 6 0 0 1 12 0c0 4-3 4-3 7M9 18h6m-5 4h4",
+  shield: "M12 2 4 5v7q0 7 8 10 8-3 8-10V5ZM9 12l2 2 4-4"
+};
+function Mark3({ name: name2, size = 16 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+    "svg",
+    {
+      "aria-hidden": "true",
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "1.8",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("path", { d: icons[name2] })
+    }
+  );
+}
+var changed = (row) => row.title !== row.originalTitle || row.body !== row.originalBody;
+var offerTitle = (row) => !row.titleEdited && row.suggestionTitle?.trim() && row.title !== row.suggestionTitle;
+var offerBody = (row) => !row.bodyEdited && row.suggestionBody?.trim() && row.body !== row.suggestionBody;
+var suggested = (row) => !!(offerTitle(row) || offerBody(row));
+var prefilled = (row) => (!row.originalTitle.trim() || row.placeholderTitle) && row.title === row.suggestionTitle && row.title || (!row.originalBody.trim() || row.placeholderBody) && row.body === row.suggestionBody && row.body;
+var needsReview = (row) => !row.done;
+var incomplete = (row) => !row.title.trim() || !row.body.trim() || isFillPlaceholder(row.title) || isFillPlaceholder(row.body);
+var cleared = (row) => !row.title.trim() && !row.placeholderTitle && row.originalTitle.trim() || !row.body.trim() && !row.placeholderBody && row.originalBody.trim();
+var tooLong = (row) => row.title.length > 32767 || row.body.length > 32767;
+var proposed = (row) => ({
+  title: offerTitle(row) ? row.suggestionTitle : row.title,
+  body: offerBody(row) ? row.suggestionBody : row.body
+});
+function ReviewDialog({ title, wide, close, busy, children, footer, label }) {
+  const dialog = React18.useRef(null);
+  const id2 = React18.useId();
+  React18.useLayoutEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+    "dialog",
+    {
+      ref: dialog,
+      className: "pfr-dialog",
+      "data-wide": wide,
+      "aria-labelledby": id2,
+      "aria-busy": busy,
+      onCancel: (event) => {
+        event.preventDefault();
+        if (!busy) close();
+      },
+      onClick: (event) => {
+        if (busy || event.target !== dialog.current) return;
+        const rect = dialog.current.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-spread pfr-dialog-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h2", { id: id2, children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+            "button",
+            {
+              type: "button",
+              className: "pfr-plain pfr-close",
+              disabled: busy,
+              "aria-label": label("\u5173\u95ED", "Close"),
+              onClick: close,
+              children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "close", size: 19 })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-dialog-body", children }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-line pfr-dialog-foot", children: footer })
+      ]
+    }
+  );
+}
+function ReviewRows({ rows, only, setOnly, pending, current, select, label }) {
+  const active2 = React18.useRef(null);
+  React18.useLayoutEffect(() => {
+    const node = active2.current;
+    if (!node) return;
+    const strip = node.parentElement;
+    const box = strip.getBoundingClientRect();
+    const item = node.getBoundingClientRect();
+    if (item.left < box.left) strip.scrollLeft += item.left - box.left;
+    else if (item.right > box.right) strip.scrollLeft += item.right - box.right;
+    if (item.top < box.top) strip.scrollTop += item.top - box.top;
+    else if (item.bottom > box.bottom) strip.scrollTop += item.bottom - box.bottom;
+  }, [current, only]);
+  const list = only ? pending : rows;
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { className: "pfr-panel pfr-picker", "aria-label": label("\u6838\u5BF9\u884C", "Rows to review"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-filter", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", "aria-pressed": only, onClick: () => setOnly(true), children: [
+        label("\u5F85\u6838\u5BF9", "Pending"),
+        " ",
+        pending.length
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", "aria-pressed": !only, onClick: () => setOnly(false), children: [
+        label("\u5168\u90E8", "All"),
+        " ",
+        rows.length
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-strip", children: [
+      list.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(React18.Fragment, { children: [
+        item.group && item.group !== list[index - 1]?.group && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-group", children: item.group }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "pfr-item",
+            "aria-pressed": current === item.id,
+            ref: current === item.id ? active2 : null,
+            title: item.title,
+            onClick: () => select(item.id),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-number", children: item.id }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-clip", children: item.title || label("\u672A\u586B\u5199", "Untitled") }),
+              item.done ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check", size: 15 }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-dot" }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pm-sr", children: item.done ? label("\u5DF2\u6838\u5BF9", "Reviewed") : label("\u5F85\u6838\u5BF9", "Pending") })
+            ]
+          }
+        )
+      ] }, item.id)),
+      !list.length && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", children: label("\u6CA1\u6709\u5F85\u6838\u5BF9\u7684\u884C", "No pending rows") })
+    ] })
+  ] });
+}
+function ReviewPreview({ rows, pending, headers, label, jump, busy }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+    pending.length ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-hint", children: label(
+      "\u8FD8\u6709 " + pending.length + " \u884C\u5F85\u6838\u5BF9\u3002\u8349\u7A3F\u6309\u5F53\u524D\u8F93\u5165\u5BFC\u51FA\uFF0C\u542B\u7A7A\u767D\u683C\u7684\u62DF\u7A3F\u3002\u672A\u91C7\u7528\u7684\u66FF\u6362\u5EFA\u8BAE\u4E0D\u5199\u5165\u3002",
+      pending.length + " pending. The draft includes prefilled blank cells and edits. Unapplied replacements are excluded."
+    ) }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-line pfr-done", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check" }),
+      label("\u6240\u6709\u884C\u5747\u5DF2\u6838\u5BF9", "All rows reviewed")
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("table", { className: "pfr-table", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("tr", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("th", { children: label("\u884C", "Row") }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("th", { children: headers.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("th", { children: headers.body }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("th", { children: label("\u6838\u5BF9", "Review") })
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("tbody", { children: rows.map((item) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("tr", { "data-pending": !item.done, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("td", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-small", children: label("\u884C ", "Row ") }),
+          item.id
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("td", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("strong", { children: item.title }),
+          item.group && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-muted", children: item.group })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("td", { children: item.body }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-link", disabled: busy, onClick: () => jump(item.id), children: !item.done ? label("\u5F85\u6838\u5BF9", "Pending") : changed(item) ? label("\u5DF2\u4FEE\u6539", "Edited") : label("\u67E5\u770B", "View") }) })
+      ] }, item.id)) })
+    ] })
+  ] });
+}
+function FillReview({ onCompare, review, onChange, onHome, onBack, onNotice, onSave, t, english: english2 }) {
+  const en2 = english2 ?? /^back\b/i.test(t?.("back") || "");
+  const label = (zh2, englishText) => en2 ? englishText : zh2;
+  const { rows, name: name2, sheet, sources = [], notice, columns = {}, source } = review;
+  const requirement = source?.requirement?.trim();
+  const hasNotice = !!notice?.trim();
+  const context = [source?.noticeSource, source?.noticeTime].filter(Boolean).join(" \xB7 ");
+  const details = hasNotice ? label("\u901A\u77E5\u6458\u8981", "Notice details") : label("\u586B\u62A5\u8981\u6C42", "Instructions");
+  const headers = {
+    title: review.headers?.title || label("\u540D\u79F0", "Name"),
+    body: review.headers?.body || label("\u63CF\u8FF0", "Description")
+  };
+  const pending = rows.filter(needsReview);
+  const invalid = rows.find((item) => cleared(item) || tooLong(item));
+  const [only, setOnly] = React18.useState(() => pending.length > 0);
+  const [current, select] = React18.useState(() => (pending[0] || rows[0])?.id);
+  const [modal, show] = React18.useState("");
+  const [busy, setBusy] = React18.useState(false);
+  const saving = React18.useRef(false);
+  const editor = React18.useRef(null);
+  const list = only ? pending : rows;
+  const row = list.find((item) => item.id === current) || list[0];
+  const [comparison, setComparison] = React18.useState(null);
+  const compareOp = React18.useRef(null);
+  React18.useEffect(() => () => compareOp.current?.abort(), [review.comparison]);
+  async function compare() {
+    if (!onCompare || !review.comparison || compareOp.current) return;
+    const op = compareOp.current = new AbortController();
+    setComparison({ loading: true });
+    try {
+      const data = await onCompare(review.comparison, op.signal);
+      if (!op.signal.aborted) setComparison({ rows: data.rows, open: true });
+    } catch {
+      if (!op.signal.aborted) setComparison({ failed: true });
+    } finally {
+      compareOp.current = null;
+    }
+  }
+  const returned = comparison?.rows?.find((item) => item.id === row?.id);
+  const proposal = row && proposed(row);
+  const next = row && list[list.indexOf(row) + 1];
+  const rowName = row && label("\u7B2C " + row.id + " \u884C", "Row " + row.id);
+  const issueText = { limit: "\u590D\u6838\u8F93\u51FA\u8FBE\u5230\u957F\u5EA6\u4E0A\u9650", empty: "\u6A21\u578B\u8FD4\u56DE\u7A7A\u767D\u590D\u6838\u7ED3\u679C", model: "\u6A21\u578B\u672A\u5B8C\u6574\u8FD4\u56DE\u590D\u6838\u7ED3\u679C", size: "\u590D\u6838\u6750\u6599\u8FC7\u957F", format: "\u590D\u6838\u683C\u5F0F\u4E0D\u5B8C\u6574", range: "\u590D\u6838\u884C\u5217\u6216\u5206\u7EC4\u4E0D\u7B26", evidence: "\u590D\u6838\u4F9D\u636E\u6216\u5FC5\u586B\u9879\u4E0D\u5B8C\u6574" }[review.verificationIssue];
+  const title = name2?.split(/[\\/]/).pop().replace(/\.xlsx$/i, "") || sheet || label("\u6838\u5BF9\u586B\u8868", "Review entries");
+  const scope2 = label(
+    "\u4EC5\u5BFC\u51FA\u672C\u6B21\u6838\u5BF9\u7684 " + rows.length + " \u884C\uFF0C\u4E0D\u542B\u539F\u8868\u5176\u4ED6\u5185\u5BB9\u3002",
+    "Only these " + rows.length + " " + (rows.length === 1 ? "row" : "rows") + " will be exported. The source file stays unchanged."
+  );
+  const preview = modal === "preview" || modal === "save";
+  const close = () => show("");
+  const goTo = (id2) => {
+    close();
+    setOnly(false);
+    select(id2);
+    window.requestAnimationFrame(() => editor.current?.focus());
+  };
+  function update(patch) {
+    onChange({ ...review, rows: rows.map((item) => item === row ? { ...row, ...patch } : item) });
+  }
+  function confirm(adopt) {
+    const choice = adopt ? proposal : row;
+    if (incomplete(choice) || tooLong(choice)) return;
+    update({ title: choice.title, body: choice.body, done: true });
+    const index = rows.indexOf(row);
+    const target = rows.slice(index + 1).find(needsReview) || pending.find((item) => item !== row);
+    if (target) select(target.id);
+    else setOnly(true);
+  }
+  async function save() {
+    if (saving.current || !rows.length || invalid) return;
+    saving.current = true;
+    setBusy(true);
+    try {
+      await onSave(review);
+    } catch {
+    } finally {
+      saving.current = false;
+      setBusy(false);
+      close();
+    }
+  }
+  const controls = /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-line pfr-export", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-btn", disabled: !rows.length, onClick: () => show("preview"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "table", size: 17 }),
+      label("\u9884\u89C8\u7ED3\u679C", "Preview")
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-btn pfr-primary", disabled: !rows.length, onClick: () => show("save"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "download", size: 17 }),
+      label("\u5BFC\u51FA\u6838\u5BF9\u8868", "Export Excel")
+    ] })
+  ] });
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+    "section",
+    {
+      className: "pm-fill-review",
+      lang: en2 ? "en" : "zh-CN",
+      "aria-label": label("\u6838\u5BF9\u586B\u8868", "Review entries"),
+      onKeyDown: (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+          event.preventDefault();
+          if (!modal && rows.length) show("save");
+        }
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("style", { children: fill_review_default }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-plain", onClick: onHome, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "back" }),
+            label("\u9879\u76EE\u9996\u9875", "Project home")
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("nav", { className: "pfr-steps", "aria-label": label("\u586B\u8868\u6B65\u9AA4", "Workflow"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", onClick: onNotice || onBack, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { "aria-hidden": "true", children: hasNotice ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check", size: 14 }) : 1 }),
+              label("\u67E5\u627E\u4EFB\u52A1", "Find task")
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", onClick: onBack, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check", size: 14 }) }),
+              label("\u770B\u8868\u9009\u8303\u56F4", "Select rows")
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { "aria-current": "step", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { children: "3" }),
+              label("\u6838\u5BF9\u586B\u8868", "Review")
+            ] })
+          ] }),
+          (hasNotice || requirement) && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-plain", onClick: () => show("notice"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "notice", size: 15 }),
+            details
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-spread pfr-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h1", { children: title }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", children: scope2 }),
+            review.receipt && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", "data-fill-receipt": "true", children: [
+              review.receipt.model,
+              review.receipt.range,
+              review.receipt.asOf,
+              label("\u81EA\u52A8\u4F9D\u636E " + review.receipt.autoCount + " \u4EFD", "Matched sources " + review.receipt.autoCount),
+              label("\u624B\u9009 " + review.receipt.localCount + " \u4EFD", "Added " + review.receipt.localCount)
+            ].filter(Boolean).join(" \xB7 ") }),
+            review.verification === "second-read" && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", children: label("\u6A21\u578B\u5DF2\u5BF9\u7167\u539F\u59CB\u4F9D\u636E\u590D\u6838\uFF0C\u4ECD\u9700\u9010\u884C\u786E\u8BA4\u3002", "The model reread the sources. Review each row before use.") }),
+            review.verification === "first-only" && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", children: label("\u81EA\u52A8\u590D\u6838\u672A\u901A\u8FC7\uFF0C\u5F53\u524D\u4FDD\u7559\u521D\u7A3F\u3002" + (issueText || "") + (review.verificationRow ? "\uFF08\u7B2C " + review.verificationRow + " \u884C\uFF09" : ""), "Second check unavailable. Showing the first draft.") })
+          ] }),
+          controls
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-grid", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+            ReviewRows,
+            {
+              rows,
+              only,
+              setOnly,
+              pending,
+              current: row?.id,
+              select,
+              label
+            }
+          ),
+          row ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { className: "pfr-panel pfr-editor", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-spread", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-line", "aria-live": "polite", children: [
+                row.group && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("strong", { children: row.group }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-tag", title: sheet, children: rowName })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-link", onClick: () => show("basis"), children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "book", size: 15 }),
+                label("\u67E5\u770B\u4F9D\u636E", "View sources")
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("label", { className: "pfr-field", children: [
+              headers.title,
+              columns.title && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { children: [
+                " \xB7 ",
+                columns.title,
+                row.id
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("input", { type: "text", ref: editor, value: row.title, onChange: (event) => update({ title: event.target.value, titleEdited: true, done: false }) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("label", { className: "pfr-field", children: [
+              headers.body,
+              columns.body && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { children: [
+                " \xB7 ",
+                columns.body,
+                row.id
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("textarea", { rows: 2, value: row.body, onChange: (event) => update({ body: event.target.value, bodyEdited: true, done: false }) })
+            ] }),
+            onCompare && review.comparison && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { className: "pfr-compare", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { className: "pfr-link", type: "button", disabled: comparison?.loading, onClick: () => {
+                if (comparison?.rows) setComparison({ ...comparison, open: !comparison.open });
+                else void compare();
+              }, children: comparison?.loading ? label("\u6B63\u5728\u6838\u5BF9\u56DE\u4F20\u4EF6\u2026", "Checking the submitted copy\u2026") : comparison?.open ? label("\u6536\u8D77\u672C\u4EBA\u4EA4\u7A3F", "Hide submission") : label("\u5BF9\u7167\u672C\u4EBA\u4EA4\u7A3F", "Compare with my submission") }),
+              comparison?.failed && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { role: "alert", children: label("\u65E0\u6CD5\u6838\u5B9E\u672C\u4EBA\u56DE\u4F20\u6587\u4EF6\u6216\u8868\u683C\u7ED3\u6784\u4E0D\u4E00\u81F4\uFF0C\u53EF\u91CD\u8BD5\u3002", "Could not verify a matching submission. Try again.") }),
+              comparison?.open && returned && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("b", { children: returned.title || label("\u539F\u683C\u4E3A\u7A7A", "Blank") }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: returned.body || label("\u539F\u683C\u4E3A\u7A7A", "Blank") }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("small", { children: label("\u4EC5\u4F9B\u5BF9\u7167\uFF0C\u672A\u53C2\u4E0E\u62DF\u586B\u3002", "Review only. Not used in drafting.") })
+              ] })
+            ] }),
+            (tooLong(row) || incomplete(row)) && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-error", role: "alert", children: tooLong(row) ? label("\u5355\u5143\u683C\u5185\u5BB9\u8FC7\u957F\uFF0C\u8BF7\u7F29\u77ED\u540E\u518D\u5BFC\u51FA\u3002", "A cell exceeds the Excel limit. Shorten it before exporting.") : cleared(row) ? label("\u8BF7\u8865\u5168\u5DF2\u6E05\u7A7A\u7684\u5185\u5BB9\uFF0C\u6216\u8FD8\u539F\u672C\u884C\u3002", "Fill in the cleared fields or reset the row.") : label("\u7A7A\u767D\u6216\u5360\u4F4D\u5185\u5BB9\u53EF\u5148\u5BFC\u51FA\u8349\u7A3F\uFF0C\u786E\u8BA4\u524D\u8BF7\u8865\u5168\u3002", "You can export a draft with blank source cells. Fill them before confirming.") }),
+            row.done ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-spread pfr-done", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: "pfr-line", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check" }),
+                label("\u5DF2\u6838\u5BF9", "Reviewed")
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-link", onClick: () => update({ done: false }), children: label("\u91CD\u65B0\u6838\u5BF9", "Review again") })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-hint", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-spread", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("strong", { className: "pfr-line", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "idea", size: 17 }),
+                  suggested(row) ? label("\u4FEE\u6539\u5EFA\u8BAE", "Suggested changes") : prefilled(row) ? label("\u5DF2\u62DF\u586B\uFF0C\u8BF7\u6838\u5BF9", "Check prefilled cells") : label("\u8BF7\u6838\u5BF9\u672C\u884C", "Check this row")
+                ] }),
+                row.ref && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-link", onClick: () => show("basis"), children: [
+                  label("\u6750\u6599\u6458\u8981", "Source details"),
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "next", size: 14 })
+                ] })
+              ] }),
+              row.reason && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", children: row.reason }),
+              suggested(row) && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-proposed", children: [
+                offerTitle(row) && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("strong", { children: row.suggestionTitle }),
+                offerBody(row) && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: row.suggestionBody })
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-line pfr-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+                "button",
+                {
+                  type: "button",
+                  className: "pfr-plain",
+                  disabled: !changed(row) && !row.titleEdited && !row.bodyEdited,
+                  onClick: () => update({ title: row.originalTitle, body: row.originalBody, titleEdited: false, bodyEdited: false, done: false }),
+                  children: label("\u8FD8\u539F\u672C\u884C", "Reset row")
+                }
+              ),
+              !row.done ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    className: "pfr-btn" + (suggested(row) ? "" : " pfr-primary"),
+                    disabled: incomplete(row) || tooLong(row),
+                    onClick: () => confirm(false),
+                    children: prefilled(row) ? label("\u786E\u8BA4\u672C\u884C", "Confirm row") : changed(row) ? label("\u786E\u8BA4\u4FEE\u6539", "Confirm edits") : label("\u4FDD\u7559\u539F\u6587", "Keep original")
+                  }
+                ),
+                suggested(row) && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+                  "button",
+                  {
+                    type: "button",
+                    className: "pfr-btn pfr-primary",
+                    disabled: incomplete(proposal) || tooLong(proposal),
+                    onClick: () => confirm(true),
+                    children: [
+                      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check" }),
+                      label("\u91C7\u7528\u5EFA\u8BAE", "Apply suggestion")
+                    ]
+                  }
+                )
+              ] }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-btn pfr-primary", onClick: () => next ? select(next.id) : show("preview"), children: [
+                next ? label("\u4E0B\u4E00\u884C", "Next row") : label("\u9884\u89C8\u7ED3\u679C", "Preview"),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "next", size: 14 })
+              ] })
+            ] })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("section", { className: "pfr-panel pfr-complete", role: "status", children: [
+            rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "check", size: 26 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h2", { children: rows.length ? label("\u6240\u6709\u884C\u5747\u5DF2\u6838\u5BF9", "All rows reviewed") : label("\u6CA1\u6709\u53EF\u6838\u5BF9\u7684\u884C", "No rows to review") }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-line", children: rows.length ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-btn", onClick: () => setOnly(false), children: label("\u67E5\u770B\u5168\u90E8", "View all") }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-btn pfr-primary", onClick: () => show("save"), children: label("\u9884\u89C8\u5E76\u5BFC\u51FA", "Preview and export") })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-btn", onClick: onBack, children: label("\u6838\u5BF9\u6750\u6599\u4E0E\u8303\u56F4", "Check sources and scope") }) })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-spread pfr-foot", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: "pfr-line pfr-muted", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "shield", size: 15 }),
+            label("\u4FEE\u6539\u6682\u5B58\u5728\u672C\u9875\uFF0C\u5BFC\u51FA\u540E\u53EF\u4FDD\u7559\u3002", "Export a copy to keep your edits.")
+          ] }),
+          controls,
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-plain", onClick: onBack, children: [
+            label("\u6838\u5BF9\u6750\u6599\u4E0E\u8303\u56F4", "Check sources and scope"),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "next", size: 14 })
+          ] })
+        ] }),
+        modal && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+          ReviewDialog,
+          {
+            title: modal === "save" ? label("\u786E\u8BA4\u5BFC\u51FA", "Confirm export") : preview ? label("\u6838\u5BF9\u8868\u9884\u89C8", "Review preview") : modal === "notice" ? details : label(rowName + "\u7684\u586B\u5199\u4F9D\u636E", "Sources for " + rowName),
+            wide: preview,
+            close,
+            busy,
+            label,
+            footer: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+              preview && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-muted", children: label("\u5355\u72EC\u751F\u6210 Excel \u6587\u4EF6\uFF0C\u4E0D\u6539\u539F\u8868\u3002", "The original workbook stays unchanged.") }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-btn", disabled: busy, onClick: close, children: label("\u8FD4\u56DE\u6838\u5BF9", "Back to review") }),
+              preview && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("button", { type: "button", className: "pfr-btn pfr-primary", disabled: busy || !!invalid, onClick: save, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "download", size: 17 }),
+                busy ? label("\u6B63\u5728\u5BFC\u51FA\u2026", "Exporting\u2026") : pending.length ? label("\u5BFC\u51FA\u8349\u7A3F", "Export draft") : label("\u5BFC\u51FA Excel \u526F\u672C", "Export Excel copy")
+              ] })
+            ] }),
+            children: preview ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-line", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Mark3, { name: "table", size: 20 }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("strong", { children: title }),
+                sheet && sheet !== title && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: "pfr-muted", children: sheet })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { className: "pfr-muted", children: scope2 }),
+              invalid && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { role: "alert", className: "pfr-error", children: [
+                label("\u5BFC\u51FA\u524D\u8BF7\u68C0\u67E5\u7B2C " + invalid.id + " \u884C\u7684\u7A7A\u767D\u6216\u8D85\u957F\u5185\u5BB9\u3002", "Check blank or oversized cells in row " + invalid.id + " before exporting."),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("button", { type: "button", className: "pfr-link", onClick: () => goTo(invalid.id), children: label("\u524D\u5F80\u4FEE\u6539", "Edit row") })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ReviewPreview, { rows, pending, headers, label, jump: goTo, busy })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+              modal === "basis" && row && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: "pfr-excerpt", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-muted", children: [sheet, row.group, rowName].filter(Boolean).join(" \xB7 ") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("strong", { children: row.originalTitle }),
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: row.originalBody })
+                ] }),
+                row.ref && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { children: label("\u672C\u884C\u4F9D\u636E", "Row reference") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: row.ref })
+                ] }),
+                row.reason && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { children: label("\u6838\u5BF9\u539F\u56E0", "Reason for review") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: row.reason })
+                ] })
+              ] }),
+              hasNotice && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                modal === "basis" && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { children: label("\u901A\u77E5\u6458\u8981", "Notice details") }),
+                context && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: "pfr-muted", children: context }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: notice })
+              ] }),
+              requirement && requirement !== notice?.trim() && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                (modal === "basis" || hasNotice) && /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { children: label("\u586B\u62A5\u8981\u6C42", "Instructions") }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("p", { children: requirement })
+              ] }),
+              modal === "basis" && sources.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("h3", { children: label("\u53C2\u8003\u6750\u6599", "Source materials") }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("ul", { children: sources.map((source2, index) => /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("li", { children: source2 }, index)) })
+              ] })
+            ] })
+          }
+        )
+      ]
+    }
+  );
+}
+
+// fill-flow.jsx
+var import_jsx_runtime19 = require("react/jsx-runtime");
+var errors = {
+  BUSY: ["\u5DE5\u4F5C\u53F0\u6B63\u5728\u5904\u7406\u5176\u4ED6\u6750\u6599\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", "The workbench is busy. Try again shortly."],
+  NO_SESSION: ["\u65E0\u6CD5\u6253\u5F00\u9879\u76EE\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u9879\u76EE\u3002", "Reopen this project to continue."],
+  ACCESS_DENIED: ["\u8BF7\u7528\u5DE5\u4F5C\u53F0\u6240\u6709\u8005\u8D26\u53F7\u64CD\u4F5C\u3002", "Use the owner account to continue."],
+  WORKSPACE_CHANGED: ["\u6750\u6599\u6216\u9879\u76EE\u5DF2\u53D8\u66F4\uFF0C\u8BF7\u5237\u65B0\u540E\u91CD\u65B0\u9009\u62E9\u3002", "Refresh and reselect the project files."],
+  INVALID_FILE: ["\u65E0\u6CD5\u8BFB\u53D6\u6240\u9009\u6587\u4EF6\uFF0C\u8BF7\u9009\u62E9\u9879\u76EE\u76EE\u5F55\u91CC\u7684\u666E\u901A\u6587\u4EF6\u3002", "Select regular files in the project folder."],
+  DISCOVERY: ["\u81EA\u52A8\u6750\u6599\u5DF2\u5931\u6548\u6216\u4E0E\u901A\u77E5\u4E0D\u7B26\uFF0C\u8BF7\u91CD\u65B0\u67E5\u627E\u3002", "Refresh the sources for this notice."],
+  REFERENCE: ["\u53C2\u8003\u6750\u6599\u4E3A\u7A7A\u3001\u8FC7\u5927\u6216\u65E0\u6CD5\u5B8C\u6574\u8BFB\u53D6\uFF0C\u8BF7\u7CBE\u7B80\u540E\u91CD\u8BD5\u3002", "A reference is empty, too large or incomplete. Shorten it and retry."],
+  MODEL_LIMIT: ["\u6A21\u578B\u8F93\u51FA\u8FBE\u5230\u957F\u5EA6\u4E0A\u9650\uFF0C\u8BF7\u51CF\u5C11\u9009\u4E2D\u884C\u6570\u518D\u751F\u6210\u3002", "The model hit its output limit. Select fewer rows and retry."],
+  MODEL_EMPTY: ["\u6A21\u578B\u6CA1\u6709\u8FD4\u56DE\u6B63\u6587\uFF0C\u8BF7\u91CD\u8BD5\u751F\u6210\u3002", "The model returned no text. Retry generation."],
+  MODEL_TIMEOUT: ["\u6A21\u578B\u54CD\u5E94\u8D85\u65F6\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u751F\u6210\u3002", "The model timed out. Retry shortly."],
+  MODEL_AUTH: ["\u6A21\u578B\u767B\u5F55\u6216\u6388\u6743\u5931\u6548\uFF0C\u8BF7\u68C0\u67E5 Harness \u7684\u6A21\u578B\u8D26\u53F7\u540E\u91CD\u8BD5\u3002", "Check the model account and its permissions in Harness and retry."],
+  MODEL_QUOTA: ["\u6A21\u578B\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u68C0\u67E5 Harness \u7684\u6A21\u578B\u989D\u5EA6\u3002", "Check the available model quota in Harness."],
+  MODEL: ["\u751F\u6210\u672A\u5B8C\u6210\u3002\u8BF7\u68C0\u67E5 Harness \u9ED8\u8BA4\u6A21\u578B\u548C\u7F51\u7EDC\u540E\u91CD\u8BD5\u3002", "Check the Harness default model and network, then retry."],
+  RESULT: ["\u672A\u80FD\u5B9A\u4F4D\u53EF\u586B\u5355\u5143\u683C\u3002\u8BF7\u5199\u660E\u8868\u5934\u3001\u76EE\u6807\u5217\u548C\u884C\u53F7\u540E\u91CD\u8BD5\u3002", "Specify the header row, target columns and row numbers, then retry."],
+  TIMEOUT: ["\u5904\u7406\u8D85\u65F6\uFF0C\u8BF7\u7F29\u5C0F\u586B\u62A5\u8303\u56F4\u540E\u91CD\u8BD5\u3002", "Request timed out. Try a smaller range."],
+  EXPORT: ["\u65E0\u6CD5\u5BFC\u51FA\uFF0C\u8BF7\u68C0\u67E5\u6838\u5BF9\u5185\u5BB9\u548C\u6D4F\u89C8\u5668\u4E0B\u8F7D\u6743\u9650\u3002", "Check the reviewed content and browser download permissions."]
+};
+function download(base64, name2, pending, english2) {
+  const bytes = Uint8Array.from(atob(base64), (x) => x.charCodeAt(0));
+  if (bytes[0] !== 80 || bytes[1] !== 75) throw new Error("EXPORT");
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name2.replace(/\.xlsx$/i, "").replace(/[\\/:*?"<>|]/g, "_") + (english2 ? pending ? "-draft.xlsx" : "-reviewed.xlsx" : pending ? "-\u6838\u5BF9\u8349\u7A3F.xlsx" : "-\u6838\u5BF9\u526F\u672C.xlsx");
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }
+}
+function useFillFlow({ t, service, start, workspace, data, reason, drafts, refresh, canList }) {
+  const english2 = t("workspace.choose") === en["workspace.choose"];
+  const [page, setPage] = React19.useState("");
+  const [value, setValue] = React19.useState(() => drafts?.get("fill-source") || {});
+  const [review, setReview] = React19.useState(() => drafts?.get("fill-review"));
+  const [busy, setBusy] = React19.useState(false);
+  const [error, setError] = React19.useState("");
+  const operation = React19.useRef();
+  const taskState = React19.useRef();
+  const taskKey = workspace?.workspaceId + "|" + workspace?.path;
+  React19.useEffect(() => {
+    taskState.current = void 0;
+  }, [taskKey, reason]);
+  React19.useEffect(() => () => operation.current?.abort(), [reason]);
+  function show(next) {
+    setPage(next);
+    setError("");
+    requestAnimationFrame(() => document.querySelector(".product-pm-home")?.scrollTo?.(0, 0));
+  }
+  const updateSource = (next) => {
+    setError("");
+    setValue(next);
+    drafts?.set("fill-source", next);
+  };
+  const updateReview = (next) => {
+    setReview(next);
+    drafts?.set("fill-review", next);
+  };
+  const message = (err, fallback) => (errors[err?.message] || errors[fallback])[english2 ? 1 : 0];
+  async function execute(action, fallback) {
+    if (reason || operation.current) return;
+    const abort = operation.current = new AbortController();
+    setBusy(true);
+    setError("");
+    try {
+      await action(abort.signal);
+    } catch (err) {
+      if (!abort.signal.aborted) setError(message(err, fallback));
+    } finally {
+      operation.current = null;
+      setBusy(false);
+    }
+  }
+  function enter(stage, previous = value) {
+    if (!workspace || reason || busy) return;
+    updateSource({ ...previous, stage });
+    show("source");
+    if (!canList && service.beginFill) void execute(async (signal) => {
+      await service.beginFill(workspace, signal);
+      signal.throwIfAborted();
+      refresh();
+    }, "NO_SESSION");
+  }
+  const call = (op, input, signal) => service.fill(op, { ...input, workspace }, signal);
+  const onHome = () => {
+    taskState.current = void 0;
+    show("");
+  };
+  function onDing() {
+    if (!workspace || reason || busy) return;
+    taskState.current = void 0;
+    show("omni");
+    if (!canList && service.beginFill) void execute(async (signal) => {
+      await service.beginFill(workspace, signal);
+      signal.throwIfAborted();
+      refresh();
+    }, "NO_SESSION");
+  }
+  function onGrid(v) {
+    taskState.current = v;
+    const { task, query, days, asOf, template, form, formVersion, sheet, forms, variantsRoot, instruction, table } = v;
+    updateSource({
+      stage: "sources",
+      fromOmni: true,
+      task,
+      query,
+      days,
+      asOf,
+      template,
+      form,
+      formVersion,
+      sheet,
+      forms,
+      variantsRoot,
+      notificationId: task.id,
+      notice: task.text,
+      noticeTime: task.time,
+      noticeSource: task.source,
+      requirement: instruction,
+      formRoot: formVersion.slice(5),
+      job: { kind: "inspect" },
+      omittedKeys: v.excluded || [],
+      extraText: v.extraText || "",
+      previous: {
+        sheet,
+        fingerprint: template?.fingerprint,
+        rows: instruction?.trim() && table?.scope === "matched" && table?.targets?.length && v.topics?.length === 1 ? table.selectedRows : [],
+        targets: table?.targets || []
+      }
+    });
+    show("source");
+  }
+  const onTasks = () => {
+    if (taskState.current) show("omni");
+    else onDing();
+  };
+  const onResume = () => show("review");
+  const onBack = () => enter("sources", review.source);
+  const onStart = (source) => execute(async (signal) => {
+    const { form, sheet, formVersion, refs, refVersions, requirement, notice, extraText } = source;
+    const { notificationId, discoveryId, autoKeys, asOf, selection, module: module2 } = source;
+    const result = await call("generate", { notificationId, discoveryId, autoKeys, asOf, module: module2, selection, form, sheet, formVersion, refs, refVersions, requirement, notice, extraText, english: english2 }, signal);
+    signal.throwIfAborted();
+    if (!result?.rows?.length) throw new Error("RESULT");
+    updateReview({ ...result, name: form, sheet, notice, sources: [...refs, ...(source.autoItems || []).filter((x) => autoKeys?.includes(x.key) && !x.excluded).map((x) => x.date + " \xB7 " + x.name)], source });
+    show("review");
+  }, "MODEL");
+  const onSave = ({ name: name2, sheet, headers, rows }) => execute(async (signal) => {
+    const projection = rows.map(({ id: id2, group: group2, title, body, done, reason: reason2 }) => ({ id: id2, group: group2, title, body, done, reason: reason2 || (done ? "" : "pending"), ref: "" }));
+    const { base64 } = await call("export", { name: name2, sheet, headers, rows: projection, english: english2 }, signal);
+    signal.throwIfAborted();
+    download(base64, name2, rows.some((row) => !row.done), english2);
+  }, "EXPORT");
+  const sameSource = review?.source && ["notificationId", "notice", "form", "formVersion", "sheet", "asOf", "discoveryId", "requirement", "extraText", "refs", "refVersions", "autoKeys", "rows", "module"].every((k) => JSON.stringify(review.source[k]) === JSON.stringify(value[k]));
+  const reviewSummary = review && {
+    name: review.name,
+    version: review.source?.formVersion,
+    count: review.rows.length,
+    pending: review.rows.filter((row) => !row.done).length,
+    fromDing: !!review.source?.noticeSource,
+    onView: onBack
+  };
+  let content = null;
+  if (!reason && workspace && page === "omni") {
+    content = busy ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { role: "status", children: english2 ? "Connecting to the project\u2026" : "\u6B63\u5728\u8FDE\u63A5\u9879\u76EE\u2026" }) : /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
+      error && /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { className: "pm-warning", role: "alert", children: error }),
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(DingFlow, { ...{ english: english2, workspace, start, call, onHome, onGrid, download, message }, initial: taskState.current, files: data.files }, taskKey)
+    ] });
+  } else if (!reason && workspace && page === "review" && review) {
+    content = /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(import_jsx_runtime19.Fragment, { children: [
+      error && /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("p", { role: "alert", className: "pm-warning", children: error }),
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(FillReview, { onCompare: (token, signal) => call("compare", { token }, signal), ...{ review, t, english: english2, onHome, onBack, onSave }, onChange: updateReview, onNotice: review.source?.fromOmni ? onTasks : onDing })
+    ] });
+  } else if (!reason && workspace && page === "source") {
+    content = /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+      FillSource,
+      {
+        ...{ value, onTasks, english: english2, onHome, onStart, busy, error },
+        files: data.files,
+        project: projectName(workspace),
+        onChange: updateSource,
+        onRefresh: refresh,
+        loading: data.loading,
+        limited: data.limited,
+        onReview: sameSource ? onResume : void 0,
+        onSearch: (params2, signal) => call("tasks", params2, signal),
+        onDiscover: (params2, signal) => call("discover", params2, signal),
+        onInspect: (params2, signal) => call("inspect", { ...params2, grid: true }, signal)
+      }
+    );
+  }
+  return { content, actions: { onFill: () => enter("sources", value.fromOmni ? {} : value), onDing, onResume, reviewSummary } };
 }
 
 // assets/product-workbench.png
 var product_workbench_default = "data:image/png;base64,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";
 
 // branding.jsx
-var import_jsx_runtime9 = require("react/jsx-runtime");
+var import_jsx_runtime20 = require("react/jsx-runtime");
 var panel = "product-pm-workbench";
 var inject4 = ["slots", "locale", "uiWorkspace", "workspaces", "sessions", "remote", "remote.workspaceFiles", "remote.productPmKnowledge", "remote.workspace", "layout", "conversation", "uiSession", "sidebarRight"];
 function WorkbenchIcon({ size = 20 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("img", { src: product_workbench_default, width: size, height: size, alt: "", "aria-hidden": "true" });
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("img", { src: product_workbench_default, width: size, height: size, alt: "", "aria-hidden": "true" });
 }
 function keepVisible(element) {
   element?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 function SaveLocation({ t, path }) {
-  const [visible2, setVisible] = React9.useState(false);
-  const { parent, leaf } = shortLocation(path);
+  const [visible2, setVisible] = React20.useState(false);
+  const { parent, leaf: leaf2 } = shortLocation(path);
   const label = t(visible2 ? "workspace.hideLocation" : "workspace.location");
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(import_jsx_runtime20.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
       "button",
       {
         type: "button",
@@ -5890,28 +9631,28 @@ function SaveLocation({ t, path }) {
         "aria-expanded": visible2,
         onClick: () => setVisible((value) => !value),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "folder" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: t("workspace.save") }),
-          parent && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "pm-parent", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "folder" }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: t("workspace.save") }),
+          parent && /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "pm-parent", children: [
             parent,
             " /"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "pm-leaf", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("bdi", { children: leaf }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: visible2 ? "down" : "right", size: 12 })
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "pm-leaf", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("bdi", { children: leaf2 }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: visible2 ? "down" : "right", size: 12 })
         ]
       }
     ),
-    visible2 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "pm-full-path", children: path })
+    visible2 && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: "pm-full-path", children: path })
   ] });
 }
 function SessionLink({ t, workspace, session, open, useSessionAccess }) {
   const visible2 = useSessionAccess(session.id, "session/follow");
   if (!visible2 || !session.title) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "pm-last", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "pm-muted", children: t("latest") }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "pm-link", title: session.title, onClick: () => open(workspace, session), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: session.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "open" })
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "pm-last", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "pm-muted", children: t("latest") }),
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("button", { type: "button", className: "pm-link", title: session.title, onClick: () => open(workspace, session), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: session.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "open" })
     ] })
   ] });
 }
@@ -5931,13 +9672,13 @@ function Project({
   useWorkspaceAccess,
   service,
   start,
-  remember,
+  remember: remember2,
   open,
   draftCache,
   initialReason
 }) {
   const allowed = useWorkspaceAccess(workspace.workspaceId, "session/create");
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ProjectPanel, { ...{
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ProjectPanel, { ...{
     t,
     workspace,
     sessions,
@@ -5952,7 +9693,7 @@ function Project({
     useSessionAccess,
     service,
     start,
-    remember,
+    remember: remember2,
     open,
     draftCache,
     initialReason: allowed ? initialReason : "workspace.noAccess"
@@ -5973,24 +9714,24 @@ function ProjectPanel({
   useSessionAccess,
   service,
   start,
-  remember,
+  remember: remember2,
   open,
   draftCache,
   initialReason
 }) {
-  const [reading, setReading] = React9.useState(null);
-  const [switching, switchProject] = React9.useState(false);
-  const [compose, setCompose] = React9.useState(null);
+  const [reading, setReading] = React20.useState(null);
+  const [switching, switchProject] = React20.useState(false);
+  const [compose, setCompose] = React20.useState(null);
   const drafts = workspace && draftCache.forProject(workspace);
-  const [lastDraft, saveDraft] = React9.useState(() => drafts?.get("lastDraft") ?? null);
-  const [focusPath, setFocusPath] = React9.useState("");
-  const [notice, setNotice] = React9.useState("");
-  const [revision, reload] = React9.useReducer((value) => value + 1, 0);
-  const [checked, setChecked] = React9.useState(null);
-  const returnTarget = React9.useRef(null);
+  const [lastDraft, saveDraft] = React20.useState(() => drafts?.get("lastDraft") ?? null);
+  const [focusPath, setFocusPath] = React20.useState("");
+  const [notice, setNotice] = React20.useState("");
+  const [revision, reload] = React20.useReducer((value) => value + 1, 0);
+  const [checked, setChecked] = React20.useState(null);
+  const returnTarget = React20.useRef(null);
   const latest = workspace && projectSession(workspace, sessions, snapshot.archivedSessionIds);
   const stale = !!workspace && !initialReason && (snapshot.recovered && workspace.sessionIds.length > 0 && !snapshot.freshOnly || snapshot.state === "error" || snapshot.state === "loading");
-  React9.useEffect(() => {
+  React20.useEffect(() => {
     if (!stale || !service.canCheck) return;
     let live = true;
     service.check(workspace).then(() => {
@@ -6005,9 +9746,9 @@ function ProjectPanel({
   const checkedNow = checked?.snapshot === snapshot;
   const reason = initialReason || (stale && (!checkedNow || !checked.ok) ? service.canCheck && !checkedNow ? "workspace.checking" : "workspace.missing" : "");
   const status = reason || (snapshot.recovered ? "workspace.recovered" : stale ? "workspace.cached" : "");
-  const eligible = workspace?.sessionIds.filter((id) => sessions.byId[id]?.cwd === workspace.path && !snapshot.archivedSessionIds?.includes(id)) ?? [];
+  const eligible = workspace?.sessionIds.filter((id2) => sessions.byId[id2]?.cwd === workspace.path && !snapshot.archivedSessionIds?.includes(id2)) ?? [];
   const data = useFiles(service, workspace, !reason || reason === "workspace.noAccess" && !!eligible.length, revision, eligible);
-  const opened = remember.opened.get(workspace?.workspaceId);
+  const opened = remember2.opened.get(workspace?.workspaceId);
   const last = data.files.find((file) => matches(opened, file));
   const choose = (value) => {
     if (reason) return;
@@ -6025,7 +9766,7 @@ function ProjectPanel({
   const preview = (file) => run(async () => {
     if (service.reading) setReading(file);
     else await service.preview(workspace, file);
-    remember.opened.set(workspace.workspaceId, pin(file));
+    remember2.opened.set(workspace.workspaceId, pin(file));
   });
   const refresh = () => {
     setNotice("");
@@ -6039,8 +9780,8 @@ function ProjectPanel({
     setCompose(null);
     requestAnimationFrame(() => {
       const target = returnTarget.current;
-      const id = target?.dataset.pmTask;
-      if (id && target.isConnected) target.focus();
+      const id2 = target?.dataset.pmTask;
+      if (id2 && target.isConnected) target.focus();
       else {
         const row = document.querySelector('.pm-file-choice[aria-pressed="true"]');
         const targetRow = row || document.getElementById("pm-recent");
@@ -6048,55 +9789,71 @@ function ProjectPanel({
       }
     });
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "pm-row pm-spread pm-project", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "pm-project-id", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("h1", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
-          "button",
-          {
-            type: "button",
-            title: t("workspace.choose"),
-            "aria-haspopup": "dialog",
-            disabled: !snapshot.items.length || adding,
-            onClick: () => switchProject(true),
-            children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: workspace ? projectName(workspace) : t("workspace.title") }),
-              snapshot.items.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "down", size: 20 })
-            ]
-          }
-        ) }),
-        workspace && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(SaveLocation, { t, path: workspace.path })
-      ] }),
-      workspace && !reason && (last && service.canPreview ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "pm-last", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "pm-muted", children: t("last") }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "pm-link", onClick: () => preview(last), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(FileName, { file: last }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "open" })
-        ] })
-      ] }) : latest && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-        SessionLink,
+  const fill = useFillFlow({ t, service, start, workspace, data, reason, drafts, refresh, canList: !!eligible.length });
+  const projectHeader = /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "pm-row pm-spread pm-project", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "pm-project-id", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("h1", { children: /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
+        "button",
         {
-          ...{ t, workspace, useSessionAccess },
-          session: latest,
-          open: (project, session) => run(() => open(project, session))
+          type: "button",
+          title: t("workspace.choose"),
+          "aria-haspopup": "dialog",
+          disabled: !snapshot.items.length || adding,
+          onClick: () => switchProject(true),
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: workspace ? projectName(workspace) : t("workspace.title") }),
+            snapshot.items.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "down", size: 20 })
+          ]
         }
-      ))
+      ) }),
+      workspace && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(SaveLocation, { t, path: workspace.path })
     ] }),
-    (status || error) && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "pm-row pm-warning", role: "status", children: [
-      status && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { id: "pm-reason", children: t(status) }),
-      error && error !== status && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: t(error) }),
-      ["workspace.required", "workspace.missing", "workspace.changed"].includes(reason) && canAdd && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", className: "pm-outline", onClick: add, disabled: adding, children: t("workspace.add") }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", className: "pm-outline", onClick: retry, disabled: retrying, children: t(retrying ? "workspace.loading" : "retry") })
+    workspace && !reason && (last && service.canPreview ? /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "pm-last", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "pm-muted", children: t("last") }),
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("button", { type: "button", className: "pm-link", onClick: () => preview(last), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(FileName, { file: last }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "open" })
+      ] })
+    ] }) : latest && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+      SessionLink,
+      {
+        ...{ t, workspace, useSessionAccess },
+        session: latest,
+        open: (project, session) => run(() => open(project, session))
+      }
+    ))
+  ] });
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(import_jsx_runtime20.Fragment, { children: [
+    compose && projectHeader,
+    fill.content,
+    (status || error) && /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "pm-row pm-warning", role: "status", children: [
+      status && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { id: "pm-reason", children: t(status) }),
+      error && error !== status && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: t(error) }),
+      ["workspace.required", "workspace.missing", "workspace.changed"].includes(reason) && canAdd && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("button", { type: "button", className: "pm-outline", onClick: add, disabled: adding, children: t("workspace.add") }),
+      /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("button", { type: "button", className: "pm-outline", onClick: retry, disabled: retrying, children: t(retrying ? "workspace.loading" : "retry") })
     ] }),
-    notice && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { role: "alert", className: "pm-warning", children: t(notice) }),
-    compose && workspace && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Compose, { ...{ t, workspace, start, back, reason, refresh, data }, canList: !!eligible.length, project: projectName(workspace), initial: compose, drafts, files: data.files }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { hidden: !!compose, className: "pm-home-body", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "pm-columns", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Recent, { ...{ t, workspace, service, data, refresh, reason, choose, run, start, preview, focusPath, setFocusPath, lastDraft, drafts }, canList: !!eligible.length }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(TaskRail, { t, reason, start: (id) => choose({ id }) })
-    ] }) }),
-    reading && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Reading, { ...{ workspace, service, t }, file: reading, close: () => setReading(null) }),
-    switching && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Modal, { title: t("workspace.choose"), closeLabel: t("close"), close: () => switchProject(false), children: [
-      snapshot.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    notice && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { role: "alert", className: "pm-warning", children: t(notice) }),
+    compose && workspace && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Compose, { ...{ t, workspace, start, back, reason, refresh, data }, canList: !!eligible.length, project: projectName(workspace), initial: compose, drafts, files: data.files }),
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { hidden: !!compose || !!fill.content, className: "pm-home-body", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ProjectHome, { ...{
+      t,
+      workspace,
+      service,
+      data,
+      refresh,
+      reason,
+      choose,
+      run,
+      start,
+      preview,
+      focusPath,
+      setFocusPath,
+      lastDraft,
+      drafts,
+      projectHeader
+    }, ...fill.actions, canList: !!eligible.length }) }),
+    reading && /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Reading, { ...{ workspace, service, t }, file: reading, close: () => setReading(null) }),
+    switching && /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(Modal, { title: t("workspace.choose"), closeLabel: t("close"), close: () => switchProject(false), children: [
+      snapshot.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
         "button",
         {
           type: "button",
@@ -6107,17 +9864,17 @@ function ProjectPanel({
             change(item.workspaceId);
           },
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: projectName(item) }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "pm-muted", children: item.path })
+            /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("strong", { children: projectName(item) }),
+            /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: "pm-muted", children: item.path })
           ]
         },
         item.workspaceId
       )),
-      canAdd && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "pm-link pm-add", onClick: () => {
+      canAdd && /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("button", { type: "button", className: "pm-link pm-add", onClick: () => {
         switchProject(false);
         add();
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Icon, { name: "add" }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(Icon, { name: "add" }),
         " ",
         t("workspace.add")
       ] })
@@ -6132,7 +9889,7 @@ function Workbench({
   useSessions,
   useSessionAccess,
   service,
-  remember,
+  remember: remember2,
   start,
   open,
   read,
@@ -6142,23 +9899,23 @@ function Workbench({
   const sessions = useSessions((snapshot2) => snapshot2);
   const allowed = useRemoteAccess("session/create");
   const canAdd = useRemoteAccess("workspace/create");
-  const [selected, select] = React9.useState(() => chooseWorkspace(host.items, sessions, host.archivedSessionIds, remember.id)?.workspaceId);
-  const [override, replace] = React9.useState();
-  const [retrying, setRetrying] = React9.useState(false);
-  const [adding, setAdding] = React9.useState(false);
-  const [error, setError] = React9.useState("");
-  const [draftCache] = React9.useState(draftStore);
-  const operation = React9.useRef();
-  const root = React9.useRef(null);
+  const [selected, select] = React20.useState(() => chooseWorkspace(host.items, sessions, host.archivedSessionIds, remember2.id)?.workspaceId);
+  const [override, replace] = React20.useState();
+  const [retrying, setRetrying] = React20.useState(false);
+  const [adding, setAdding] = React20.useState(false);
+  const [error, setError] = React20.useState("");
+  const [draftCache] = React20.useState(draftStore);
+  const operation = React20.useRef();
+  const root = React20.useRef(null);
   const snapshot = override?.base === host ? override.value : host;
-  React9.useEffect(() => {
+  React20.useEffect(() => {
     if (snapshot.phase === "ready" && snapshot.state === "idle") draftCache.retain(snapshot.items);
   }, [draftCache, snapshot]);
   const workspace = selected ? snapshot.items.find((item) => item.workspaceId === selected) : chooseWorkspace(snapshot.items, sessions, snapshot.archivedSessionIds);
-  React9.useEffect(() => {
+  React20.useEffect(() => {
     if (!selected && workspace) select(workspace.workspaceId);
   }, [selected, workspace]);
-  React9.useEffect(() => {
+  React20.useEffect(() => {
     const pane = root.current;
     const observer = new ResizeObserver(() => {
       if (pane.contains(document.activeElement) && pane !== document.activeElement) keepVisible(document.activeElement);
@@ -6169,10 +9926,10 @@ function Workbench({
       operation.current?.abort();
     };
   }, []);
-  function change(id) {
+  function change(id2) {
     setError("");
-    remember.id = id;
-    select(id);
+    remember2.id = id2;
+    select(id2);
   }
   async function retry() {
     operation.current?.abort();
@@ -6221,7 +9978,7 @@ function Workbench({
     else initialReason = canAdd ? "workspace.required" : "workspace.denied";
   }
   const Area = workspace ? Project : ProjectPanel;
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
     "main",
     {
       ref: root,
@@ -6231,18 +9988,18 @@ function Workbench({
         if (event.target !== root.current) keepVisible(event.target);
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("style", { children: workbench_default }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("header", { className: "pm-row pm-brand", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(WorkbenchIcon, { size: 23 }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("style", { children: workbench_default }),
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("header", { className: "pm-row pm-brand", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(WorkbenchIcon, { size: 23 }),
           " ",
           t("brand.name"),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "pm-muted", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("span", { className: "pm-muted", children: [
             t("plugin.version"),
             " ",
             version
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "pm-content", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("div", { className: "pm-content", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
           Area,
           {
             ...{
@@ -6261,7 +10018,7 @@ function Workbench({
               useWorkspaceAccess,
               service,
               start,
-              remember,
+              remember: remember2,
               open,
               draftCache,
               initialReason
@@ -6277,7 +10034,7 @@ function apply4(ctx) {
   ctx.effect(() => ctx.locale.register(locale, { en, zh }));
   const t = ctx.locale.bind(locale);
   const service = createDeliveries(ctx);
-  const remember = { opened: /* @__PURE__ */ new Map() };
+  const remember2 = { opened: /* @__PURE__ */ new Map() };
   ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
     name: "sidebar.panellist",
     id: panel,
@@ -6290,18 +10047,18 @@ function apply4(ctx) {
     locale,
     inject: () => ({
       service,
-      remember,
+      remember: remember2,
       start: async (workspace, preset, prompt, signal, files = [], guided = false, attachments = []) => {
         const deadline2 = AbortSignal.any([signal, AbortSignal.timeout(15e3)]);
-        const verify = async () => {
+        const verify2 = async () => {
           for (const file of files) {
             deadline2.throwIfAborted();
             await service.verify(workspace, file, deadline2);
           }
           deadline2.throwIfAborted();
         };
-        await verify();
-        return launch(ctx, workspace, preset, prompt, deadline2, guided, attachments, files.length ? verify : void 0);
+        await verify2();
+        return launch(ctx, workspace, preset, prompt, deadline2, guided, attachments, files.length ? verify2 : void 0);
       },
       read: (signal) => readBaseline(ctx.remote, signal),
       pick: async () => {
@@ -6321,14 +10078,14 @@ __export(diagnostics_exports, {
   apply: () => apply5,
   inject: () => inject5
 });
-var React10 = __toESM(require("react"), 1);
-var import_jsx_runtime10 = require("react/jsx-runtime");
+var React21 = __toESM(require("react"), 1);
+var import_jsx_runtime21 = require("react/jsx-runtime");
 var phases = { pending: "pending", loading: "loading", active: "active", failed: "startFailed", unloading: "unloading" };
 var capabilities = ["workbench", "knowledge", "office", "channels"];
 function Diagnostics({ t, read, smoke, useWorkspaces }) {
-  const [inventory, update] = React10.useState({});
-  const [selected, select] = React10.useState("");
-  const [test, result] = React10.useState({});
+  const [inventory, update] = React21.useState({});
+  const [selected, select] = React21.useState("");
+  const [test, result] = React21.useState({});
   const snapshot = useWorkspaces((value) => value);
   const workspace = snapshot.items.find((item) => item.workspaceId === selected);
   async function refresh() {
@@ -6348,32 +10105,32 @@ function Diagnostics({ t, read, smoke, useWorkspaces }) {
       result({ error: errorKey(error), path: workspace.path });
     }
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "pm-ui pm-diagnostics", "aria-labelledby": "workbench-diagnostics-title", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("style", { children: workbench_default }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { id: "workbench-diagnostics-title", children: t("diag.title") }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "pm-muted", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("section", { className: "pm-ui pm-diagnostics", "aria-labelledby": "workbench-diagnostics-title", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("style", { children: workbench_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("h3", { id: "workbench-diagnostics-title", children: t("diag.title") }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "pm-muted", children: [
       t("plugin.version"),
       " ",
       version
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-outline", disabled: inventory.pending, onClick: refresh, children: t(inventory.pending ? "diag.wait" : inventory.failed ? "retry" : "diag.load") }),
-    inventory.failed && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { role: "alert", children: t("diag.failed") }),
-    inventory.plugins && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("ul", { "aria-live": "polite", children: capabilities.map((key) => {
-      const id = "product-pm-" + key;
-      const row = inventory.plugins.find((plugin) => plugin.patchId === id || plugin.id === id);
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: "pm-outline", disabled: inventory.pending, onClick: refresh, children: t(inventory.pending ? "diag.wait" : inventory.failed ? "retry" : "diag.load") }),
+    inventory.failed && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { role: "alert", children: t("diag.failed") }),
+    inventory.plugins && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("ul", { "aria-live": "polite", children: capabilities.map((key) => {
+      const id2 = "product-pm-" + key;
+      const row = inventory.plugins.find((plugin) => plugin.patchId === id2 || plugin.id === id2);
       const phase = !row ? "unknown" : row.enabled ? phases[row.fiberPhase] ?? "unknown" : "off";
-      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("li", { children: [
+      return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("li", { children: [
         t("diag." + key),
         " \xB7 ",
         t("diag." + phase)
-      ] }, id);
+      ] }, id2);
     }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "pm-muted", children: t("diag.info") }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "pm-row", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "pm-muted", children: t("diag.info") }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "pm-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("label", { children: [
         t("workspace.title"),
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
           "select",
           {
             value: selected,
@@ -6383,8 +10140,8 @@ function Diagnostics({ t, read, smoke, useWorkspaces }) {
               result({});
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("option", { value: "", children: t("workspace.choose") }),
-              snapshot.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("option", { value: item.workspaceId, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("option", { value: "", children: t("workspace.choose") }),
+              snapshot.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("option", { value: item.workspaceId, children: [
                 projectName(item),
                 " \xB7 ",
                 item.path
@@ -6393,21 +10150,21 @@ function Diagnostics({ t, read, smoke, useWorkspaces }) {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "pm-primary", disabled: !workspace || test.pending || snapshot.state !== "idle", onClick: check, children: t(test.pending ? "diag.wait" : "diag.run") })
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: "pm-primary", disabled: !workspace || test.pending || snapshot.state !== "idle", onClick: check, children: t(test.pending ? "diag.wait" : "diag.run") })
     ] }),
-    workspace && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { className: "pm-muted", children: [
+    workspace && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { className: "pm-muted", children: [
       t("workspace.save"),
       " ",
       workspace.path
     ] }),
-    snapshot.state !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { role: "status", children: t(snapshot.state === "error" ? "workspace.error" : "workspace.loading") }),
-    snapshot.state === "idle" && !snapshot.items.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: t("workspace.required") }),
-    test.path === workspace?.path && test.name && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { role: "status", children: [
+    snapshot.state !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { role: "status", children: t(snapshot.state === "error" ? "workspace.error" : "workspace.loading") }),
+    snapshot.state === "idle" && !snapshot.items.length && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { children: t("workspace.required") }),
+    test.path === workspace?.path && test.name && /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("p", { role: "status", children: [
       t("diag.done"),
       " \xB7 ",
       test.name
     ] }),
-    test.path === workspace?.path && test.error && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "pm-warning", role: "alert", children: t(test.error) })
+    test.path === workspace?.path && test.error && /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: "pm-warning", role: "alert", children: t(test.error) })
   ] });
 }
 var inject5 = ["slots", "locale", "sessions", "workspaces", "remote", "remote.workspaceFiles", "remote.productPmKnowledge", "sidebarRight"];
@@ -6899,7 +10656,7 @@ function createChannelsClient(require2) {
       }
     }
   }, import_zod.z);
-  var import_react = require2("react");
+  var import_react2 = require2("react");
   var import_dsh_client_ui_primitives = require2("@deepseek-ai/dsh-client-ui-primitives");
   var import_dsh_client_store = require2("@deepseek-ai/dsh-client-store");
   function value(result) {
@@ -6999,11 +10756,11 @@ function createChannelsClient(require2) {
     update(input) {
       return this.write(input.id, () => this.api.updateAccount(input), "applied");
     }
-    retryAccount(id) {
-      return this.write(id, () => this.api.retryAccount(id), "applied");
+    retryAccount(id2) {
+      return this.write(id2, () => this.api.retryAccount(id2), "applied");
     }
-    retryDelivery(id, deliveryId) {
-      return this.write(id, () => this.api.retryDelivery(id, deliveryId), "retriedDelivery");
+    retryDelivery(id2, deliveryId) {
+      return this.write(id2, () => this.api.retryDelivery(id2, deliveryId), "retriedDelivery");
     }
     stopPolling() {
       clearTimeout(this.pollTimer);
@@ -7051,9 +10808,9 @@ function createChannelsClient(require2) {
         });
       }
     }
-    async poll(id, code, controller) {
+    async poll(id2, code, controller) {
       try {
-        const login = value(await this.api.pollWeixinLogin(id, code, controller.signal));
+        const login = value(await this.api.pollWeixinLogin(id2, code, controller.signal));
         if (!this.active(controller.signal)) return;
         this.store.update((s) => {
           s.login = login;
@@ -7063,7 +10820,7 @@ function createChannelsClient(require2) {
         if (login.state === "waiting" || login.state === "scanned" || login.state === "saving") {
           if (login.state === "saving") clearTimeout(this.expiryTimer);
           this.pollTimer = setTimeout(() => {
-            if (this.active(controller.signal)) void this.poll(id, "", controller);
+            if (this.active(controller.signal)) void this.poll(id2, "", controller);
           }, this.pollIntervalMs);
         } else if (login.state !== "verification-required") {
           clearTimeout(this.expiryTimer);
@@ -7157,7 +10914,7 @@ function createChannelsClient(require2) {
     qr: "ChannelsSection_qr",
     error: "ChannelsSection_error"
   };
-  var import_jsx_runtime11 = require2("react/jsx-runtime");
+  var import_jsx_runtime22 = require2("react/jsx-runtime");
   var statusKeys = {
     waiting: "waiting",
     scanned: "scanned",
@@ -7183,9 +10940,9 @@ function createChannelsClient(require2) {
     groupAllowFrom: list(draft.groupAllowFrom),
     groupPolicy: draft.groupPolicy
   });
-  function listError(items, empty) {
+  function listError(items, empty2) {
     if (items.length > 1e3 || items.some((item) => item.length > 256)) return "invalidList";
-    return items.length ? void 0 : empty;
+    return items.length ? void 0 : empty2;
   }
   function validatePolicy(form) {
     const invalid = form.querySelector('[aria-invalid="true"]');
@@ -7195,53 +10952,53 @@ function createChannelsClient(require2) {
   function Notice({ t, state, target }) {
     const { notice } = state;
     if (notice?.target !== target) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: notice.failed ? "alert" : "status", className: notice.failed ? ChannelsSection_default.error : ChannelsSection_default.hint, children: t(notice.key) });
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: notice.failed ? "alert" : "status", className: notice.failed ? ChannelsSection_default.error : ChannelsSection_default.hint, children: t(notice.key) });
   }
   function IdList({ t, name: name2, value: value2, disabled, required, set }) {
-    const id = (0, import_react.useId)(), senders = name2 === "allowFrom", values = list(value2);
+    const id2 = (0, import_react2.useId)(), senders = name2 === "allowFrom", values = list(value2);
     const issue = listError(values, required ? senders ? "missingSenders" : "missingGroups" : void 0);
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.field, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("label", { htmlFor: id, children: t(senders ? "senders" : "groups") }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.field, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("label", { htmlFor: id2, children: t(senders ? "senders" : "groups") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
         "textarea",
         {
-          id,
+          id: id2,
           name: name2,
           value: value2,
           disabled,
           rows: 2,
           "aria-invalid": !!issue,
-          "aria-describedby": issue ? id + "-error" : void 0,
+          "aria-describedby": issue ? id2 + "-error" : void 0,
           onChange: (e) => set(e.target.value)
         }
       ),
-      issue && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { id: id + "-error", role: "alert", className: ChannelsSection_default.error, children: t(issue) }),
-      senders && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: ChannelsSection_default.hint, children: t("sendersHint") }),
-      values.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.preview, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { "aria-live": "polite", children: [
+      issue && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { id: id2 + "-error", role: "alert", className: ChannelsSection_default.error, children: t(issue) }),
+      senders && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: ChannelsSection_default.hint, children: t("sendersHint") }),
+      values.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.preview, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { "aria-live": "polite", children: [
           t("recognized"),
           " ",
           values.length
         ] }),
-        values.map((value3) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("bdi", { children: value3 }, value3))
+        values.map((value3) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("bdi", { children: value3 }, value3))
       ] })
     ] });
   }
   function PolicyFields({ t, draft, set, disabled, ding }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(IdList, { t, name: "allowFrom", value: draft.allowFrom, required: draft.enabled, disabled, set: (allowFrom) => set({ allowFrom }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.field, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.fieldLabel, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(IdList, { t, name: "allowFrom", value: draft.allowFrom, required: draft.enabled, disabled, set: (allowFrom) => set({ allowFrom }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.field, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.fieldLabel, children: [
           t("groupPolicy"),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("select", { name: "groupPolicy", value: draft.groupPolicy, disabled, onChange: (e) => set({ groupPolicy: e.target.value }), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "disabled", children: t("disabledGroups") }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "allowlist", children: t("allowlistGroups") }),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("option", { value: "open", children: t("openGroups") })
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("select", { name: "groupPolicy", value: draft.groupPolicy, disabled, onChange: (e) => set({ groupPolicy: e.target.value }), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "disabled", children: t("disabledGroups") }),
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "allowlist", children: t("allowlistGroups") }),
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "open", children: t("openGroups") })
           ] })
         ] }),
-        ding && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: ChannelsSection_default.hint, children: t("dingScope") })
+        ding && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: ChannelsSection_default.hint, children: t("dingScope") })
       ] }),
-      draft.groupPolicy === "allowlist" && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      draft.groupPolicy === "allowlist" && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
         IdList,
         {
           t,
@@ -7255,60 +11012,60 @@ function createChannelsClient(require2) {
     ] });
   }
   function AccountEditor({ t, state, controller, account }) {
-    const [draft, setDraft] = (0, import_react.useState)(null);
+    const [draft, setDraft] = (0, import_react2.useState)(null);
     const data = draft ?? draftFor(account);
     const set = (patch) => setDraft({ ...data, ...patch });
-    const [submitting, setSubmitting] = (0, import_react.useState)(false);
+    const [submitting, setSubmitting] = (0, import_react2.useState)(false);
     const saving = state.saving || submitting, ding = account.kind === "dingtalk";
     const retry2 = account.enabled && (account.state === "error" || account.state === "stopped");
     const pending = !account.applied;
-    const changed = draft && JSON.stringify({ ...draft, ...toPolicy(draft) }) !== JSON.stringify({ ...draftFor(account), ...toPolicy(draftFor(account)) });
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { className: ChannelsSection_default.section, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.row, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("h3", { children: [
+    const changed2 = draft && JSON.stringify({ ...draft, ...toPolicy(draft) }) !== JSON.stringify({ ...draftFor(account), ...toPolicy(draftFor(account)) });
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: ChannelsSection_default.section, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.row, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("h3", { children: [
           t(ding ? "dingAccount" : "weixinAccount"),
           " \xB7 ",
           account.id
         ] }),
-        changed && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: ChannelsSection_default.hint, children: t("draft") })
+        changed2 && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: ChannelsSection_default.hint, children: t("draft") })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("p", { className: ChannelsSection_default.status, role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { className: ChannelsSection_default.status, role: "status", children: [
         t(account.configured ? "configured" : "missing"),
         " \xB7 ",
         t(account.enabled ? "receiveOn" : "receiveOff"),
         " \xB7 ",
         t(account.autoReply && account.allowSending ? "autoOn" : "autoOff")
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.row, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { role: "status", className: pending || retry2 || account.state === "admission-failed" ? ChannelsSection_default.error : void 0, children: t(pending ? "pending" : account.state === "error" ? "statusError" : account.state) }),
-        (pending || retry2) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { variant: "outline", size: "sm", disabled: saving, onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.row, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { role: "status", className: pending || retry2 || account.state === "admission-failed" ? ChannelsSection_default.error : void 0, children: t(pending ? "pending" : account.state === "error" ? "statusError" : account.state) }),
+        (pending || retry2) && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { variant: "outline", size: "sm", disabled: saving, onClick: () => {
           void controller.retryAccount(account.id);
         }, children: t(pending ? "retryApply" : "retry") })
       ] }),
-      account.failedDeliveries.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.failed, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("strong", { children: [
+      account.failedDeliveries.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.failed, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("strong", { children: [
           t("failedItems"),
           " \xB7 ",
           account.failedDeliveries.length
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: ChannelsSection_default.hint, children: t("retryHint") }),
-        account.failedDeliveries.map((id) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.row, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("bdi", { children: id }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: ChannelsSection_default.hint, children: t("retryHint") }),
+        account.failedDeliveries.map((id2) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.row, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("bdi", { children: id2 }),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
             import_dsh_client_ui_primitives.Button,
             {
               size: "sm",
               variant: "outline",
               disabled: saving || pending || retry2,
               onClick: () => {
-                void controller.retryDelivery(account.id, id);
+                void controller.retryDelivery(account.id, id2);
               },
               children: t("retryItem")
             }
           )
-        ] }, id))
+        ] }, id2))
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("form", { onSubmit: async (event) => {
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { onSubmit: async (event) => {
         event.preventDefault();
         if (saving || !validatePolicy(event.currentTarget)) return;
         setSubmitting(true);
@@ -7325,8 +11082,8 @@ function createChannelsClient(require2) {
           setSubmitting(false);
         }
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.check, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.check, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
             "input",
             {
               type: "checkbox",
@@ -7338,10 +11095,10 @@ function createChannelsClient(require2) {
           ),
           t("enabled")
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PolicyFields, { t, draft: data, set, disabled: saving, ding }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.checks, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.check, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PolicyFields, { t, draft: data, set, disabled: saving, ding }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.checks, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.check, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
               "input",
               {
                 type: "checkbox",
@@ -7353,8 +11110,8 @@ function createChannelsClient(require2) {
             ),
             t("sending")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.check, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.check, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
               "input",
               {
                 type: "checkbox",
@@ -7367,92 +11124,92 @@ function createChannelsClient(require2) {
             t("autoReply")
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: ChannelsSection_default.hint, children: t(data.allowSending ? "sendingHint" : "requiresSending") }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: ChannelsSection_default.actions, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { type: "submit", variant: "primary", disabled: saving, children: t("savePolicy") }) }),
-        (!changed || state.notice?.failed) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Notice, { state, target: account.id, t })
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: ChannelsSection_default.hint, children: t(data.allowSending ? "sendingHint" : "requiresSending") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: ChannelsSection_default.actions, children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { type: "submit", variant: "primary", disabled: saving, children: t("savePolicy") }) }),
+        (!changed2 || state.notice?.failed) && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Notice, { state, target: account.id, t })
       ] })
     ] });
   }
   function DingEditor({ t, state, controller }) {
-    const [draft, setDraft] = (0, import_react.useState)(() => draftFor());
-    const [invalid, setInvalid] = (0, import_react.useState)(null);
-    const fieldError = (name2) => invalid?.field === name2 && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { role: "alert", className: ChannelsSection_default.error, children: t(invalid.reason) });
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { className: ChannelsSection_default.section, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h3", { children: t("ding") }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("form", { noValidate: true, onSubmit: (event) => {
+    const [draft, setDraft] = (0, import_react2.useState)(() => draftFor());
+    const [invalid, setInvalid] = (0, import_react2.useState)(null);
+    const fieldError = (name2) => invalid?.field === name2 && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { role: "alert", className: ChannelsSection_default.error, children: t(invalid.reason) });
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: ChannelsSection_default.section, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h3", { children: t("ding") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { noValidate: true, onSubmit: (event) => {
         event.preventDefault();
         if (state.saving) return;
         const form = event.currentTarget;
         const input = (name2) => form.elements.namedItem(name2);
-        const id = input("id").value.trim(), clientId = input("clientId").value.trim(), secret = input("clientSecret");
-        const account = state.accounts.find((item) => item.id === (id.startsWith("dingtalk:") ? id : "dingtalk:" + id));
+        const id2 = input("id").value.trim(), clientId = input("clientId").value.trim(), secret = input("clientSecret");
+        const account = state.accounts.find((item) => item.id === (id2.startsWith("dingtalk:") ? id2 : "dingtalk:" + id2));
         const fail2 = (field, reason) => {
           setInvalid({ field, reason });
           input(field).focus();
         };
-        if (!/^[A-Za-z0-9_.:-]{1,100}$/.test(id)) return fail2("id", "invalidId");
+        if (!/^[A-Za-z0-9_.:-]{1,100}$/.test(id2)) return fail2("id", "invalidId");
         if (!clientId) return fail2("clientId", "missingKey");
         if (!secret.value.trim() && !account?.configured) return fail2("clientSecret", "missingSecret");
         if (!validatePolicy(form)) return;
         const clientSecret = secret.value.trim();
         secret.value = "";
-        void controller.saveDingTalk({ id, clientId, clientSecret, ...toPolicy(draft) });
+        void controller.saveDingTalk({ id: id2, clientId, clientSecret, ...toPolicy(draft) });
       }, onInput: () => setInvalid(null), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.grid, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.field, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.grid, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.field, children: [
             t("accountId"),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { name: "id", defaultValue: "default", required: true, maxLength: 100, disabled: state.saving }),
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { name: "id", defaultValue: "default", required: true, maxLength: 100, disabled: state.saving }),
             fieldError("id")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.field, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.field, children: [
             t("clientId"),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { name: "clientId", required: true, maxLength: 256, autoComplete: "off", disabled: state.saving }),
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { name: "clientId", required: true, maxLength: 256, autoComplete: "off", disabled: state.saving }),
             fieldError("clientId")
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.field, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.field, children: [
           t("secret"),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { name: "clientSecret", type: "password", autoComplete: "new-password", disabled: state.saving }),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { name: "clientSecret", type: "password", autoComplete: "new-password", disabled: state.saving }),
           fieldError("clientSecret")
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: ChannelsSection_default.hint, children: t("secretHint") }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PolicyFields, { t, draft, set: (part) => setDraft({ ...draft, ...part }), disabled: state.saving, ding: true }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { type: "submit", variant: "outline", disabled: state.saving || state.loading, children: t("save") }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Notice, { state, target: "ding", t })
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: ChannelsSection_default.hint, children: t("secretHint") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PolicyFields, { t, draft, set: (part) => setDraft({ ...draft, ...part }), disabled: state.saving, ding: true }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { type: "submit", variant: "outline", disabled: state.saving || state.loading, children: t("save") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(Notice, { state, target: "ding", t })
       ] })
     ] });
   }
   function WeixinEditor({ t, state, controller }) {
     const { login, loginBusy, interrupted } = state;
-    const active = liveLogin(login);
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { className: ChannelsSection_default.section, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.row, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h3", { children: t("weixin") }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.actions, children: [
-          interrupted && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { variant: "primary", onClick: () => controller.resume(), children: t("resume") }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { variant: "outline", disabled: loginBusy || active && !interrupted, onClick: () => {
+    const active2 = liveLogin(login);
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: ChannelsSection_default.section, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.row, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h3", { children: t("weixin") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.actions, children: [
+          interrupted && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { variant: "primary", onClick: () => controller.resume(), children: t("resume") }),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { variant: "outline", disabled: loginBusy || active2 && !interrupted, onClick: () => {
             void controller.start();
           }, children: t("qrStart") }),
-          (loginBusy || active) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { disabled: login?.state === "saving", onClick: () => {
+          (loginBusy || active2) && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { disabled: login?.state === "saving", onClick: () => {
             void controller.cancel();
           }, children: t("qrCancel") })
         ] })
       ] }),
-      state.loginError && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: ChannelsSection_default.error, role: "alert", children: t(state.loginError) }),
-      login && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { "aria-live": "polite", children: [
-        login.image && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("img", { className: ChannelsSection_default.qr, src: login.image, alt: t("qrAlt"), width: 256, height: 256 }),
-        interrupted ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: "alert", className: ChannelsSection_default.error, children: t("interrupted") }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: "status", children: t(statusKeys[login.state]) }),
-        login.state === "verification-required" && !interrupted && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("form", { className: ChannelsSection_default.actions, onSubmit: (event) => {
+      state.loginError && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: ChannelsSection_default.error, role: "alert", children: t(state.loginError) }),
+      login && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { "aria-live": "polite", children: [
+        login.image && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("img", { className: ChannelsSection_default.qr, src: login.image, alt: t("qrAlt"), width: 256, height: 256 }),
+        interrupted ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "alert", className: ChannelsSection_default.error, children: t("interrupted") }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "status", children: t(statusKeys[login.state]) }),
+        login.state === "verification-required" && !interrupted && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { className: ChannelsSection_default.actions, onSubmit: (event) => {
           event.preventDefault();
           const form = event.currentTarget, code = String(new FormData(form).get("code") ?? "");
           form.reset();
           void controller.verify(code);
         }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("label", { className: ChannelsSection_default.field, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: ChannelsSection_default.field, children: [
             t("verify"),
-            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { name: "code", inputMode: "numeric", pattern: "[0-9]{1,12}", maxLength: 12, autoComplete: "one-time-code", required: true, disabled: loginBusy })
+            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { name: "code", inputMode: "numeric", pattern: "[0-9]{1,12}", maxLength: 12, autoComplete: "one-time-code", required: true, disabled: loginBusy })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { type: "submit", disabled: loginBusy, children: t("verifySubmit") })
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { type: "submit", disabled: loginBusy, children: t("verifySubmit") })
         ] })
       ] })
     ] });
@@ -7460,24 +11217,24 @@ function createChannelsClient(require2) {
   function ChannelsSection(props) {
     const { controller, t } = props;
     const state = props.usePage((snapshot) => snapshot);
-    (0, import_react.useEffect)(() => {
+    (0, import_react2.useEffect)(() => {
       void controller.refresh();
     }, [controller]);
     const common = { t, state, controller };
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.root, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: ChannelsSection_default.intro, children: t("intro") }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: ChannelsSection_default.row, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("h3", { children: t("accountList") }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", disabled: state.saving, onClick: () => {
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.root, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: ChannelsSection_default.intro, children: t("intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: ChannelsSection_default.row, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h3", { children: t("accountList") }),
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", disabled: state.saving, onClick: () => {
           void controller.refresh(true);
         }, children: t("refresh") })
       ] }),
-      state.readFailed && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: "alert", className: ChannelsSection_default.error, children: t("readFailed") }),
-      state.loading && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: "status", children: t("loading") }),
-      !state.loading && !state.readFailed && !state.accounts.length && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: ChannelsSection_default.hint, children: t("noAccounts") }),
-      state.accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(AccountEditor, { account, ...common }, account.id)),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(WeixinEditor, { ...common }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(DingEditor, { ...common })
+      state.readFailed && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "alert", className: ChannelsSection_default.error, children: t("readFailed") }),
+      state.loading && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "status", children: t("loading") }),
+      !state.loading && !state.readFailed && !state.accounts.length && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: ChannelsSection_default.hint, children: t("noAccounts") }),
+      state.accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(AccountEditor, { account, ...common }, account.id)),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(WeixinEditor, { ...common }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(DingEditor, { ...common })
     ] });
   }
   var NS = "productPmChannels";
@@ -8699,6 +12456,44 @@ function createKnowledgeClient(require2) {
         },
         sourceLocation: { "file": "knowledge/src/index.ts", "line": 465, "column": 3 }
       },
+      "productPmKnowledge/fillAction": {
+        service: "productPmKnowledge",
+        description: "Owner-scoped manual notice search, sheet review and export.",
+        invocation: { kind: "direct" },
+        scope: {
+          context: "agent",
+          wire: "agentId"
+        },
+        parameters: [
+          {
+            name: "agent",
+            wire: "agentId",
+            description: "live owner session selected through the DSH Agent scope.",
+            source: "lookup",
+            lookup: "agent",
+            codec: {
+              mode: "strict",
+              typeSymbol: "@deepseek-ai/dsh-session/types#SessionId",
+              create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0$schema,
+              jsonSchema: { "type": "string" }
+            },
+            strictCodec: {
+              mode: "strict",
+              typeSymbol: "@deepseek-ai/dsh-session/types#SessionId",
+              create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0_strict$schema,
+              jsonSchema: { "type": "string" }
+            }
+          },
+          {
+            name: "request",
+            source: "json",
+            codec: { mode: "strict", typeSymbol: "dsh-product-workbench#productPmKnowledge/fillAction:request", create: () => import_zod.z.string().max(1e6), jsonSchema: { "type": "string", "maxLength": 1e6 } },
+            strictCodec: { mode: "strict", typeSymbol: "dsh-product-workbench#productPmKnowledge/fillAction:request", create: () => import_zod.z.string().max(1e6), jsonSchema: { "type": "string", "maxLength": 1e6 } }
+          }
+        ],
+        result: { mode: "strict", typeSymbol: "dsh-product-workbench#productPmKnowledge/fillAction:result", create: () => import_zod.z.string(), jsonSchema: { "type": "string" } },
+        sourceLocation: { "file": "knowledge/src/index.ts", "line": 180, "column": 3 }
+      },
       "productPmKnowledge/deliveryAction": {
         service: "productPmKnowledge",
         description: "Owner-scoped delivery receipt, preview or explicit self-test.",
@@ -9156,32 +12951,32 @@ function createKnowledgeClient(require2) {
   }
   function sourceMarkers(sources) {
     const groups = /* @__PURE__ */ new Map();
-    const marks = sources.map(() => "");
+    const marks2 = sources.map(() => "");
     sources.forEach((source, i) => {
       const key = source.fileName.normalize("NFC").toLowerCase();
-      const group = groups.get(key) ?? [];
-      group.push(i);
-      groups.set(key, group);
+      const group2 = groups.get(key) ?? [];
+      group2.push(i);
+      groups.set(key, group2);
     });
-    for (const group of groups.values()) {
-      if (group.length < 2) continue;
-      const keys = group.map((i) => sources[i].sourceDigest);
-      const tags = group.map((i) => sources[i].versionTag);
-      const allUnique = tags.every(Boolean) && new Set(tags).size === group.length;
+    for (const group2 of groups.values()) {
+      if (group2.length < 2) continue;
+      const keys = group2.map((i) => sources[i].sourceDigest);
+      const tags = group2.map((i) => sources[i].versionTag);
+      const allUnique = tags.every(Boolean) && new Set(tags).size === group2.length;
       let chars = 6;
       while (chars < 64 && new Set(keys.map((d) => d.slice(0, chars))).size < keys.length) chars += 2;
-      group.forEach((idx, n) => {
-        marks[idx] = allUnique ? tags[n] : [tags[n], "#" + keys[n].slice(0, chars)].filter(Boolean).join(" \xB7 ");
+      group2.forEach((idx, n) => {
+        marks2[idx] = allUnique ? tags[n] : [tags[n], "#" + keys[n].slice(0, chars)].filter(Boolean).join(" \xB7 ");
       });
     }
-    return marks;
+    return marks2;
   }
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
   var line = (value) => Number.isSafeInteger(value) && Number(value) >= 1 && Number(value) <= 4e6;
   var record = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
   function sourceWindowPayload(value, legacy = false) {
-    const window = [value.documentId, value.startLine, value.endLine, value.lines, value.truncated];
-    return JSON.stringify(legacy ? window : [...window, value.startOffset, value.fileName, value.sourceVersion]);
+    const window2 = [value.documentId, value.startLine, value.endLine, value.lines, value.truncated];
+    return JSON.stringify(legacy ? window2 : [...window2, value.startOffset, value.fileName, value.sourceVersion]);
   }
   function sourceReceipt(value) {
     if (!record(value) || value.kind !== "workbench-knowledge-source" || value.version !== 1 && value.version !== 2 || value.tool !== "knowledge_document_get") return void 0;
@@ -9198,7 +12993,7 @@ function createKnowledgeClient(require2) {
     };
   }
   function sourceWindowMatches(value, citation) {
-    return value.fileName === citation.fileName && (citation.sourceVersion === void 0 || value.sourceVersion === citation.sourceVersion) && (value.startOffset ?? 0) === (citation.startOffset ?? 0) && value.documentId === citation.documentId && value.startLine === citation.startLine && value.endLine === citation.endLine && Number.isSafeInteger(value.lineCount) && value.lineCount >= value.endLine && Array.isArray(value.lines) && value.lines.length === value.endLine - value.startLine + 1 && value.lines.every((text) => typeof text === "string") && typeof value.truncated === "boolean" && (!citation.versionTag || versionTag(value) === citation.versionTag);
+    return value.fileName === citation.fileName && (citation.sourceVersion === void 0 || value.sourceVersion === citation.sourceVersion) && (value.startOffset ?? 0) === (citation.startOffset ?? 0) && value.documentId === citation.documentId && value.startLine === citation.startLine && value.endLine === citation.endLine && Number.isSafeInteger(value.lineCount) && value.lineCount >= value.endLine && Array.isArray(value.lines) && value.lines.length === value.endLine - value.startLine + 1 && value.lines.every((text2) => typeof text2 === "string") && typeof value.truncated === "boolean" && (!citation.versionTag || versionTag(value) === citation.versionTag);
   }
   function committedSource(event) {
     if (event.type !== "tool/result" || !record(event.data)) return void 0;
@@ -9231,7 +13026,7 @@ function createKnowledgeClient(require2) {
       };
     }
   };
-  var import_react = require2("react");
+  var import_react2 = require2("react");
   var import_dsh_client_ui_primitives = require2("@deepseek-ai/dsh-client-ui-primitives");
   var KnowledgePage_default = {
     page: "KnowledgePage_page",
@@ -9251,15 +13046,15 @@ function createKnowledgeClient(require2) {
     queue: "KnowledgePage_queue",
     jobs: "KnowledgePage_jobs"
   };
-  var import_jsx_runtime11 = require2("react/jsx-runtime");
+  var import_jsx_runtime22 = require2("react/jsx-runtime");
   function CitationCards({ turn, useSources, api, t }) {
     const receipts = useSources(String(turn.turn));
-    const [open, setOpen] = (0, import_react.useState)(false);
-    const [excerpt, setExcerpt] = (0, import_react.useState)();
-    const [status, setStatus] = (0, import_react.useState)();
-    const [change, setChange] = (0, import_react.useState)();
-    const generation = (0, import_react.useRef)(0);
-    (0, import_react.useEffect)(() => () => {
+    const [open, setOpen] = (0, import_react2.useState)(false);
+    const [excerpt, setExcerpt] = (0, import_react2.useState)();
+    const [status, setStatus] = (0, import_react2.useState)();
+    const [change, setChange] = (0, import_react2.useState)();
+    const generation = (0, import_react2.useRef)(0);
+    (0, import_react2.useEffect)(() => () => {
       generation.current++;
     }, []);
     async function show(citation) {
@@ -9300,10 +13095,10 @@ function createKnowledgeClient(require2) {
     }
     if (receipts === void 0 || receipts.length === 0) return null;
     const sources = [...new Map(receipts.map((item) => [`${item.documentId}:${item.startLine}:${item.endLine}:${item.sourceDigest}`, item])).values()];
-    const marks = sourceMarkers(sources);
-    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("section", { "aria-label": t("answerSources"), "data-knowledge-sources": true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { className: KnowledgePage_default.secondary, children: t("answerSources") }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: KnowledgePage_default.row, children: sources.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+    const marks2 = sourceMarkers(sources);
+    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { "aria-label": t("answerSources"), "data-knowledge-sources": true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: KnowledgePage_default.secondary, children: t("answerSources") }),
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: KnowledgePage_default.row, children: sources.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
         import_dsh_client_ui_primitives.Button,
         {
           variant: "outline",
@@ -9312,8 +13107,8 @@ function createKnowledgeClient(require2) {
             void show(item);
           },
           children: [
-            marks[index] && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("bdi", { children: [
-              marks[index],
+            marks2[index] && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("bdi", { children: [
+              marks2[index],
               " \xB7 "
             ] }),
             item.fileName,
@@ -9323,7 +13118,7 @@ function createKnowledgeClient(require2) {
         },
         `${item.documentId}:${item.startLine}:${item.sourceDigest}`
       )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
         import_dsh_client_ui_primitives.Modal,
         {
           open,
@@ -9336,19 +13131,19 @@ function createKnowledgeClient(require2) {
           title: excerpt?.fileName ?? t("source"),
           closeLabel: t("close"),
           children: [
-            change && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: "alert", children: change }),
-            status !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { role: status === "loading" ? "status" : "alert", children: t(status) }),
-            excerpt !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: t("lines", { start: excerpt.startLine, end: excerpt.endLine }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("ol", { className: KnowledgePage_default.source, start: excerpt.startLine, children: excerpt.lines.map((text, index) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("li", { children: text }, excerpt.startLine + index)) }),
-              excerpt.truncated && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("p", { children: t("truncated") })
+            change && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "alert", children: change }),
+            status !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: status === "loading" ? "status" : "alert", children: t(status) }),
+            excerpt !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: t("lines", { start: excerpt.startLine, end: excerpt.endLine }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ol", { className: KnowledgePage_default.source, start: excerpt.startLine, children: excerpt.lines.map((text2, index) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("li", { children: text2 }, excerpt.startLine + index)) }),
+              excerpt.truncated && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: t("truncated") })
             ] })
           ]
         }
       )
     ] });
   }
-  var import_react2 = require2("react");
+  var import_react22 = require2("react");
   var import_dsh_client_ui_primitives2 = require2("@deepseek-ai/dsh-client-ui-primitives");
   var panelActions = {
     versionChanged: "The source version changed from {oldName} to {newName}. Search again before citing it.",
@@ -9925,7 +13720,7 @@ function createKnowledgeClient(require2) {
     }
     return void 0;
   }
-  var import_jsx_runtime22 = require2("react/jsx-runtime");
+  var import_jsx_runtime23 = require2("react/jsx-runtime");
   function unwrap(result) {
     if (result.ok) return result.value;
     throw result.error;
@@ -9943,60 +13738,60 @@ function createKnowledgeClient(require2) {
     return btoa(binary);
   }
   function KnowledgeIcon({ size }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.IconArchiveOutlineRegular, { size });
+    return /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.IconArchiveOutlineRegular, { size });
   }
   function KnowledgePage({ t, api }) {
-    const [listing, setListing] = (0, import_react2.useState)();
-    const [collections, setCollections] = (0, import_react2.useState)([]);
-    const [queue, setQueue] = (0, import_react2.useState)([]);
-    const [replacement, setReplacement] = (0, import_react2.useState)();
-    const [submitted, setSubmitted] = (0, import_react2.useState)("");
-    const [hitOffset, setHitOffset] = (0, import_react2.useState)(0);
-    const [hasMore, setHasMore] = (0, import_react2.useState)(false);
-    const [order, setOrder] = (0, import_react2.useState)("rank");
-    const [includeNotes, setIncludeNotes] = (0, import_react2.useState)(true);
-    const [relaxed, setRelaxed] = (0, import_react2.useState)(true);
-    const [jump, setJump] = (0, import_react2.useState)("1");
-    const [origin, setOrigin] = (0, import_react2.useState)();
-    const [filter, setFilter] = (0, import_react2.useState)("");
-    const [offset, setOffset] = (0, import_react2.useState)(0);
-    const [revision, setRevision] = (0, import_react2.useState)(0);
-    const [query, setQuery] = (0, import_react2.useState)("");
-    const [hits, setHits] = (0, import_react2.useState)();
-    const [excerpt, setExcerpt] = (0, import_react2.useState)();
-    const [collectionDialog, setCollectionDialog] = (0, import_react2.useState)();
-    const [name2, setName] = (0, import_react2.useState)("");
-    const [confirm, setConfirm] = (0, import_react2.useState)();
-    const [failure, setFailure] = (0, import_react2.useState)();
-    const [busy, setBusy] = (0, import_react2.useState)(false);
-    const [uploading, setUploading] = (0, import_react2.useState)(false);
-    const [loadFailure, setLoadFailure] = (0, import_react2.useState)(false);
-    const fileInput = (0, import_react2.useRef)(null);
-    const replacementInput = (0, import_react2.useRef)(null);
-    const replacementTarget = (0, import_react2.useRef)();
-    const pending = (0, import_react2.useRef)();
+    const [listing, setListing] = (0, import_react22.useState)();
+    const [collections, setCollections] = (0, import_react22.useState)([]);
+    const [queue, setQueue] = (0, import_react22.useState)([]);
+    const [replacement, setReplacement] = (0, import_react22.useState)();
+    const [submitted, setSubmitted] = (0, import_react22.useState)("");
+    const [hitOffset, setHitOffset] = (0, import_react22.useState)(0);
+    const [hasMore, setHasMore] = (0, import_react22.useState)(false);
+    const [order, setOrder] = (0, import_react22.useState)("rank");
+    const [includeNotes, setIncludeNotes] = (0, import_react22.useState)(true);
+    const [relaxed, setRelaxed] = (0, import_react22.useState)(true);
+    const [jump, setJump] = (0, import_react22.useState)("1");
+    const [origin, setOrigin] = (0, import_react22.useState)();
+    const [filter, setFilter] = (0, import_react22.useState)("");
+    const [offset, setOffset] = (0, import_react22.useState)(0);
+    const [revision, setRevision] = (0, import_react22.useState)(0);
+    const [query, setQuery] = (0, import_react22.useState)("");
+    const [hits, setHits] = (0, import_react22.useState)();
+    const [excerpt, setExcerpt] = (0, import_react22.useState)();
+    const [collectionDialog, setCollectionDialog] = (0, import_react22.useState)();
+    const [name2, setName] = (0, import_react22.useState)("");
+    const [confirm, setConfirm] = (0, import_react22.useState)();
+    const [failure, setFailure] = (0, import_react22.useState)();
+    const [busy, setBusy] = (0, import_react22.useState)(false);
+    const [uploading, setUploading] = (0, import_react22.useState)(false);
+    const [loadFailure, setLoadFailure] = (0, import_react22.useState)(false);
+    const fileInput = (0, import_react22.useRef)(null);
+    const replacementInput = (0, import_react22.useRef)(null);
+    const replacementTarget = (0, import_react22.useRef)();
+    const pending = (0, import_react22.useRef)();
     const collection = filter === "unfiled" ? null : filter ? filter : void 0;
     const selected = listing?.collections.find((item) => item.collectionId === collection);
-    (0, import_react2.useEffect)(() => {
-      let active = true;
+    (0, import_react22.useEffect)(() => {
+      let active2 = true;
       setListing(void 0);
       setLoadFailure(false);
       void api.list(collection, offset, 20).then(unwrap).then(
         (result) => {
-          if (!active) return;
+          if (!active2) return;
           setCollections(result.collections);
           if (!result.documents.length && offset > 0) setOffset(Math.max(0, offset - 20));
           else setListing(result);
         },
         () => {
-          if (active) setLoadFailure(true);
+          if (active2) setLoadFailure(true);
         }
       );
       return () => {
-        active = false;
+        active2 = false;
       };
     }, [api, collection, offset, revision]);
-    (0, import_react2.useEffect)(() => () => {
+    (0, import_react22.useEffect)(() => () => {
       pending.current?.cancel.abort();
     }, [api]);
     function refresh() {
@@ -10035,8 +13830,8 @@ function createKnowledgeClient(require2) {
       pending.current = upload;
       setUploading(true);
       const jobs = files.map((file) => ({ file, stage: "queued" }));
-      const update = (index, job) => {
-        jobs[index] = { ...jobs[index], ...job };
+      const update = (index, job2) => {
+        jobs[index] = { ...jobs[index], ...job2 };
         if (pending.current === upload) setQueue([...jobs]);
       };
       setQueue(jobs);
@@ -10048,18 +13843,18 @@ function createKnowledgeClient(require2) {
               continue;
             }
             update(i, { stage: "transferring", progress: 0 });
-            let id = requestId();
+            let id2 = requestId();
             let finishing = false;
             let result;
             try {
-              const receipt = unwrap(await waitForUpload(replacement2 ? api.beginSourceReplacement(replacement2.documentId, file.name, file.size, replacement2.replacementVersion, id) : api.beginUpload(file.name, file.size, collection, id), signal));
-              id = receipt.uploadId;
+              const receipt = unwrap(await waitForUpload(replacement2 ? api.beginSourceReplacement(replacement2.documentId, file.name, file.size, replacement2.replacementVersion, id2) : api.beginUpload(file.name, file.size, collection, id2), signal));
+              id2 = receipt.uploadId;
               for (let index = 0; index < file.size; ) {
                 signal.throwIfAborted();
                 const chunk = file.slice(index, index + receipt.chunkBytes);
                 const bytes = new Uint8Array(await waitForUpload(chunk.arrayBuffer(), signal));
                 signal.throwIfAborted();
-                const next = unwrap(await waitForUpload(api.appendUpload(id, index, encode(bytes)), signal));
+                const next = unwrap(await waitForUpload(api.appendUpload(id2, index, encode(bytes)), signal));
                 if (next !== index + bytes.length || next <= index) throw new Error("Invalid upload offset");
                 index = next;
                 update(i, { progress: Math.floor(index * 100 / file.size) });
@@ -10067,11 +13862,11 @@ function createKnowledgeClient(require2) {
               signal.throwIfAborted();
               update(i, { stage: "indexing" });
               finishing = true;
-              result = unwrap(await waitForUpload(api.finishUpload(id), signal, 31e4));
+              result = unwrap(await waitForUpload(api.finishUpload(id2), signal, 31e4));
             } catch (error) {
-              const cancelled = await reconcile(async () => unwrap(await api.cancelUpload(id)));
+              const cancelled = await reconcile(async () => unwrap(await api.cancelUpload(id2)));
               if (finishing && !cancelled) {
-                result = await reconcile(async () => unwrap(await api.uploadResult(id)));
+                result = await reconcile(async () => unwrap(await api.uploadResult(id2)));
                 if (!result && errorKey2(error) === "failure") {
                   update(i, { stage: "unconfirmed", replacement: replacement2 });
                   continue;
@@ -10155,18 +13950,18 @@ function createKnowledgeClient(require2) {
         refresh();
       });
     }
-    const retryable = queue.filter((job) => job.stage === "failed" && !(job.replacement && (job.failure === "source-changed" || job.failure === "not-found")));
-    const folder = (id) => id === null ? t("unfiled") : collections.find((c) => c.collectionId === id)?.name ?? t("collection");
+    const retryable = queue.filter((job2) => job2.stage === "failed" && !(job2.replacement && (job2.failure === "source-changed" || job2.failure === "not-found")));
+    const folder = (id2) => id2 === null ? t("unfiled") : collections.find((c) => c.collectionId === id2)?.name ?? t("collection");
     const lineLabel = (item) => t("lines", { start: item.startLine, end: item.endLine });
-    return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("main", { className: KnowledgePage_default.page, "aria-label": t("title"), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.body, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.controls, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("h1", { className: KnowledgePage_default.title, children: t("title") }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: KnowledgePage_default.secondary, children: t("description") })
+    return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("main", { className: KnowledgePage_default.page, "aria-label": t("title"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.body, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.controls, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("h1", { className: KnowledgePage_default.title, children: t("title") }),
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: KnowledgePage_default.secondary, children: t("description") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
               "input",
               {
                 ref: fileInput,
@@ -10182,7 +13977,7 @@ function createKnowledgeClient(require2) {
                 }
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
               "input",
               {
                 ref: replacementInput,
@@ -10192,55 +13987,55 @@ function createKnowledgeClient(require2) {
                 "aria-label": t("replaceSource"),
                 onChange: (event) => {
                   const file = event.currentTarget.files?.item(0);
-                  const original = replacementTarget.current;
+                  const original2 = replacementTarget.current;
                   event.currentTarget.value = "";
                   replacementTarget.current = void 0;
-                  if (file && original) setReplacement({ file, original });
+                  if (file && original2) setReplacement({ file, original: original2 });
                 }
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { variant: "primary", disabled: busy || !listing, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { variant: "primary", disabled: busy || !listing, onClick: () => {
               fileInput.current?.click();
             }, children: t("upload") }),
-            uploading && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { role: "status", children: t("uploading") }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { onClick: cancelImport, children: t("cancel") })
+            uploading && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_jsx_runtime23.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { role: "status", children: t("uploading") }),
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { onClick: cancelImport, children: t("cancel") })
             ] })
           ] })
         ] }),
-        queue.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("section", { className: KnowledgePage_default.queue, "aria-label": t("upload"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.controls, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { role: "status", children: t("queueCount", { done: queue.filter((job) => ["indexed", "duplicate", "failed", "skipped", "unconfirmed"].includes(job.stage)).length, total: queue.length }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-              !busy && retryable.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", onClick: () => {
+        queue.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("section", { className: KnowledgePage_default.queue, "aria-label": t("upload"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.controls, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { role: "status", children: t("queueCount", { done: queue.filter((job2) => ["indexed", "duplicate", "failed", "skipped", "unconfirmed"].includes(job2.stage)).length, total: queue.length }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+              !busy && retryable.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", onClick: () => {
                 if (retryable[0].replacement) setReplacement({ file: retryable[0].file, original: retryable[0].replacement });
-                else importFiles(retryable.map((job) => job.file));
+                else importFiles(retryable.map((job2) => job2.file));
               }, children: t("retryFailed") }),
-              !busy && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", onClick: () => {
+              !busy && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", onClick: () => {
                 setQueue([]);
               }, children: t("close") })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ul", { className: KnowledgePage_default.jobs, children: queue.map((job, i) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("li", { className: KnowledgePage_default.controls, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: KnowledgePage_default.name, children: job.file.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { children: [
-              t(job.stage),
-              job.stage === "transferring" ? " " + job.progress + "%" : "",
-              job.failure && " \xB7 " + t(job.failure)
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("ul", { className: KnowledgePage_default.jobs, children: queue.map((job2, i) => /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("li", { className: KnowledgePage_default.controls, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: KnowledgePage_default.name, children: job2.file.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("span", { children: [
+              t(job2.stage),
+              job2.stage === "transferring" ? " " + job2.progress + "%" : "",
+              job2.failure && " \xB7 " + t(job2.failure)
             ] }),
-            job.document && job.stage === "duplicate" && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { children: [
-                folder(job.document.collectionId),
+            job2.document && job2.stage === "duplicate" && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("span", { children: [
+                folder(job2.document.collectionId),
                 " / ",
-                job.document.fileName
+                job2.document.fileName
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
-                if (job.document) openSource({ documentId: job.document.documentId, startLine: 1 });
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+                if (job2.document) openSource({ documentId: job2.document.documentId, startLine: 1 });
               }, children: t("source") }),
-              collection !== void 0 && collection !== job.document.collectionId && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+              collection !== void 0 && collection !== job2.document.collectionId && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
                 void act(async () => {
-                  if (!job.document) return;
-                  const moved = unwrap(await api.moveDocument(job.document.documentId, collection));
+                  if (!job2.document) return;
+                  const moved = unwrap(await api.moveDocument(job2.document.documentId, collection));
                   setQueue((items) => items.map((entry) => entry.document?.documentId === moved.documentId ? { ...entry, document: moved } : entry));
                   refresh();
                 });
@@ -10248,102 +14043,102 @@ function createKnowledgeClient(require2) {
             ] })
           ] }, i)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.controls, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { className: KnowledgePage_default.row, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.controls, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("label", { className: KnowledgePage_default.row, children: [
               t("collection"),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("select", { className: KnowledgePage_default.select, value: filter, disabled: busy, onChange: (event) => {
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("select", { className: KnowledgePage_default.select, value: filter, disabled: busy, onChange: (event) => {
                 choose(event.target.value);
               }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "", children: t("all") }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "unfiled", children: t("unfiled") }),
-                collections.map((item) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: item.collectionId, children: item.name }, item.collectionId))
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: "", children: t("all") }),
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: "unfiled", children: t("unfiled") }),
+                collections.map((item) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: item.collectionId, children: item.name }, item.collectionId))
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
               editCollection("create");
             }, children: t("create") }),
-            selected !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+            selected !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_jsx_runtime23.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
                 editCollection("rename");
               }, children: t("rename") }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
                 setConfirm({ kind: "collection", id: selected.collectionId, name: selected.name });
               }, children: t("deleteCollection") })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { className: KnowledgePage_default.search, onSubmit: (event) => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("form", { className: KnowledgePage_default.search, onSubmit: (event) => {
             event.preventDefault();
             search(query);
           }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Input, { "aria-label": t("query"), placeholder: t("query"), value: query, maxLength: 512, onChange: (event) => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Input, { "aria-label": t("query"), placeholder: t("query"), value: query, maxLength: 512, onChange: (event) => {
               setQuery(event.target.value);
             } }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { type: "submit", variant: "outline", disabled: busy || !listing || !query.trim(), children: t("search") }),
-            hits !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", disabled: busy, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { type: "submit", variant: "outline", disabled: busy || !listing || !query.trim(), children: t("search") }),
+            hits !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", disabled: busy, onClick: () => {
               setHits(void 0);
               setQuery("");
             }, children: t("clear") })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { type: "checkbox", checked: includeNotes, disabled: busy, onChange: (event) => {
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("input", { type: "checkbox", checked: includeNotes, disabled: busy, onChange: (event) => {
               if (hits) search(submitted, 0, order, event.target.checked);
               else setIncludeNotes(event.target.checked);
             } }),
             " ",
             t("includeNotes")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("label", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { type: "checkbox", checked: relaxed, disabled: busy, onChange: (event) => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("input", { type: "checkbox", checked: relaxed, disabled: busy, onChange: (event) => {
               if (hits) search(submitted, 0, order, includeNotes, event.target.checked);
               else setRelaxed(event.target.checked);
             } }),
             " ",
             t("relax")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("select", { className: KnowledgePage_default.select, "aria-label": t("sort"), value: order, disabled: busy, onChange: (event) => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("select", { className: KnowledgePage_default.select, "aria-label": t("sort"), value: order, disabled: busy, onChange: (event) => {
             if (hits) search(submitted, 0, event.target.value);
             else setOrder(event.target.value);
           }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "rank", children: t("rank") }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "name", children: t("byName") })
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: "rank", children: t("rank") }),
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: "name", children: t("byName") })
           ] })
         ] }),
-        hits !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("strong", { children: t("resultsFor", { term: submitted }) }),
-          query.trim() !== submitted && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: t("queryChanged") }),
-          hits.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: t("range", { start: hitOffset + 1, end: hitOffset + hits.length }) }),
-          hasMore && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { children: t("more") })
+        hits !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, role: "status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("strong", { children: t("resultsFor", { term: submitted }) }),
+          query.trim() !== submitted && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { children: t("queryChanged") }),
+          hits.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { children: t("range", { start: hitOffset + 1, end: hitOffset + hits.length }) }),
+          hasMore && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { children: t("more") })
         ] }),
-        (failure || loadFailure) && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, role: "alert", children: [
+        (failure || loadFailure) && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, role: "alert", children: [
           t(failure ?? "failure"),
-          loadFailure && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { onClick: refresh, children: t("retry") })
+          loadFailure && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { onClick: refresh, children: t("retry") })
         ] }),
-        hits !== void 0 ? hits.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ul", { className: KnowledgePage_default.list, children: hits.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("li", { className: KnowledgePage_default.item, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: KnowledgePage_default.name, children: [
+        hits !== void 0 ? hits.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("ul", { className: KnowledgePage_default.list, children: hits.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("li", { className: KnowledgePage_default.item, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("span", { className: KnowledgePage_default.name, children: [
             item.fileName,
             " \xB7 ",
             item.sourceKind === "filename" ? t("filenameMatch") : lineLabel(item),
             item.sourceKind === "notes" && " \xB7 " + t("notes")
           ] }),
-          item.matchKind !== "exact" && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: KnowledgePage_default.secondary, children: [
+          item.matchKind !== "exact" && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("span", { className: KnowledgePage_default.secondary, children: [
             t("matched", { terms: item.matchedTerms }),
             item.omittedTerms && " \xB7 " + t("omitted", { terms: item.omittedTerms })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: KnowledgePage_default.snippet, children: item.snippet }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", variant: "outline", disabled: busy, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: KnowledgePage_default.snippet, children: item.snippet }),
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", variant: "outline", disabled: busy, onClick: () => {
             openSource(item);
           }, children: t("source") }) })
-        ] }, `${item.documentId}:${item.startLine}:${index}`)) }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: KnowledgePage_default.secondary, children: t("noHits") }) : listing === void 0 ? !loadFailure && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "status", children: t("loading") }) : listing.documents.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: KnowledgePage_default.secondary, children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ul", { className: KnowledgePage_default.list, children: listing.documents.map((item) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("li", { className: KnowledgePage_default.item, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: KnowledgePage_default.name, children: item.fileName }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: KnowledgePage_default.secondary, children: [
+        ] }, `${item.documentId}:${item.startLine}:${index}`)) }) : /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: KnowledgePage_default.secondary, children: t("noHits") }) : listing === void 0 ? !loadFailure && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { role: "status", children: t("loading") }) : listing.documents.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: KnowledgePage_default.secondary, children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("ul", { className: KnowledgePage_default.list, children: listing.documents.map((item) => /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("li", { className: KnowledgePage_default.item, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: KnowledgePage_default.name, children: item.fileName }),
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("span", { className: KnowledgePage_default.secondary, children: [
             t(item.status),
             item.issue === null ? "" : " \xB7 " + t(item.issue)
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
               import_dsh_client_ui_primitives2.Button,
               {
                 size: "sm",
@@ -10355,17 +14150,17 @@ function createKnowledgeClient(require2) {
                 children: t("source")
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
               void act(async () => {
                 unwrap(await api.reindex(item.documentId));
                 refresh();
               });
             }, children: t("reindex") }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
               replacementTarget.current = item;
               replacementInput.current?.click();
             }, children: t("replaceSource") }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
               "select",
               {
                 className: KnowledgePage_default.select,
@@ -10380,34 +14175,34 @@ function createKnowledgeClient(require2) {
                   });
                 },
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: "", children: t("unfiled") }),
-                  collections.map((group) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("option", { value: group.collectionId, children: group.name }, group.collectionId))
+                  /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: "", children: t("unfiled") }),
+                  collections.map((group2) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("option", { value: group2.collectionId, children: group2.name }, group2.collectionId))
                 ]
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy, onClick: () => {
               setConfirm({ kind: "document", document: item });
             }, children: t("delete") })
           ] })
         ] }, item.documentId)) }),
-        hits !== void 0 && (hitOffset > 0 || hasMore) && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy || hitOffset === 0, onClick: () => {
+        hits !== void 0 && (hitOffset > 0 || hasMore) && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy || hitOffset === 0, onClick: () => {
             search(submitted, Math.max(0, hitOffset - 12));
           }, children: t("previous") }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy || !hasMore, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: busy || !hasMore, onClick: () => {
             search(submitted, hitOffset + 12);
           }, children: t("next") })
         ] }),
-        hits === void 0 && listing !== void 0 && (offset > 0 || listing.nextOffset !== null) && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: offset === 0 || busy, onClick: () => {
+        hits === void 0 && listing !== void 0 && (offset > 0 || listing.nextOffset !== null) && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: offset === 0 || busy, onClick: () => {
             setOffset(Math.max(0, offset - 20));
           }, children: t("previous") }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: listing.nextOffset === null || busy, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", disabled: listing.nextOffset === null || busy, onClick: () => {
             setOffset(listing.nextOffset ?? offset);
           }, children: t("next") })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
         import_dsh_client_ui_primitives2.Modal,
         {
           open: collectionDialog !== void 0,
@@ -10417,20 +14212,20 @@ function createKnowledgeClient(require2) {
           title: t(collectionDialog === "rename" ? "rename" : "create"),
           closeLabel: t("close"),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { className: KnowledgePage_default.row, onSubmit: (event) => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("form", { className: KnowledgePage_default.row, onSubmit: (event) => {
               event.preventDefault();
               saveCollection();
             }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Input, { "aria-label": t("collectionName"), "data-modal-autofocus": true, value: name2, maxLength: 80, onChange: (event) => {
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Input, { "aria-label": t("collectionName"), "data-modal-autofocus": true, value: name2, maxLength: 80, onChange: (event) => {
                 setName(event.target.value);
               } }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { type: "submit", variant: "primary", disabled: busy || !name2.trim(), children: t(collectionDialog === "rename" ? "rename" : "create") })
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { type: "submit", variant: "primary", disabled: busy || !name2.trim(), children: t(collectionDialog === "rename" ? "rename" : "create") })
             ] }),
-            failure && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "alert", children: t(failure) })
+            failure && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { role: "alert", children: t(failure) })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
         import_dsh_client_ui_primitives2.Modal,
         {
           open: confirm !== void 0,
@@ -10441,14 +14236,14 @@ function createKnowledgeClient(require2) {
           title: t(confirm?.kind === "collection" ? "deleteCollection" : "deleteDocument"),
           closeLabel: t("close"),
           description: t(confirm?.kind === "collection" ? "deleteCollectionDetail" : "deleteDocumentDetail"),
-          footer: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { variant: "outline", disabled: busy, onClick: deleteSelected, children: t("delete") }),
+          footer: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { variant: "outline", disabled: busy, onClick: deleteSelected, children: t("delete") }),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: confirm?.kind === "collection" ? confirm.name : confirm?.document.fileName }),
-            failure && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "alert", children: t(failure) })
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { children: confirm?.kind === "collection" ? confirm.name : confirm?.document.fileName }),
+            failure && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { role: "alert", children: t(failure) })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
         import_dsh_client_ui_primitives2.Modal,
         {
           open: replacement !== void 0,
@@ -10458,73 +14253,73 @@ function createKnowledgeClient(require2) {
           title: t("confirmReplace"),
           tone: "warning",
           closeLabel: t("cancel"),
-          footer: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.row, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { onClick: () => {
+          footer: /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.row, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { onClick: () => {
               setReplacement(void 0);
             }, children: t("cancel") }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { variant: "outline", disabled: busy, onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { variant: "outline", disabled: busy, onClick: () => {
               if (!replacement) return;
               setReplacement(void 0);
               importFiles([replacement.file], replacement.original);
             }, children: t("confirmReplace") })
           ] }),
           children: [
-            replacement && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: KnowledgePage_default.compare, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("strong", { children: t("currentFile") }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: replacement.original.fileName }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { children: [
+            replacement && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { className: KnowledgePage_default.compare, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("strong", { children: t("currentFile") }),
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { children: replacement.original.fileName }),
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("p", { children: [
                   replacement.original.size,
                   " B"
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: folder(replacement.original.collectionId) })
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { children: folder(replacement.original.collectionId) })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("strong", { children: t("newFile") }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: replacement.file.name }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("div", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("strong", { children: t("newFile") }),
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { children: replacement.file.name }),
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("p", { children: [
                   replacement.file.size,
                   " B"
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: folder(replacement.original.collectionId) })
+                /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { children: folder(replacement.original.collectionId) })
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { children: t("replacementWarning") })
+            /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { children: t("replacementWarning") })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Modal, { open: excerpt !== void 0, onClose: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Modal, { open: excerpt !== void 0, onClose: () => {
         if (!busy) setExcerpt(void 0);
-      }, title: excerpt?.fileName ?? t("source"), closeLabel: t("close"), children: excerpt !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("p", { className: KnowledgePage_default.secondary, children: [
+      }, title: excerpt?.fileName ?? t("source"), closeLabel: t("close"), children: excerpt !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_jsx_runtime23.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("p", { className: KnowledgePage_default.secondary, children: [
           lineLabel(excerpt),
           excerpt.startOffset > 0 && " \xB7 " + t("charOffset", { offset: excerpt.startOffset + 1 })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("ol", { className: KnowledgePage_default.source, start: excerpt.startLine, children: excerpt.lines.map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("li", { children: line2 }, excerpt.startLine + index)) }, excerpt.startLine + ":" + excerpt.startOffset),
-        excerpt.truncated && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { className: KnowledgePage_default.secondary, children: t("truncated") }),
-        failure && /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("p", { role: "alert", children: t(failure) }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("form", { className: KnowledgePage_default.row, onSubmit: (event) => {
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("ol", { className: KnowledgePage_default.source, start: excerpt.startLine, children: excerpt.lines.map((line2, index) => /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("li", { children: line2 }, excerpt.startLine + index)) }, excerpt.startLine + ":" + excerpt.startOffset),
+        excerpt.truncated && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { className: KnowledgePage_default.secondary, children: t("truncated") }),
+        failure && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("p", { role: "alert", children: t(failure) }),
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("form", { className: KnowledgePage_default.row, onSubmit: (event) => {
           event.preventDefault();
           if (!busy && Number.isInteger(Number(jump)) && Number(jump) >= 1 && Number(jump) <= excerpt.lineCount)
             openSource({ documentId: excerpt.documentId, startLine: Number(jump) }, true);
         }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", size: "sm", disabled: busy || excerpt.startLine === 1 && !excerpt.startOffset, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", size: "sm", disabled: busy || excerpt.startLine === 1 && !excerpt.startOffset, onClick: () => {
             openSource({
               documentId: excerpt.documentId,
               startLine: excerpt.startOffset ? excerpt.startLine : Math.max(1, excerpt.startLine - 40),
               startOffset: Math.max(0, excerpt.startOffset - 11999)
             }, true);
           }, children: t("previousLines") }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", size: "sm", disabled: busy || excerpt.nextLine === null, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", size: "sm", disabled: busy || excerpt.nextLine === null, onClick: () => {
             if (excerpt.nextLine !== null) openSource({ documentId: excerpt.documentId, startLine: excerpt.nextLine, startOffset: excerpt.nextOffset }, true);
           }, children: t("nextLines") }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", size: "sm", disabled: busy || !origin, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { type: "button", size: "sm", disabled: busy || !origin, onClick: () => {
             if (origin) openSource(origin, true);
           }, children: t("returnHit") }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("input", { type: "number", required: true, className: KnowledgePage_default.select, "aria-label": t("lineNumber"), min: 1, max: excerpt.lineCount, value: jump, onChange: (e) => {
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("input", { type: "number", required: true, className: KnowledgePage_default.select, "aria-label": t("lineNumber"), min: 1, max: excerpt.lineCount, value: jump, onChange: (e) => {
             setJump(e.target.value);
           } }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", type: "submit", disabled: busy, children: t("jump") })
+          /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(import_dsh_client_ui_primitives2.Button, { size: "sm", type: "submit", disabled: busy, children: t("jump") })
         ] })
       ] }) })
     ] });
@@ -10535,18 +14330,18 @@ function createKnowledgeClient(require2) {
   async function apply7(ctx, mountRemote = true) {
     const disposeRemote = mountRemote ? await ctx.remote.$mount(typert_remote_client_default) : async () => {
     };
-    const ui = ctx.inject(["remote.productPmKnowledge"], (scope) => {
-      scope.effect(() => scope.locale.register(locale3, { de, en: en2, es, fr, ja, pt, ru, zh: zh2 }));
-      const t = scope.locale.bind(locale3);
-      scope.remoteAccess.whenAccess("productPmKnowledge/documentGet", function* () {
-        yield scope.uiConversation.events.register(citationDefinition);
-        yield scope.slots.inject("conversation.chat.turnTail", () => scope.slots.register({
+    const ui = ctx.inject(["remote.productPmKnowledge"], (scope2) => {
+      scope2.effect(() => scope2.locale.register(locale3, { de, en: en2, es, fr, ja, pt, ru, zh: zh2 }));
+      const t = scope2.locale.bind(locale3);
+      scope2.remoteAccess.whenAccess("productPmKnowledge/documentGet", function* () {
+        yield scope2.uiConversation.events.register(citationDefinition);
+        yield scope2.slots.inject("conversation.chat.turnTail", () => scope2.slots.register({
           name: "conversation.chat.turnTail",
           id: panelId,
           locale: locale3,
           inject: (sessionId) => {
-            const chat = scope.uiConversation.binding(sessionId).target("chat");
-            return { api: scope.remote.productPmKnowledge, keyedHooks: {
+            const chat = scope2.uiConversation.binding(sessionId).target("chat");
+            return { api: scope2.remote.productPmKnowledge, keyedHooks: {
               sources: (turn) => {
                 const snapshot = chat.getSnapshot();
                 if (snapshot === void 0) throw new Error("Knowledge citation history is unavailable");
@@ -10556,14 +14351,14 @@ function createKnowledgeClient(require2) {
           }
         }, CitationCards));
       });
-      scope.remoteAccess.whenAccess("productPmKnowledge/list", function* () {
-        yield scope.slots.inject("main", () => scope.slots.register({
+      scope2.remoteAccess.whenAccess("productPmKnowledge/list", function* () {
+        yield scope2.slots.inject("main", () => scope2.slots.register({
           name: "main",
           key: panelId,
           locale: locale3,
-          inject: () => ({ api: scope.remote.productPmKnowledge })
+          inject: () => ({ api: scope2.remote.productPmKnowledge })
         }, KnowledgePage));
-        yield scope.slots.inject("sidebar.panellist", () => scope.slots.register({
+        yield scope2.slots.inject("sidebar.panellist", () => scope2.slots.register({
           name: "sidebar.panellist",
           id: panelId,
           locale: locale3,
@@ -10619,7 +14414,7 @@ async function apply6(ctx) {
     descriptors: integrations.flatMap((feature) => feature.remote.descriptors)
   });
   for (const feature of features) {
-    ctx.plugin({ inject: feature.inject, apply: (scope) => feature.apply(scope, false) });
+    ctx.plugin({ inject: feature.inject, apply: (scope2) => feature.apply(scope2, false) });
   }
 }
 return module.exports;

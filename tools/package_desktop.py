@@ -24,7 +24,7 @@ BASELINES = {
     PUBLIC_SHA256: ('0.1.0-alpha.21', '0.2.2-rc.1'),
     BASE_SHA256: ('0.1.0-alpha.23', '0.2.2-rc.5'),
 }
-DSH_VERSIONS = ('0.2.2-rc.5', '0.3.0-rc.2', '0.3.0-rc.3')
+DSH_VERSIONS = ('0.2.2-rc.5', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4')
 RUNTIME = 'package/office/runtime/'
 TARGETS = ('mac-arm64/bin/python3', 'win-x64/python.exe')
 

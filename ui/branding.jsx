@@ -5,8 +5,10 @@ import { en, zh, locale, errorKey } from './locales.js'
 import { createDeliveries } from './deliveries.js'
 import { pin, matches } from './selection.js'
 import { Icon, FileName, Modal } from './common.jsx'
-import { Compose, TaskRail, registerTaskExtensions } from './tasks.jsx'
-import { Recent, useFiles } from './recent.jsx'
+import { Compose, registerTaskExtensions } from './tasks.jsx'
+import { ProjectHome } from './project-home.jsx'
+import { useFillFlow } from './fill-flow.jsx'
+import { useFiles } from './recent.jsx'
 import { chooseWorkspace, projectSession, projectName, shortLocation, launch, readBaseline, draftStore } from './workflows.js'
 import logo from './assets/product-workbench.png'
 import styles from './workbench.css'
@@ -112,8 +114,8 @@ function ProjectPanel({ t, workspace, sessions, snapshot, retry, retrying, error
       }
     })
   }
-  return <>
-    <div className="pm-row pm-spread pm-project">
+  const fill = useFillFlow({ t, service, start, workspace, data, reason, drafts, refresh, canList:!!eligible.length })
+  const projectHeader = <div className="pm-row pm-spread pm-project">
       <div className="pm-project-id">
         <h1><button type="button" title={t('workspace.choose')} aria-haspopup="dialog"
           disabled={!snapshot.items.length || adding} onClick={() => switchProject(true)}>
@@ -128,6 +130,9 @@ function ProjectPanel({ t, workspace, sessions, snapshot, retry, retrying, error
       </div> : latest && <SessionLink {...{ t, workspace, useSessionAccess }} session={latest}
         open={(project, session) => run(() => open(project, session))} />)}
     </div>
+  return <>
+    {compose && projectHeader}
+    {fill.content}
     {(status || error) && <div className="pm-row pm-warning" role="status">
       {status && <span id="pm-reason">{t(status)}</span>}
       {error && error !== status && <span>{t(error)}</span>}
@@ -137,11 +142,9 @@ function ProjectPanel({ t, workspace, sessions, snapshot, retry, retrying, error
     </div>}
     {notice && <p role="alert" className="pm-warning">{t(notice)}</p>}
     {compose && workspace && <Compose {...{ t, workspace, start, back, reason, refresh, data }} canList={!!eligible.length} project={projectName(workspace)} initial={compose} drafts={drafts} files={data.files} />}
-    <div hidden={!!compose} className="pm-home-body">
-      <div className="pm-columns">
-        <Recent {...{ t, workspace, service, data, refresh, reason, choose, run, start, preview, focusPath, setFocusPath, lastDraft, drafts }} canList={!!eligible.length} />
-        <TaskRail t={t} reason={reason} start={id => choose({ id })} />
-      </div>
+    <div hidden={!!compose || !!fill.content} className="pm-home-body">
+      <ProjectHome {...{ t, workspace, service, data, refresh, reason, choose, run, start, preview, focusPath, setFocusPath,
+        lastDraft, drafts, projectHeader }} {...fill.actions} canList={!!eligible.length} />
     </div>
     {reading && <Reading {...{workspace,service,t}} file={reading} close={()=>setReading(null)}/>}
     {switching && <Modal title={t('workspace.choose')} closeLabel={t('close')} close={() => switchProject(false)}>

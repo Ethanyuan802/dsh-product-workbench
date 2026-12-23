@@ -45,8 +45,8 @@ def stage(release, checksum, output):
                 rows.pop('package/integrity.json')
                 if {k: v[0] for k, v in rows.items()} != manifest:
                     raise ValueError('Release manifest mismatch')
-                if meta['name'] != 'dsh-product-workbench' or meta['engines']['dsh'] != '0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3':
-                    raise ValueError('Expected a workbench release for both tested DSH versions')
+                if meta['name'] != 'dsh-product-workbench' or meta['engines']['dsh'] != '0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4':
+                    raise ValueError('Expected a workbench release for the declared DSH versions')
                 if {'prepare', 'preinstall', 'install', 'postinstall', 'prepack'} & set(meta.get('scripts', {})):
                     raise ValueError('Git package must work without install scripts')
                 for target in ('mac-arm64/bin/python3', 'win-x64/python.exe'):

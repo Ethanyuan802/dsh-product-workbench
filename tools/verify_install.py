@@ -28,7 +28,7 @@ def verify(release, installed, checksum):
             if hashlib.file_digest(handle, 'sha256').hexdigest() != expected:
                 raise ValueError('Installed file mismatch: ' + name)
     meta = json.loads((actual/'package.json').read_text(encoding='utf-8'))
-    if meta['name'] != 'dsh-product-workbench' or meta['engines']['dsh'] != '0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3':
+    if meta['name'] != 'dsh-product-workbench' or meta['engines']['dsh'] != '0.2.2-rc.5 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4':
         raise ValueError('Unexpected plugin identity or DSH range')
     if os.name == 'posix' and not os.access(actual/'office/runtime/mac-arm64/bin/python3', os.X_OK):
         raise ValueError('Installed interpreter lost its executable bit')

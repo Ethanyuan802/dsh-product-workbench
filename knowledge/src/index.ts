@@ -14,6 +14,7 @@ import type {} from '@deepseek-ai/dsh-working-directory'
 import { Remote, TypertRemoteService, principalOf } from '@deepseek-ai/dsh-typert-protocol'
 import { z } from 'zod'
 import { KnowledgeError } from './errors.ts'
+import { handleFill } from './fill.ts'
 import { extract } from './extract.ts'
 import { CHUNK_BYTES, FILE_BYTES, SUPPORTED_EXTENSIONS } from './limits.ts'
 import { KnowledgeStore } from './store.ts'
@@ -127,6 +128,9 @@ export default class ProductPmKnowledge extends TypertRemoteService {
   private readonly settled = new Map<UploadId, { touched: number; result?: KnowledgeImport }>()
   private readonly pending = new Map<UploadId, PendingUpload>()
   private readonly operations = new Set<Promise<unknown>>()
+  // Attachment metadata and optional references must not occupy the edit
+  // slots. Both queues are bounded and drained when the host detaches.
+  private readonly lookups = new Set<Promise<unknown>>()
   private readonly turns = new WeakMap<Agent, { turn: number; authorized: boolean }>()
   private store!: KnowledgeStore
 
@@ -151,7 +155,7 @@ export default class ProductPmKnowledge extends TypertRemoteService {
         this.lifetime.abort()
         this.pending.clear()
         this.settled.clear()
-        await Promise.allSettled([migration, ...this.operations])
+        await Promise.allSettled([migration, ...this.operations, ...this.lookups])
         this.store.close()
       }
     }, 'workbench knowledge: release library')
@@ -183,6 +187,40 @@ export default class ProductPmKnowledge extends TypertRemoteService {
   isGuided(agent: Agent | undefined, preset: string): boolean {
     return !!agent && !agent.session.header.isSeeded && agent.session.header.origin !== 'subagent'
       && this.store.guidance(agent.id, preset)
+  }
+
+  /** Owner-only manual notice search, sheet review and separate workbook export. */
+  @Remote
+  async fillAction(agent:Agent, request:string):Promise<string> {
+    if (this.ctx.invocation?.peer.principal.kind !== 'owner') throw new KnowledgeError('access-denied','Owner required.')
+    const signal=this.owner()
+    if (!agent || this.ctx.agents.get(agent.id)!==agent || agent.session.header.isSeeded || agent.session.header.origin==='subagent')
+      throw new KnowledgeError('access-denied','Live owner session required.')
+    const workspace=agent.session.header.cwd
+    if (!workspace || request.length>1000000) return JSON.stringify({error:'INVALID_FILE'})
+    let args
+    try { args=JSON.parse(request) } catch { return JSON.stringify({error:'INVALID_FILE'}) }
+    if (args?.base!==workspace) return JSON.stringify({error:'WORKSPACE_CHANGED'})
+    const peer=this.ctx.invocation.peer
+    const returning=['omniReturnPreview','omniReturnConfirm','omniReturnStatus'].includes(args.action)
+    if(returning&&(!peer.id||peer.interactions!=='answer'||peer.signal.aborted))
+      return JSON.stringify({error:'ACCESS_DENIED'})
+    const pool=['omniTable','omniEvidence','omniRecent'].includes(args.action)?this.lookups:this.operations
+    if (pool.size>=this.config.maxPendingUploads) return JSON.stringify({error:'BUSY'})
+    if(returning||['omniEdit','omniConfirm','omniOpen'].includes(args.action)){
+      if(this.ctx.sandboxPolicy.resolve({session:agent.session}).mode==='read-only'&&
+        (args.action!=='omniOpen'||args.input?.formVersion?.startsWith?.('ding:')&&!args.input?.copyToken))
+        return JSON.stringify({error:'READ_ONLY'})
+      if(await this.ctx.workingDirectory.ensure(agent,signal)!==workspace)return JSON.stringify({error:'WORKSPACE_CHANGED'})
+    }
+    const work=AbortSignal.any([signal,...(returning?[peer.signal]:[]),AbortSignal.timeout(['generate','omniGenerate','omniEdit','omniConfirm'].includes(args.action)?240000:
+      ['discover','tasks','omniSearch','omniRecent','omniReturnPreview','omniReturnConfirm','omniEvidence','omniForms','omniOnline','omniAttachments','omniOpen'].includes(args.action)?90000:30000)])
+    // Only this live owner connection can redeem a preview, including after a tab change.
+    const caller=JSON.stringify([agent.id,peer.id])
+    const operation=handleFill(this.ctx,workspace,args.action,args.input,work,caller)
+    pool.add(operation)
+    try { return JSON.stringify(await operation) }
+    finally { pool.delete(operation) }
   }
 
   /** Owner-only file actions. Reads are never added to the knowledge library. */

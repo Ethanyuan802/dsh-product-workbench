@@ -804,6 +804,43 @@ export const TYPERT_REMOTE = createTypertRemoteInfo({
       },
       sourceLocation: {"file":"knowledge/src/index.ts","line":465,"column":3},
     },
+    'productPmKnowledge/fillAction': {
+      service: 'productPmKnowledge',
+      description: 'Owner-scoped manual notice search, sheet review and export.',
+      invocation: { kind: 'direct' },
+      scope: {
+        context: 'agent',
+        wire: 'agentId',
+      },
+      parameters: [
+        {
+          name: 'agent',
+          wire: 'agentId',
+          description: 'live owner session selected through the DSH Agent scope.',
+          source: 'lookup',
+          lookup: 'agent',
+          codec: {
+            mode: 'strict',
+            typeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0$schema,
+            jsonSchema: {"type":"string"},
+          },
+          strictCodec: {
+            mode: 'strict',
+            typeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+            create: _deepseek_ai_dsh_workbench_pm_knowledge_productPmKnowledge_importWorkspaceFile_parameter_0_strict$schema,
+            jsonSchema: {"type":"string"},
+          },
+        },
+        {
+          name: 'request', source:'json',
+          codec: { mode:'strict', typeSymbol:'dsh-product-workbench#productPmKnowledge/fillAction:request',create:()=>z.string().max(1000000),jsonSchema:{"type":"string","maxLength":1000000} },
+          strictCodec: { mode:'strict', typeSymbol:'dsh-product-workbench#productPmKnowledge/fillAction:request',create:()=>z.string().max(1000000),jsonSchema:{"type":"string","maxLength":1000000} },
+        },
+      ],
+      result: { mode:'strict', typeSymbol:'dsh-product-workbench#productPmKnowledge/fillAction:result',create:()=>z.string(),jsonSchema:{"type":"string"} },
+      sourceLocation: {"file":"knowledge/src/index.ts","line":180,"column":3},
+    },
     'productPmKnowledge/deliveryAction': {
       service: 'productPmKnowledge',
       description: 'Owner-scoped delivery receipt, preview or explicit self-test.',

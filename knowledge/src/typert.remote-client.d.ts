@@ -11,6 +11,7 @@ type Direct = 'list' | 'search' | 'documentGet' | 'beginUpload' | 'beginSourceRe
 type KnowledgeRemote = {
   [Name in Direct]: (...args: Parameters<ProductPmKnowledge[Name]>) => Promise<RemoteResult<Awaited<ReturnType<ProductPmKnowledge[Name]>>>>
 } & {
+  fillAction(agentId:SessionId,request:string):Promise<RemoteResult<string>>
   deliveryAction(agentId:SessionId,request:string):Promise<RemoteResult<string>>
   importWorkspaceFile(agentId: SessionId, path: string, collectionId?: CollectionId | null): Promise<RemoteResult<KnowledgeImport>>
 }

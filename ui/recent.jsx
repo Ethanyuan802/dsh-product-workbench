@@ -251,3 +251,5 @@ export function Recent({ t, workspace, service, data, refresh, reason, choose, r
     {mode === 'compare' && review && !reason && <Review {...{t, workspace, data, start, refresh, close, review, setReview}} />}
   </section>
 }
+
+export { Review, Summary }
